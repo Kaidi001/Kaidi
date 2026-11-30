@@ -1,38 +1,34 @@
-const CACHE_NAME = 'de-baodian-pwa-v2.0.0';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-v2.svg'];
+const CACHE = 'de-baodian-v2.6.0';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll(ASSETS).catch(() => c.addAll(['./', './index.html'])))
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  // 放行 GitHub API 同步请求，不走离线缓存
-  if (url.hostname === 'api.github.com') return;
-  if (event.request.method !== 'GET') return;
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && url.origin === self.location.origin) {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+  // 网络优先 + 离线兜底：有网自动拉取 GitHub 最新软壳并更新缓存，断网秒切本地离线版
+  e.respondWith(
+    fetch(e.request, { cache: 'no-cache' })
+      .then(res => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
         }
-        return resp;
-      }).catch(() => caches.match('./index.html'));
-    })
+        return res;
+      })
+      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
 });
