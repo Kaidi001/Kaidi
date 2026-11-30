@@ -1,5 +1,5 @@
 const CACHE_NAME = 'de-baodian-pwa-v2.0.0';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-v2.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
