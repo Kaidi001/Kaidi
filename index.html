@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ================================================================================
-个人德语知识库 · 全知升级版离线 PWA + GitHub 三端同步 (APP_VERSION: 2.6.0 / DATA_VERSION: 3)
+个人德语知识库 · v3.0.0 壳数分离版离线 PWA + 纯选择题 FSRS 复习 + GitHub 三端同步 (APP_VERSION: 3.0.0 / DATA_VERSION: 3)
 ================================================================================
 【数据格式说明（供后续升级与 AI 交接保持完全兼容）】
 根对象 (AppData):
@@ -1293,6 +1293,184 @@
       font-weight: 700;
       flex-shrink: 0;
     }
+
+    /* v3.0.0 例句提示徽章、纯选择题刷题、FSRS 面板、联想关联搜索、有序列表 */
+    .ex-hint {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      color: var(--accent);
+      background: var(--accent-soft, rgba(184, 74, 30, 0.09));
+      border: 1px solid rgba(184, 74, 30, 0.22);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+    .ex-stress {
+      font-weight: 800;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .md-ol {
+      margin: 5px 0 5px 22px;
+      padding: 0;
+    }
+    .md-ol li { margin: 3px 0; }
+    .quiz-card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .quiz-question {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.55;
+      margin: 10px 0 14px;
+      color: var(--text);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.48;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .quiz-opt:active:not(:disabled) { transform: scale(0.99); }
+    .quiz-opt-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .quiz-opt.is-correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--text);
+    }
+    .quiz-opt.is-correct .quiz-opt-key {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    .quiz-opt.is-wrong {
+      border-color: var(--danger);
+      background: rgba(196, 48, 43, 0.1);
+    }
+    .quiz-opt.is-wrong .quiz-opt-key {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+    .quiz-opt.is-dimmed { opacity: 0.52; }
+    .quiz-explain {
+      background: var(--bg);
+      border-left: 3.5px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+      line-height: 1.58;
+    }
+    .fsrs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+    .link-search-results {
+      margin-top: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    .link-search-item {
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .link-search-item:last-child { border-bottom: none; }
+    .link-search-item:hover { background: var(--surface); }
+    .empty-pack-banner {
+      background: linear-gradient(135deg, rgba(184, 74, 30, 0.08), rgba(36, 87, 197, 0.08));
+      border: 1.5px dashed var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .mistake-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mistake-wrong {
+      background: rgba(196, 48, 43, 0.08);
+      border-left: 3px solid var(--danger);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .mistake-right {
+      background: var(--success-soft);
+      border-left: 3px solid var(--success);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
@@ -1312,14 +1490,14 @@
     // =========================================================================
     // 1. 版本常量、数据格式说明与预置德语骨架
     // =========================================================================
-    const APP_VERSION = '2.6.0';
+    const APP_VERSION = '3.0.0';
     const DATA_VERSION = 3;
     const PAGE_SIZE = 20;
 
     // 打包为 WebView/APK 时可由构建脚本注入完整源码字符串作为降级备份
     const __EMBEDDED_SOURCE__ = '';
 
-    const DATA_SCHEMA_DOC = `【数据格式说明（DATA_VERSION = 2）】
+    const DATA_SCHEMA_DOC = `【数据格式说明（DATA_VERSION = 3 · 兼容 v3.0.0 FSRS 与纯选择题）】
 1. 顶层字段：
    - version: 数字版本号（当前 2），用于向后兼容迁移
    - cells: 格子数组（id, parentId, name, icon, color, order, defaultTemplateId, coreRule, preset, deletedAt）
@@ -1557,748 +1735,9 @@
       return cells;
     }
 
+    // v3.0.0 壳数分离：移除过时的旧版 91 条 A1/A2 骨架，知识库由独立数据包 JSON 加载与同步
     function createPresetEntries() {
-      const now = Date.now();
-      const e = (id, cellId, templateId, title, level, tags, fields, extra = {}) => ({
-        id, cellId, templateId, title, level, tags,
-        inflections: extra.inflections || '',
-        mastery: 'new',
-        fields,
-        slotHints: extra.slotHints || {},
-        links: extra.links || [],
-        preset: true,
-        presetModified: false,
-        presetId: id,
-        createdAt: now,
-        updatedAt: now,
-        graduatedAt: null,
-        deletedAt: null,
-        srs: { interval: 1, nextReview: 0, ease: 2.0 }
-      });
-
-      return [
-        // 名词
-        e('pre_noun_gender', 'cell_nouns', 'tpl_grammar', '三个性别与定冠词', 'A1', ['名词', '性别'], {
-          rule: '德语名词天生分阳性（Maskulinum, der）、阴性（Femininum, die）、中性（Neutrum, das）；所有名词的复数（Plural）冠词统一变成 die。性别大多是语法属性而非自然性别。',
-          detail: '- 阳性：**der**（例：der Tisch 桌子）\n- 阴性：**die**（例：die Lampe 台灯）\n- 中性：**das**（例：das Buch 书）\n- 复数：**die**（不分原性别，一律用 die）',
-          examples: [{ de: 'Der Tisch ist groß, und die Tische sind neu.', zh: '这张桌子很大，这些桌子是新的。' }],
-          pitfalls: ''
-        }, { inflections: 'der die das Tische' }),
-        e('pre_noun_suffix', 'cell_nouns', 'tpl_table', '性别判断的主要词尾倾向', 'A1', ['名词', '性别', '词尾'], {
-          rule: '不必死记所有词的性别——下面这几组高频后缀几乎 100% 锁死性别，看到词尾就能秒判 der/die/das。',
-          table: [
-            ['性别', '最可靠词尾', '极简示例'],
-            ['der (阳性)', '-er（人/工具）, -ling, -ismus, -or', 'der Lehrer, der Lehrling'],
-            ['die (阴性)', '-ung, -heit, -keit, -schaft, -ion, -tät, -ik', 'die Zeitung, die Freiheit, die Nation'],
-            ['das (中性)', '-chen, -lein（小称）, -ment, -um, 动词名词化', 'das Mädchen, das Zentrum, das Essen']
-          ],
-          notes: ''
-        }),
-        e('pre_noun_plural', 'cell_nouns', 'tpl_table', '复数类型总览（5 种规律倾向）', 'A1', ['名词', '复数'], {
-          rule: '德语没有英语那样统一的 -s 复数，而是分成 5 种词尾模式（部分伴随 a/o/u 变音 Umlaut）。记住大致倾向能猜对七八成。',
-          table: [
-            ['复数类型', '常见倾向', '示例'],
-            ['-(e)n', '绝大多数阴性名词（尤其 -e, -ung, -heit 结尾）', 'die Lampe → die Lampen'],
-            ['-e（常伴变音）', '多数单音节阳性名词、部分中性词', 'der Tisch → die Tische; der Stuhl → die Stühle'],
-            ['-er（常伴变音）', '很多单音节中性名词', 'das Kind → die Kinder; das Haus → die Häuser'],
-            ['零词尾 / 仅变音', '以 -er, -el, -en, -chen, -lein 结尾的阳/中性词', 'der Lehrer → die Lehrer; der Apfel → die Äpfel'],
-            ['-s', '外来词、缩写、元音结尾词（非 -e）', 'das Auto → die Autos; das Hotel → die Hotels']
-          ],
-          notes: ''
-        }, { inflections: 'Häuser Stühle Äpfel Kinder' }),
-        e('pre_noun_compound', 'cell_nouns', 'tpl_grammar', '复合词性别看最后一个词', 'A1', ['名词', '构词'], {
-          rule: '无论德语复合词拼得多长，它的性别、复数和核心含义永远只由最后一个词（基本词 Grundwort）决定。',
-          detail: '公式：修饰词 + **基本词（定性定复数）**\n- die Haus + **die Tür** → **die** Haustür（大门）\n- der Tisch + **das Bein** → **das** Tischbein（桌腿）',
-          examples: [{ de: 'Das Wörterbuch liegt auf dem Tisch.', zh: '词典放在桌子上。（由 das Buch 决定用 das）' }],
-          pitfalls: ''
-        }),
-
-        // 冠词
-        e('pre_art_def', 'cell_articles', 'tpl_table', '定冠词四格变格表 (der / die / das)', 'A1', ['冠词', '变格', '格'], {
-          rule: '记忆核心：阴性（die）和复数（die）的一格、四格永远相同；中性（das）的一格、四格永远相同；只有阳性（der）在一格变四格时变成 den。',
-          table: [
-            ['格 Kasus', '阳性 (m.)', '阴性 (f.)', '中性 (n.)', '复数 (Pl.)'],
-            ['一格 Nom.', 'der', 'die', 'das', 'die'],
-            ['四格 Akk.', 'den', 'die', 'das', 'die'],
-            ['三格 Dat.', 'dem', 'der', 'dem', 'den (+n)'],
-            ['二格 Gen.', 'des (+s/es)', 'der', 'des (+s/es)', 'der']
-          ],
-          notes: '复数三格名词词尾尽量补 -n（已有 -n 或 -s 除外）；阳/中性二格名词常加 -(e)s。'
-        }, { inflections: 'der die das den dem des' }),
-        e('pre_art_indef', 'cell_articles', 'tpl_table', '不定冠词、kein 与物主冠词变格表', 'A1', ['冠词', '物主冠词', 'kein'], {
-          rule: 'ein、kein 和所有物主冠词（mein/dein/sein/ihr/unser/euer/Ihr）共用同一套词尾——直接照搬定冠词的词尾，唯一例外是「三个缺词尾的位置」：阳性一格、中性一格、中性四格（都是光杆 ein/kein/mein）。',
-          table: [
-            ['格 Kasus', '阳性 (m.)', '阴性 (f.)', '中性 (n.)', '复数 (kein/mein)'],
-            ['一格 Nom.', 'ein / mein（缺词尾）', 'eine / meine', 'ein / mein（缺词尾）', 'keine / meine'],
-            ['四格 Akk.', 'einen / meinen', 'eine / meine', 'ein / mein（缺词尾）', 'keine / meine'],
-            ['三格 Dat.', 'einem / meinem', 'einer / meiner', 'einem / meinem', 'keinen / meinen'],
-            ['二格 Gen.', 'eines / meines', 'einer / meiner', 'eines / meines', 'keiner / meiner']
-          ],
-          notes: '不定冠词 ein 没有复数；否定复数用 keine。'
-        }),
-
-        // 动词
-        e('pre_verb_pres', 'cell_verbs', 'tpl_table', '现在时规则变位 (Präsens)', 'A1', ['动词', '变位', '现在时'], {
-          rule: '去掉不定式词尾 -en 得到词干，按人称接上固定词尾（口诀：e - st - t - en - t - en）。若词干以 -t/-d 结尾（如 arbeiten），du/er/ihr 前多插一个 -e- 方便发音。',
-          table: [
-            ['人称', '词尾', '例：machen（做）', '例：arbeiten（工作）'],
-            ['ich', '-e', 'mache', 'arbeite'],
-            ['du', '-st', 'machst', 'arbeitest'],
-            ['er / sie / es', '-t', 'macht', 'arbeitet'],
-            ['wir', '-en', 'machen', 'arbeiten'],
-            ['ihr', '-t', 'macht', 'arbeitet'],
-            ['sie / Sie', '-en', 'machen', 'arbeiten']
-          ],
-          notes: '部分强变化动词仅在 du 和 er/sie/es 发生词干元音变化（a→ä, e→i/ie），如 fahren → du fährst。'
-        }, { inflections: 'fährst fährt machst arbeitest' }),
-        e('pre_verb_core3', 'cell_verbs', 'tpl_table', '核心三大动词：sein / haben / werden', 'A1', ['动词', '不规则', '助动词'], {
-          rule: '这三个词既是高频实义动词，又是完成时、将来时和被动态的助动词，必须像乘法口诀一样脱口而出。',
-          table: [
-            ['人称', 'sein（是）', 'haben（有）', 'werden（变成/将）'],
-            ['ich', 'bin', 'habe', 'werde'],
-            ['du', 'bist', 'hast', 'wirst'],
-            ['er / sie / es', 'ist', 'hat', 'wird'],
-            ['wir', 'sind', 'haben', 'werden'],
-            ['ihr', 'seid', 'habt', 'werdet'],
-            ['sie / Sie', 'sind', 'haben', 'werden']
-          ],
-          notes: ''
-        }, { inflections: 'bin bist ist sind seid war gewesen hatte gehabt wirst wird wurde geworden' }),
-        e('pre_verb_modal', 'cell_verbs', 'tpl_table', '六个情态动词 Modalverben', 'A1', ['动词', '情态动词'], {
-          rule: '情态动词两大规律：① ich 和 er/sie/es 完全同形且都没有词尾（无 -e 无 -t）；② 句中形成「框形结构」：情态动词占第 2 位，实义动词原形踢到句尾。',
-          table: [
-            ['不定式', '一句话含义', 'ich / er·sie·es', 'du', 'wir / sie·Sie'],
-            ['können', '能够、会、可以', 'kann', 'kannst', 'können'],
-            ['müssen', '必须、不得不', 'muss', 'musst', 'müssen'],
-            ['dürfen', '被允许（否定=禁止）', 'darf', 'darfst', 'dürfen'],
-            ['sollen', '应该（别人要求/建议）', 'soll', 'sollst', 'sollen'],
-            ['wollen', '想要、打算', 'will', 'willst', 'wollen'],
-            ['mögen (möchte)', '喜欢（想要）', 'mag (möchte)', 'magst (möchtest)', 'mögen (möchten)']
-          ],
-          notes: '例句：Ich kann gut Deutsch sprechen.（我德语说得很好。）'
-        }, { inflections: 'kann muss darf soll will mag möchte konnte musste' }),
-        e('pre_verb_sep', 'cell_verbs', 'tpl_grammar', '可分与不可分动词 (trennbar / untrennbar)', 'A1', ['动词', '可分动词'], {
-          rule: '核心判断看「重音」：前缀重读就能拆开（陈述句中前缀飞到句尾）；前缀不重读就永远粘在词干上不能拆。',
-          detail: '- **常见可分前缀（重读）**：ab-, an-, auf-, aus-, ein-, mit-, vor-, zu-, zurück-\n- **常见不可分前缀（不重读，共 8 个死记）**：be-, emp-, ent-, er-, ge-, miss-, ver-, zer-\n- 过去分词区别：可分动词把 ge 夹中间（auf**ge**macht），不可分动词**不加 ge**（bezahlt）。',
-          examples: [
-            { de: 'Ich stehe jeden Tag um 7 Uhr auf.', zh: '我每天 7 点起床。（aufstehen）' },
-            { de: 'Ich verstehe die Regel.', zh: '我理解这条规律。（verstehen 不可分）' }
-          ],
-          pitfalls: ''
-        }, { inflections: 'aufstehen aufgestanden verstehen verstanden' }),
-        e('pre_verb_p2', 'cell_verbs', 'tpl_grammar', '过去分词 Partizip II 构成三种规律', 'A2', ['动词', '完成时', '过去分词'], {
-          rule: '过去分词是完成时和被动态的核心零件，按动词类型只有三大套路：规则戴帽加 -t，不规则戴帽加 -en，不可分与 -ieren 不戴 ge 帽。',
-          detail: '1. **规则动词**：**ge-** + 词干 + **-t**（machen → gemacht）\n2. **不规则动词**：**ge-** + 词干（常变元音）+ **-en**（sehen → gesehen, gehen → gegangen）\n3. **不加 ge-**：不可分前缀动词（verstehen → verstanden）或以 **-ieren** 结尾的外来动词（studieren → studiert）\n- 可分动词：前缀 + **ge** + 词干 + -t/-en（einkaufen → eingekauft）',
-          examples: [{ de: 'Ich habe gestern Deutsch gelernt.', zh: '我昨天学了德语。' }],
-          pitfalls: ''
-        }, { inflections: 'gemacht gesehen gegangen ging verstanden studiert eingekauft' }),
-        e('pre_verb_aux', 'cell_verbs', 'tpl_grammar', '完成时选 haben 还是 sein？', 'A2', ['动词', '完成时', '助动词'], {
-          rule: '默认都用 **haben**（占 80%+，含所有带第四格宾语的及物动词和反身动词）；只有三大类用 **sein**：位移（A点到B点）、状态改变、以及 sein / bleiben / werden 本身。',
-          detail: '- 用 **sein**：gehen, fahren, fliegen, kommen（位移）；aufwachen, einschlafen, wachsen（状态变化）；sein (gewesen), bleiben (geblieben), werden (geworden)\n- 用 **haben**：绝大多数其他动词（essen, schlafen, arbeiten, sich freuen 等）',
-          examples: [
-            { de: 'Ich bin nach Berlin gefahren.', zh: '我坐车去了柏林。（位移 → sein）' },
-            { de: 'Ich habe ein Buch gekauft.', zh: '我买了一本书。（有宾语 → haben）' }
-          ],
-          pitfalls: ''
-        }, { inflections: 'gefahren gegangen geblieben gewesen geworden' }),
-        e('pre_verb_valency', 'cell_verbs', 'tpl_table', '动词支配 3 格 / 4 格框架（典型示范）', 'A2', ['动词', '格', 'Dativ', 'Akkusativ'], {
-          rule: '德语动词像磁铁，决定后面宾语要穿几格的衣服。多数及物动词支配四格（Akk.），但有一小批高频动词天生只支配三格（Dat.），必须单独留意。',
-          table: [
-            ['支配类型', '高频示范动词', '极简结构'],
-            ['+ 四格 (Akk.) 占大多数', 'haben, brauchen, kaufen, sehen, fragen', 'Ich brauche einen Kaffee.'],
-            ['+ 三格 (Dat.) 重点牢记', 'helfen, danken, gefallen, gehören, antworten, passen', 'Ich helfe dir. / Das gefällt mir.'],
-            ['+ 三格(人) + 四格(物)', 'geben, schenken, zeigen, schicken', 'Ich gebe dem Freund das Buch.']
-          ],
-          notes: '双宾语语序口诀：两个都是名词时「人三物四」；若其中一个是代词，代词排前面。'
-        }),
-
-        // 形容词
-        e('pre_adj_endings', 'cell_adj', 'tpl_table', '形容词词尾三张表（总规律：信息只体现一次）', 'A2', ['形容词', '词尾'], {
-          rule: '总规律：「性数格的明确信号只需体现一次」。如果前面的冠词已经把性别和格说清楚了（如 der/die/das），形容词就偷懒只加弱词尾（-e 或 -en）；如果前面没冠词或冠词「缺词尾」（如 ein），形容词就得亲自扛起定冠词的词尾！',
-          table: [
-            ['场景', '规则精炼', '一格示例（阳/阴/中/复）'],
-            ['弱变化（定冠词 der/die/das 后）', '五格加 -e（单数一格 + 阴/中四格），其余全部 -en！', 'der alte Mann / die alte Frau / das alte Haus / die alten Häuser'],
-            ['混合变化（ein/kein/mein 后）', '三个缺词尾处补强词尾（-er/-es），其余同弱变化（-e/-en）', 'ein alter Mann / eine alte Frau / ein altes Haus / keine alten Häuser'],
-            ['强变化（无冠词裸奔）', '直接照搬定冠词词尾（仅阳/中二格用 -en）', 'alter Wein / kalte Milch / frisches Brot / gute Freunde']
-          ],
-          notes: '小窍门：只要看到三格（Dat.）、二格（Gen.）或带冠词复数，形容词词尾几乎全是 -en。'
-        }),
-        e('pre_adj_comp', 'cell_adj', 'tpl_grammar', '比较级与最高级构成规律', 'A2', ['形容词', '比较级', '最高级'], {
-          rule: '比较级（Komparativ）加 **-er**，最高级（Superlativ）用 **am …-(e)sten**（作定语时用 der/die/das …-(e)ste）。单音节含 a/o/u 的常见词常加变音（alt → älter）。',
-          detail: '- 规则：schnell → schneller → am schnellsten\n- 变音：alt → älter → am ältesten；groß → größer → am größten\n- 三大必背不规则：**gut – besser – am besten**；**viel – mehr – am meisten**；**gern – lieber – am liebsten**',
-          examples: [
-            { de: 'Mein Bruder ist älter als ich.', zh: '我哥哥比我大。' },
-            { de: 'Am liebsten trinke ich Kaffee.', zh: '我最喜欢喝咖啡。' }
-          ],
-          pitfalls: ''
-        }, { inflections: 'besser am besten mehr am meisten lieber am liebsten älter größer' }),
-
-        // 代词
-        e('pre_pron_pers', 'cell_pronouns', 'tpl_table', '人称代词四格表 (Personalpronomen)', 'A1', ['代词', '格'], {
-          rule: '人称代词自己就是格位载体：主语用一格，直接宾语用四格，间接宾语（给/帮谁）用三格。二格极少用，入门可先忽略。',
-          table: [
-            ['一格 Nom.', '四格 Akk.', '三格 Dat.'],
-            ['ich（我）', 'mich', 'mir'],
-            ['du（你）', 'dich', 'dir'],
-            ['er / sie / es', 'ihn / sie / es', 'ihm / ihr / ihm'],
-            ['wir（我们）', 'uns', 'uns'],
-            ['ihr（你们）', 'euch', 'euch'],
-            ['sie / Sie', 'sie / Sie', 'ihnen / Ihnen']
-          ],
-          notes: ''
-        }, { inflections: 'mich mir dich dir ihn ihm ihr uns euch ihnen Ihnen' }),
-        e('pre_pron_refl', 'cell_pronouns', 'tpl_grammar', '反身代词 Reflexivpronomen', 'A2', ['代词', '反身动词'], {
-          rule: '动作落回主语自己身上就用反身代词。除了 ich（mich/mir）和 du（dich/dir）区分四格/三格，其他所有人称（er/sie/es/sie/Sie）统一都是 **sich**！',
-          detail: '- 只有反身宾语时用四格：Ich freue **mich**.\n- 句中另有第四格具体宾语时，反身代词退让成三格：Ich wasche **mir** die Hände.（我给自己洗手）',
-          examples: [{ de: 'Ich interessiere mich für Musik.', zh: '我对音乐感兴趣。' }],
-          pitfalls: ''
-        }),
-        e('pre_pron_rel', 'cell_pronouns', 'tpl_table', '关系代词概览 (Relativpronomen)', 'B1', ['代词', '关系从句'], {
-          rule: '关系代词长得和定冠词（der/die/das）几乎一模一样，只需记住 5 个加长版例外：复数三格用 **denen**，所有二格用 **dessen / deren**。',
-          table: [
-            ['格', '阳性', '阴性', '中性', '复数'],
-            ['Nom.', 'der', 'die', 'das', 'die'],
-            ['Akk.', 'den', 'die', 'das', 'die'],
-            ['Dat.', 'dem', 'der', 'dem', 'denen'],
-            ['Gen.', 'dessen', 'deren', 'dessen', 'deren']
-          ],
-          notes: ''
-        }),
-
-        // 介词
-        e('pre_prep_akk', 'cell_prep', 'tpl_grammar', '支配四格 (Akkusativ) 核心介词', 'A1', ['介词', 'Akkusativ'], {
-          rule: '口诀「FUDGO」——这 5 个高频介词后面永远无条件接第四格。',
-          detail: '- **für**（为了/对于）\n- **um**（围绕/在…点钟）\n- **durch**（穿过/通过）\n- **gegen**（反对/大约/撞向）\n- **ohne**（没有）',
-          examples: [{ de: 'Das Geschenk ist für meinen Vater.', zh: '这份礼物是给我爸爸的。' }],
-          pitfalls: ''
-        }),
-        e('pre_prep_dat', 'cell_prep', 'tpl_grammar', '支配三格 (Dativ) 核心介词', 'A1', ['介词', 'Dativ'], {
-          rule: '这 7 个最核心介词后面永远无条件接第三格（可顺口溜记：aus, bei, mit, nach, seit, von, zu）。',
-          detail: '- **aus**（从…里/来自） · **bei**（在…附近/在某人家）\n- **mit**（和/乘交通工具） · **nach**（去城市国家/在…之后）\n- **seit**（自从…以来） · **von**（从…/关于/的） · **zu**（去某人/某地）',
-          examples: [{ de: 'Ich fahre mit dem Zug nach München.', zh: '我坐火车去慕尼黑。' }],
-          pitfalls: ''
-        }),
-        e('pre_prep_gen', 'cell_prep', 'tpl_grammar', '支配二格 (Genitiv) 核心介词', 'B1', ['介词', 'Genitiv'], {
-          rule: '书面语中最核心的 4 个二格介词，表达原因、让步、时间期间和替代关系。',
-          detail: '- **wegen**（因为）\n- **trotz**（尽管）\n- **während**（在…期间）\n- **statt / anstatt**（代替）',
-          examples: [{ de: 'Wegen des Regens bleiben wir zu Hause.', zh: '因为下雨，我们待在家里。' }],
-          pitfalls: ''
-        }),
-        e('pre_prep_wechsel', 'cell_prep', 'tpl_grammar', '两可介词：静三动四（Wo vs. Wohin）', 'A2', ['介词', '静三动四'], {
-          rule: '9 个空间介词（in, an, auf, unter, über, vor, hinter, neben, zwischen）看动词判断格位：回答「在哪里 Wo?（静态位置）」用三格 Dativ；回答「去哪里 Wohin?（方向移动）」用四格 Akkusativ。',
-          detail: '- **Wo?（静 → Dat.）**：liegen（躺着）, stehen（立着）, sitzen（坐着）, hängen（挂着）\n- **Wohin?（动 → Akk.）**：legen（放平）, stellen（竖放）, setzen（放坐）, hängen（挂上去）',
-          examples: [
-            { de: 'Das Buch liegt auf dem Tisch.', zh: '书在桌子上。（静 → Dat.）' },
-            { de: 'Ich lege das Buch auf den Tisch.', zh: '我把书放到桌子上。（动 → Akk.）' }
-          ],
-          pitfalls: ''
-        }),
-        e('pre_prep_contract', 'cell_prep', 'tpl_table', '常见介词与冠词缩合形式', 'A1', ['介词', '缩合'], {
-          rule: '介词碰到定冠词 dem/das/der 时经常「合体」成一个短词，日常几乎都用缩合版。',
-          table: [
-            ['缩合', '原形', '常见用法'],
-            ['im / am / vom / beim / zum', 'in/an/von/bei/zu + dem', 'im Sommer, am Montag, zum Arzt'],
-            ['zur', 'zu + der', 'zur Arbeit, zur Schule'],
-            ['ins / ans / aufs', 'in/an/auf + das', 'ins Kino gehen, ans Meer']
-          ],
-          notes: ''
-        }),
-
-        // 数字时间
-        e('pre_time_num', 'cell_time', 'tpl_grammar', '数字与序数词构成规律', 'A1', ['数字', '序数词'], {
-          rule: '21–99 从右往左读（个位 + und + 十位）；序数词 1–19 加 **-te**，20 以上加 **-ste**（仅 1./3./7./8. 略不规则）。',
-          detail: '- 0–12 死记；13–19 个位 + zehn；十位多加 -zig（20 zwanzig, 30 dreißig）\n- 24 = vier**und**zwanzig\n- 序数词特殊：1. erste, 3. dritte, 7. siebte, 8. achte',
-          examples: [{ de: 'Heute ist der dritte Mai.', zh: '今天是五月三日。' }],
-          pitfalls: ''
-        }),
-        e('pre_time_clock', 'cell_time', 'tpl_grammar', '日期与钟点表达框架', 'A1', ['时间', '日期'], {
-          rule: '官方报时用 24 小时制（点 + Uhr + 分）；口语报时用 12 小时制，最容易踩坑的是 **halb**：halb drei 指「三点前的一半」，即 **2:30**！',
-          detail: '- 整点：Es ist 8 Uhr. / Um 8 Uhr.\n- 口语：**nach**（过）、**vor**（差）、**Viertel**（一刻）、**halb + 下一个整点**\n- 日期介词：具体某天用 **am**；月份/季节用 **im**；钟点用 **um**',
-          examples: [{ de: 'Der Kurs beginnt um halb neun.', zh: '课程 8:30 开始。' }],
-          pitfalls: ''
-        }),
-
-        // 格
-        e('pre_kasus_4', 'cell_kasus', 'tpl_table', '四个格的功能与提问法', 'A1', ['格', 'Kasus'], {
-          rule: '遇到不确定用几格时，先找动词，再用中文「谁 / 把谁 / 给谁 / 谁的」套下面四个提问词，一秒锁定格位。',
-          table: [
-            ['格 Kasus', '核心功能', '提问词', '极简示例'],
-            ['一格 Nominativ', '主语（动作发出者）', 'Wer? / Was?', 'Der Mann liest.'],
-            ['四格 Akkusativ', '直接宾语（动作直接承受者）', 'Wen? / Was?', 'Ich sehe den Mann.'],
-            ['三格 Dativ', '间接宾语（受益者/对象/静态位置）', 'Wem?', 'Ich helfe dem Mann.'],
-            ['二格 Genitiv', '所属关系（…的）', 'Wessen?', 'Das Auto des Mannes.']
-          ],
-          notes: ''
-        }),
-
-        // 时态
-        e('pre_tense_pres', 'cell_tenses', 'tpl_grammar', '现在时 Präsens', 'A1', ['时态', '现在时'], {
-          rule: '构成：动词随主语变位。分工：表达此刻正在发生的事、经常性习惯，以及**带时间词的近期将来**（德语口语谈明天很少用将来时）。',
-          detail: '公式：主语 + **动词现在时变位** + 其他',
-          examples: [{ de: 'Morgen fahre ich nach Hamburg.', zh: '我明天去汉堡。（现在时表将来）' }],
-          pitfalls: ''
-        }),
-        e('pre_tense_perf', 'cell_tenses', 'tpl_grammar', '现在完成时 Perfekt', 'A2', ['时态', '完成时'], {
-          rule: '构成：**haben / sein（第2位）+ … + Partizip II（句尾）**。分工：德语**口语和日常聊天讲过去的事**的绝对主力。',
-          detail: '记住框形结构：助动词只负责变位占第二位，真正表动作的过去分词钉死在句尾。',
-          examples: [{ de: 'Wir haben gestern gut gegessen.', zh: '我们昨天吃得很好。' }],
-          pitfalls: ''
-        }),
-        e('pre_tense_pret', 'cell_tenses', 'tpl_grammar', '过去时 Präteritum', 'A2', ['时态', '过去时'], {
-          rule: '构成：动词过去时单字变位（无助动词）。分工：新闻/故事等**书面叙事**主力；但 **sein (war)、haben (hatte) 和情态动词 (konnte/musste…)** 在口语里也首选过去时，因为更简短！',
-          detail: '规则动词过去时词尾：词干 + **-te / -test / -te / -ten / -tet / -ten**（ich 与 er 同形）。',
-          examples: [{ de: 'Gestern war ich müde und konnte nicht schlafen.', zh: '昨天我很累，睡不着。' }],
-          pitfalls: ''
-        }),
-        e('pre_tense_fut1', 'cell_tenses', 'tpl_grammar', '第一将来时 Futur I', 'B1', ['时态', '将来时'], {
-          rule: '构成：**werden（第2位变位）+ … + 动词不定式（句尾）**。分工：用于郑重承诺、预测未来，或对当前情况作推测（常配 wohl）。',
-          detail: '日常安排优先用「现在时 + 将来时间词」，需要强调决心或推测时才用 Futur I。',
-          examples: [{ de: 'Es wird morgen bestimmt regnen.', zh: '明天肯定会下雨。' }],
-          pitfalls: ''
-        }),
-
-        // 语气与被动
-        e('pre_mood_k2', 'cell_mood', 'tpl_grammar', '第二虚拟式 Konjunktiv II', 'A2', ['虚拟式', '礼貌'], {
-          rule: '核心构成：**würde + 动词不定式（句尾）**；但高频词直接用本尊：**wäre（sein）、hätte（haben）、könnte / müsste / sollte（情态动词）**。',
-          detail: '三种基本用途：\n1. **礼貌请求**：Könnten Sie mir helfen?\n2. **非现实愿望**：Ich hätte gern mehr Zeit.\n3. **与事实相反的假设**：Wenn ich reich wäre, würde ich reisen.',
-          examples: [{ de: 'Wenn ich Zeit hätte, würde ich dich besuchen.', zh: '如果我有时间，我就会去看你。' }],
-          pitfalls: ''
-        }, { inflections: 'würde wäre hätte könnte müsste sollte' }),
-        e('pre_mood_imp', 'cell_mood', 'tpl_grammar', '命令式 Imperativ（三种形式）', 'A1', ['命令式'], {
-          rule: '命令式把动词直接放在句首，按听话对象分三种：对 du、对 ihr、对 Sie。',
-          detail: '- **Sie（您/您们）**：动词原形 + Sie（Kommen Sie bitte!）\n- **ihr（你们）**：直接用 ihr 现在时变位，去掉 ihr（Kommt bitte!）\n- **du（你）**：去掉 du 变位的 -st，也去掉 du（du kommst → Komm!；变音 a→ä 不保留：du fährst → Fahr!）',
-          examples: [{ de: 'Sprich bitte etwas langsamer!', zh: '请说慢一点！' }],
-          pitfalls: ''
-        }),
-        e('pre_mood_passiv', 'cell_mood', 'tpl_grammar', '过程被动态 Passiv', 'B1', ['被动'], {
-          rule: '构成：**werden（变位）+ … + Partizip II（句尾）**。逻辑：把注意力放在「发生了什么事」，而不是「谁做的」（原四格宾语升级成一格主语）。',
-          detail: '如果要交代施动者：人/机构用 **von + Dat.**，工具/原因用 **durch + Akk.**。',
-          examples: [{ de: 'Das Haus wird gerade renoviert.', zh: '这栋房子正在翻修。' }],
-          pitfalls: ''
-        }),
-
-        // 句法
-        e('pre_syn_v2', 'cell_syntax', 'tpl_grammar', '主句动词第二位与框形结构', 'A1', ['句法', '语序'], {
-          rule: '德语陈述主句最铁的规律：**变位动词永远在第 2 语法位**（不是第 2 个词！）。一旦把时间、地点等成分放第 1 位强调，主语必须乖乖让位到动词后面（倒装）。',
-          detail: '- 正常：Ich **gehe** heute ins Kino.\n- 倒装：Heute **gehe** ich ins Kino.\n- 框形结构：变位动词占第 2 位，其余动词成分（可分前缀、不定式、过去分词）去句尾。',
-          examples: [{ de: 'Am Wochenende möchte ich ein Buch lesen.', zh: '周末我想读一本书。' }],
-          pitfalls: ''
-        }),
-        e('pre_syn_neb', 'cell_syntax', 'tpl_grammar', '从句动词末位 (Nebensatz)', 'A2', ['句法', '从句'], {
-          rule: '看到从属连词（weil, dass, wenn, ob, obwohl 等），立刻触发「踢尾机制」：主句和从句之间必须打逗号，从句的变位动词被踢到**整个从句的最后一位**。',
-          detail: '- 若从句排在主句前面，整个从句算主句的「第 1 位」，所以逗号后面紧跟主句的变位动词（动词碰动词！）。',
-          examples: [
-            { de: 'Ich bleibe zu Hause, weil ich krank bin.', zh: '我待在家里，因为我病了。' },
-            { de: 'Weil ich krank bin, bleibe ich zu Hause.', zh: '因为我病了，所以我待在家里。' }
-          ],
-          pitfalls: ''
-        }),
-        e('pre_syn_q', 'cell_syntax', 'tpl_grammar', '疑问句两类（W-Frage 与 Ja/Nein-Frage）', 'A1', ['句法', '疑问句'], {
-          rule: '有疑问词（Wer/Was/Wo/Wann/Wie/Warum）时，疑问词占第 1 位、动词占第 2 位；没有疑问词的是非问句，动词直接冲到**第 1 位**。',
-          detail: '- W-Frage：疑问词 + **动词** + 主语…？\n- Ja/Nein-Frage：**动词** + 主语…？',
-          examples: [
-            { de: 'Wo wohnst du?', zh: '你住在哪里？' },
-            { de: 'Kommst du morgen mit?', zh: '你明天一起去吗？' }
-          ],
-          pitfalls: ''
-        }),
-        e('pre_syn_neg', 'cell_syntax', 'tpl_grammar', '否定词 nicht 与 kein 的选择', 'A1', ['句法', '否定'], {
-          rule: '否定「带不定冠词（ein）或零冠词的名词」用 **kein**（且随名词变格）；其他一切（动词、形容词、副词、带定冠词/物主冠词的名词）全部用 **nicht**。',
-          detail: '- kein 位置：紧贴名词前面。\n- nicht 位置：否定整句时尽量靠后（但仍在句尾动词/可分前缀/形容词表语之前）；局部否定紧贴被否定词前。',
-          examples: [
-            { de: 'Ich habe keine Zeit.', zh: '我没有时间。' },
-            { de: 'Ich komme heute nicht.', zh: '我今天不来。' }
-          ],
-          pitfalls: ''
-        }),
-        e('pre_syn_tkml', 'cell_syntax', 'tpl_grammar', '句子中段语序：TeKaMoLo', 'A2', ['句法', '语序'], {
-          rule: '当句子里有多个状语时，德语最自然的排队顺序是 **Te-Ka-Mo-Lo**：时间（Temporal）→ 原因（Kausal）→ 方式（Modal）→ 地点（Lokal）。',
-          detail: '- **Te**（何时）：heute, um 8 Uhr\n- **Ka**（为何）：wegen der Arbeit\n- **Mo**（如何）：mit dem Zug, gern\n- **Lo**（何地）：nach Berlin, im Büro',
-          examples: [{ de: 'Ich fahre morgen wegen der Arbeit mit dem Zug nach Berlin.', zh: '我明天因为工作坐火车去柏林。' }],
-          pitfalls: ''
-        }),
-        e('pre_syn_conj', 'cell_syntax', 'tpl_table', '连词三分类的语序区别', 'A2', ['句法', '连词'], {
-          rule: '记连词一定同时记它属于哪一队（0位 / 1位 / 踢尾），这直接决定后面动词放哪儿。',
-          table: [
-            ['类别', '常见代表', '对语序的影响'],
-            ['占位 0（并列连词）', 'und, aber, oder, denn, sondern', '不占位，后面照常「主语 + 动词」'],
-            ['占位 1（连词副词）', 'deshalb, trotzdem, dann, danach, sonst', '自己占第 1 位，后面紧跟「动词 + 主语」'],
-            ['踢尾（从属连词）', 'weil, dass, wenn, ob, obwohl, als, damit', '动词被踢到从句最末尾']
-          ],
-          notes: ''
-        }),
-        e('pre_syn_zu', 'cell_syntax', 'tpl_grammar', '不定式结构 zu 与 um…zu 基本规则', 'B1', ['句法', '不定式'], {
-          rule: '主从句主语相同时，可用「**zu + 动词原形（句尾）**」简化 dass 从句；表目的「为了…」用 **um … zu + 原形**。情态动词和 gehen/sehen/hören 后不加 zu。',
-          detail: '- 可分动词把 zu 夹在前缀和词干中间：ein**zu**kaufen',
-          examples: [{ de: 'Ich lerne Deutsch, um in Deutschland zu arbeiten.', zh: '我学德语是为了在德国工作。' }],
-          pitfalls: ''
-        }),
-        e('pre_syn_rel', 'cell_syntax', 'tpl_grammar', '关系从句一条基本规则', 'B1', ['句法', '关系从句'], {
-          rule: '选对关系代词只看两件事：**性、数**跟着前面被修饰的名词（先行词）走；**格**由它在从句里充当的成分决定。同时关系从句动词去句尾。',
-          detail: '步骤：① 看先行词是阳/阴/中/复 → ② 看从句里缺主语(Nom)还是宾语(Akk/Dat) → ③ 查关系代词表填入，从句动词放句尾。',
-          examples: [{ de: 'Das ist der Film, den ich gestern gesehen habe.', zh: '这就是我昨天看的那部电影。' }],
-          pitfalls: ''
-        }),
-
-        // 构词
-        e('pre_wf_affix', 'cell_wordform', 'tpl_table', '常见构词前后缀小表', 'B1', ['构词'], {
-          rule: '认识高频前后缀，生词不用查词典也能猜出词性和大概方向。',
-          table: [
-            ['词缀', '功能/含义', '示例'],
-            ['un- / miss-', '否定/反义', 'unglücklich, Missverständnis'],
-            ['-ung / -heit / -keit', '动/形容词 → 阴性抽象名词 (die)', 'die Wohnung, die Gesundheit'],
-            ['-bar / -lich', '可…的 / 具有…性质（形容词）', 'machbar（可行的）, freundlich'],
-            ['-los', '无…的（形容词）', 'arbeitslos（失业的）, kostenlos'],
-            ['ver- / be- / er-', '不可分动词前缀', 'verstehen, bezahlen, erklären']
-          ],
-          notes: ''
-        }),
-        e('pre_wf_nom', 'cell_wordform', 'tpl_grammar', '名词化基本思路', 'B1', ['构词', '名词化'], {
-          rule: '德语可以随时把动词或形容词「首字母大写」变成名词：动词不定式变名词一律是中性 **das**；形容词变名词则按形容词词尾继续变格。',
-          detail: '- 动词 → 名词：lesen → **das Lesen**（阅读）\n- 形容词 → 名词：gut → **etwas Gutes**（好东西）',
-          examples: [{ de: 'Das Lernen macht mir Spaß.', zh: '学习让我感到开心。' }],
-          pitfalls: ''
-        }),
-
-        // 句型骨架（17类 × 2条）
-        e('pre_pat_intro1', 'pat_intro', 'tpl_pattern', '介绍姓名与来自哪里', 'A1', ['句型', '自我介绍'], {
-          rule: '来自某地用 kommen aus + 城市/国家（多数国家不加冠词）。',
-          pattern: 'Hallo, ich heiße {姓名} und komme aus {国家或城市}.',
-          scene: '初次见面自我介绍',
-          slotsDesc: '{姓名} 填名字；{国家或城市} 填 China, Peking, Shanghai 等。',
-          examples: [{ de: 'Hallo, ich heiße Li Ming und komme aus China.', zh: '你好，我叫李明，来自中国。' }]
-        }, { slotHints: { '姓名': ['Anna', 'Lukas', 'Li Ming'], '国家或城市': ['China', 'Shanghai', 'Deutschland'] } }),
-        e('pre_pat_intro2', 'pat_intro', 'tpl_pattern', '介绍职业与居住地', 'A1', ['句型', '自我介绍'], {
-          rule: '介绍职业用 arbeiten als + 职业名词，职业前通常不加不定冠词。',
-          pattern: 'Ich wohne in {城市} und arbeite als {职业}.',
-          scene: '介绍近况与职业',
-          slotsDesc: '{城市} 填居住城市；{职业} 填 Ingenieur, Lehrerin, Student 等。',
-          examples: [{ de: 'Ich wohne in München und arbeite als Ingenieur.', zh: '我住在慕尼黑，是一名工程师。' }]
-        }, { slotHints: { '城市': ['Berlin', 'München', 'Zürich'], '职业': ['Ingenieur', 'Student', 'Designerin'] } }),
-
-        e('pre_pat_greet1', 'pat_greet', 'tpl_pattern', '日常问候与近况', 'A1', ['句型', '问候'], {
-          rule: 'Wie geht es + 三格人称代词（dir 对熟人 / Ihnen 对您）。',
-          pattern: '{问候语}, wie geht es {对象} heute?',
-          scene: '见面寒暄',
-          slotsDesc: '{问候语}：Guten Morgen / Hallo；{对象}：dir / Ihnen。',
-          examples: [{ de: 'Guten Morgen, wie geht es Ihnen heute?', zh: '早上好，您今天怎么样？' }]
-        }, { slotHints: { '问候语': ['Hallo', 'Guten Morgen', 'Guten Tag'], '对象': ['dir', 'Ihnen', 'euch'] } }),
-        e('pre_pat_greet2', 'pat_greet', 'tpl_pattern', '道别与祝福', 'A1', ['句型', '问候'], {
-          rule: 'wünschen + 三格(人) + 四格(祝福内容)。',
-          pattern: 'Ich wünsche {对象} noch {祝福内容}!',
-          scene: '告别时礼貌祝福',
-          slotsDesc: '{对象}：dir / Ihnen；{祝福内容}：einen schönen Tag / ein schönes Wochenende。',
-          examples: [{ de: 'Ich wünsche Ihnen noch einen schönen Tag!', zh: '祝您今天愉快！' }]
-        }, { slotHints: { '对象': ['dir', 'Ihnen'], '祝福内容': ['einen schönen Tag', 'ein schönes Wochenende', 'alles Gute'] } }),
-
-        e('pre_pat_req1', 'pat_request', 'tpl_pattern', '礼貌请求帮忙', 'A1', ['句型', '请求'], {
-          rule: '用第二虚拟式 könnten 比 können 更客气，实义动词原形放句尾。',
-          pattern: 'Könnten Sie mir bitte {请求动作}?',
-          scene: '向陌生人或同事礼貌求助',
-          slotsDesc: '{请求动作} 填动词短语原形（含宾语）。',
-          examples: [{ de: 'Könnten Sie mir bitte helfen?', zh: '请问您能帮我一下吗？' }]
-        }, { slotHints: { '请求动作': ['helfen', 'das noch einmal erklären', 'die Tür öffnen'] } }),
-        e('pre_pat_req2', 'pat_request', 'tpl_pattern', '请求重复或慢一点', 'A1', ['句型', '请求'], {
-          rule: '初学者最高频救命句，wiederholen（重复）是不可分动词。',
-          pattern: 'Entschuldigung, können Sie {内容} bitte noch einmal {动作}?',
-          scene: '没听清时礼貌请对方再说一遍',
-          slotsDesc: '{内容}：das / die Frage；{动作}：wiederholen / langsamer sagen。',
-          examples: [{ de: 'Entschuldigung, können Sie das bitte noch einmal wiederholen?', zh: '不好意思，您能把刚才的话再重复一遍吗？' }]
-        }, { slotHints: { '内容': ['das', 'das Wort', 'die Adresse'], '动作': ['wiederholen', 'langsamer sagen', 'buchstabieren'] } }),
-
-        e('pre_pat_shop1', 'pat_shop', 'tpl_pattern', '点餐 / 买东西万能句', 'A1', ['句型', '点餐'], {
-          rule: 'Ich hätte gern（我想要）比 Ich will 礼貌得多，后面接第四格（Akkusativ）。',
-          pattern: 'Ich hätte gern {食物或商品}, bitte.',
-          scene: '餐厅点餐、面包房、咖啡馆',
-          slotsDesc: '{食物或商品} 用第四格，如 einen Kaffee / ein Wasser。',
-          examples: [{ de: 'Ich hätte gern einen Kaffee, bitte.', zh: '请给我来一杯咖啡。' }]
-        }, { slotHints: { '食物或商品': ['einen Kaffee', 'ein Glas Wasser', 'zwei Brötchen'] } }),
-        e('pre_pat_shop2', 'pat_shop', 'tpl_pattern', '询问价格与结账', 'A1', ['句型', '购物'], {
-          rule: '问单件用 kostet，问多件用 kosten。',
-          pattern: 'Entschuldigung, wie viel kostet {商品}?',
-          scene: '商店询价',
-          slotsDesc: '{商品} 用第一格。',
-          examples: [{ de: 'Entschuldigung, wie viel kostet diese Jacke?', zh: '请问这件外套多少钱？' }]
-        }, { slotHints: { '商品': ['das', 'diese Jacke', 'ein Kilo Äpfel'] } }),
-
-        e('pre_pat_dir1', 'pat_direction', 'tpl_pattern', '问怎么去某地', 'A1', ['句型', '问路'], {
-          rule: 'kommen zu + 三格（Dativ），所以 der Bahnhof → zum Bahnhof。',
-          pattern: 'Entschuldigung, wie komme ich {目的地}?',
-          scene: '街头问路',
-          slotsDesc: '{目的地} 用 zum / zur + 地点。',
-          examples: [{ de: 'Entschuldigung, wie komme ich zum Bahnhof?', zh: '请问去火车站怎么走？' }]
-        }, { slotHints: { '目的地': ['zum Bahnhof', 'zur U-Bahn', 'ins Zentrum'] } }),
-        e('pre_pat_dir2', 'pat_direction', 'tpl_pattern', '确认某地在哪里', 'A1', ['句型', '问路'], {
-          rule: 'Wo 问静态位置，后面接第一格主语。',
-          pattern: 'Wo ist hier {地点}?',
-          scene: '在商场、车站找设施',
-          slotsDesc: '{地点}：die Toilette / der Ausgang / die nächste Apotheke。',
-          examples: [{ de: 'Wo ist hier die nächste Apotheke?', zh: '请问这附近最近的药店在哪里？' }]
-        }, { slotHints: { '地点': ['die Toilette', 'der Ausgang', 'die nächste Apotheke'] } }),
-
-        e('pre_pat_doc1', 'pat_doctor', 'tpl_pattern', '表达哪里不舒服', 'A2', ['句型', '看病'], {
-          rule: 'seit（自从…起）永远支配第三格，表示从过去持续到现在。',
-          pattern: 'Ich habe seit {时间} {症状}.',
-          scene: '诊所描述症状',
-          slotsDesc: '{时间}：zwei Tagen / gestern；{症状}：Kopfschmerzen / Fieber / Husten。',
-          examples: [{ de: 'Ich habe seit zwei Tagen Kopfschmerzen.', zh: '我头疼两天了。' }]
-        }, { slotHints: { '时间': ['gestern', 'zwei Tagen', 'einer Woche'], '症状': ['Kopfschmerzen', 'Fieber', 'Halsschmerzen'] } }),
-        e('pre_pat_doc2', 'pat_doctor', 'tpl_pattern', '预约看病', 'A2', ['句型', '看病'], {
-          rule: 'einen Termin vereinbaren 是固定搭配「预约一个时间」。',
-          pattern: 'Ich möchte gern einen Termin für {时间} vereinbaren.',
-          scene: '打电话或前台预约医生',
-          slotsDesc: '{时间}：morgen / nächste Woche。',
-          examples: [{ de: 'Ich möchte gern einen Termin für morgen vereinbaren.', zh: '我想预约明天看病。' }]
-        }, { slotHints: { '时间': ['morgen', 'Montag', 'nächste Woche'] } }),
-
-        e('pre_pat_op1', 'pat_opinion', 'tpl_pattern', '用 dass 从句表达看法', 'A2', ['句型', '观点'], {
-          rule: 'dass 引导从句，把从句的变位动词踢到最后一位。',
-          pattern: 'Ich finde, dass {主语} {形容词} ist.',
-          scene: '评价人、事、物',
-          slotsDesc: '{主语} 一格；{形容词} 作表语不变词尾。',
-          examples: [{ de: 'Ich finde, dass Deutsch interessant ist.', zh: '我觉得德语很有趣。' }]
-        }, { slotHints: { '主语': ['Deutsch', 'der Film', 'die Idee'], '形容词': ['interessant', 'wichtig', 'praktisch'] } }),
-        e('pre_pat_op2', 'pat_opinion', 'tpl_pattern', '在我看来（主句倒装）', 'B1', ['句型', '观点'], {
-          rule: 'Meiner Meinung nach 整体占第 1 位，所以紧跟变位动词（第 2 位）再接主语。',
-          pattern: 'Meiner Meinung nach {动词} {主语} {补充}.',
-          scene: '讨论中清楚表明立场',
-          slotsDesc: '{动词} 随主语变位。',
-          examples: [{ de: 'Meiner Meinung nach ist diese Lösung sinnvoll.', zh: '在我看来，这个方案很合理。' }]
-        }, { slotHints: { '动词': ['ist', 'braucht', 'sollte'], '主语': ['das', 'man', 'diese Lösung'], '补充': ['sehr wichtig', 'mehr Zeit', 'sinnvoll'] } }),
-
-        e('pre_pat_ag1', 'pat_agree', 'tpl_pattern', '表示赞同', 'A2', ['句型', '赞同'], {
-          rule: 'recht haben（有道理）和 zustimmen（同意，+Dat.）是最自然表达赞同的动词。',
-          pattern: 'Da hast du völlig recht, {补充理由}.',
-          scene: '同意对方观点',
-          slotsDesc: '{补充理由} 用正常主句语序。',
-          examples: [{ de: 'Da hast du völlig recht, das spart viel Zeit.', zh: '你说得完全对，那样省很多时间。' }]
-        }, { slotHints: { '补充理由': ['das sehe ich auch so', 'das spart viel Zeit', 'das ist ein guter Punkt'] } }),
-        e('pre_pat_ag2', 'pat_agree', 'tpl_pattern', '委婉反对', 'B1', ['句型', '反对'], {
-          rule: '先肯定再接 aber（占位 0，后面语序不变），语气礼貌专业。',
-          pattern: 'Das stimmt zwar, aber ich glaube, {我的看法}.',
-          scene: '礼貌提出不同意见',
-          slotsDesc: '{我的看法} 可接主句语序或 dass 从句。',
-          examples: [{ de: 'Das stimmt zwar, aber ich glaube, wir brauchen mehr Zeit.', zh: '那确实没错，不过我觉得我们需要更多时间。' }]
-        }, { slotHints: { '我的看法': ['wir brauchen mehr Zeit', 'das ist zu teuer', 'es gibt eine bessere Lösung'] } }),
-
-        e('pre_pat_con1', 'pat_concede', 'tpl_pattern', '用 obwohl 让步', 'B1', ['句型', '让步'], {
-          rule: 'obwohl 是从属连词，动词去从句末；若 obwohl 从句在前，主句以动词开头。',
-          pattern: 'Obwohl {让步条件} {从句动词}, {主句动词} ich {结果}.',
-          scene: '尽管…还是…',
-          slotsDesc: '注意逗号后动词碰动词。',
-          examples: [{ de: 'Obwohl es regnet, gehe ich spazieren.', zh: '尽管在下雨，我还是去散步。' }]
-        }, { slotHints: { '让步条件': ['es kalt', 'ich müde'], '从句动词': ['ist', 'bin'], '主句动词': ['gehe', 'lerne'], '结果': ['spazieren', 'weiter Deutsch'] } }),
-        e('pre_pat_con2', 'pat_concede', 'tpl_pattern', '用 trotzdem 转折让步', 'B1', ['句型', '让步'], {
-          rule: 'trotzdem 占第 1 位，所以紧跟变位动词。',
-          pattern: '{事实}. Trotzdem {动词} {主语} {行动}.',
-          scene: '口语中替代 obwohl，语序更轻松',
-          slotsDesc: '第二句 trotzdem 后紧跟动词。',
-          examples: [{ de: 'Es ist spät. Trotzdem arbeite ich noch.', zh: '很晚了，不过我还在工作。' }]
-        }, { slotHints: { '事实': ['Es regnet stark', 'Es ist schon spät'], '动词': ['gehe', 'mache'], '主语': ['ich', 'wir'], '行动': ['raus', 'weiter'] } }),
-
-        e('pre_pat_cmp1', 'pat_compare', 'tpl_pattern', '比较级 + als', 'A2', ['句型', '对比'], {
-          rule: '不等比较永远用 比较级 + als（不要用 wie）。',
-          pattern: '{A} ist {比较级} als {B}.',
-          scene: '对比两个事物',
-          slotsDesc: '{比较级} 如 schneller / günstiger / besser。',
-          examples: [{ de: 'Der Zug ist schneller als der Bus.', zh: '火车比公交快。' }]
-        }, { slotHints: { 'A': ['Der Zug', 'Kaffee'], '比较级': ['schneller', 'besser', 'günstiger'], 'B': ['der Bus', 'Tee'] } }),
-        e('pre_pat_cmp2', 'pat_compare', 'tpl_pattern', '同等比较 so … wie', 'A2', ['句型', '对比'], {
-          rule: '同等程度用 (genau)so + 形容词原级 + wie。',
-          pattern: '{A} ist genauso {原级形容词} wie {B}.',
-          scene: '说明两者差不多',
-          slotsDesc: '{原级形容词} 不加 -er。',
-          examples: [{ de: 'Heute ist es genauso warm wie gestern.', zh: '今天和昨天一样暖和。' }]
-        }, { slotHints: { 'A': ['Heute', 'Dieses Buch'], '原级形容词': ['warm', 'spannend', 'wichtig'], 'B': ['gestern', 'der Film'] } }),
-
-        e('pre_pat_cau1', 'pat_cause', 'tpl_pattern', '用 weil 说明原因', 'A2', ['句型', '因果'], {
-          rule: 'weil 把从句变位动词送到句尾。',
-          pattern: '{结果}, weil {原因主语} {原因内容} {从句动词}.',
-          scene: '解释为什么',
-          slotsDesc: '先说结论，再接 weil 从句。',
-          examples: [{ de: 'Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.', zh: '我学德语，因为我想在德国工作。' }]
-        }, { slotHints: { '结果': ['Ich bleibe hier', 'Ich komme später'], '原因主语': ['ich', 'der Zug'], '原因内容': ['müde', 'Verspätung'], '从句动词': ['bin', 'hat'] } }),
-        e('pre_pat_cau2', 'pat_cause', 'tpl_pattern', '用 deshalb 引出结果', 'A2', ['句型', '因果'], {
-          rule: 'deshalb（因此）占第 1 位，动词紧跟其后。',
-          pattern: '{原因}. Deshalb {动词} {主语} {结果}.',
-          scene: '先说原因，再顺推结果',
-          slotsDesc: 'deshalb 后面先动词再主语。',
-          examples: [{ de: 'Ich bin krank. Deshalb bleibe ich zu Hause.', zh: '我病了，所以我待在家里。' }]
-        }, { slotHints: { '原因': ['Ich habe keine Zeit', 'Es regnet'], '动词': ['nehme', 'bleibe'], '主语': ['ich', 'wir'], '结果': ['ein Taxi', 'zu Hause'] } }),
-
-        e('pre_pat_cnd1', 'pat_cond', 'tpl_pattern', '现实条件（如果…就…）', 'A2', ['句型', '条件'], {
-          rule: 'wenn 引导条件从句动词放句尾；从句在前时，主句以动词开头。',
-          pattern: 'Wenn {条件} {从句动词}, {主句动词} ich {行动}.',
-          scene: '日常做计划、谈条件',
-          slotsDesc: '现实可能发生的事都用现在时即可。',
-          examples: [{ de: 'Wenn das Wetter gut ist, machen wir einen Ausflug.', zh: '如果天气好，我们就去郊游。' }]
-        }, { slotHints: { '条件': ['ich Zeit', 'es warm'], '从句动词': ['habe', 'ist'], '主句动词': ['komme', 'gehe'], '行动': ['gern mit', 'spazieren'] } }),
-        e('pre_pat_cnd2', 'pat_cond', 'tpl_pattern', '虚拟假设（要是…我就会…）', 'B1', ['句型', '假设'], {
-          rule: '与事实相反的假设，前后都用第二虚拟式（hätte/wäre + würde + 不定式）。',
-          pattern: 'Wenn ich {假设内容} hätte, würde ich {愿望动作}.',
-          scene: '畅想、假设情况',
-          slotsDesc: '{愿望动作} 填动词短语原形。',
-          examples: [{ de: 'Wenn ich mehr Freizeit hätte, würde ich mehr lesen.', zh: '如果我有更多空闲时间，我会多读书。' }]
-        }, { slotHints: { '假设内容': ['mehr Zeit', 'ein Auto'], '愿望动作': ['mehr reisen', 'dich oft besuchen'] } }),
-
-        e('pre_pat_ex1', 'pat_example', 'tpl_pattern', '举例说明（zum Beispiel）', 'A2', ['句型', '举例'], {
-          rule: 'zum Beispiel 放在动词后最自然，也可放句首引起倒装。',
-          pattern: 'Man kann zum Beispiel {举例内容} {动词原形}.',
-          scene: '口语或写作举例子',
-          slotsDesc: '情态动词 kann 占第 2 位，动词原形去句尾。',
-          examples: [{ de: 'Man kann zum Beispiel jeden Tag 15 Minuten hören.', zh: '比如可以每天听 15 分钟。' }]
-        }, { slotHints: { '举例内容': ['jeden Tag kurz', 'mit Freunden'], '动词原形': ['üben', 'sprechen'] } }),
-        e('pre_pat_ex2', 'pat_example', 'tpl_pattern', '这是一个好例子', 'B1', ['句型', '举例'], {
-          rule: 'Beispiel 是中性名词（das Beispiel），后接 für + 四格。',
-          pattern: '{事物} ist ein gutes Beispiel für {主题}.',
-          scene: '论证观点时举例',
-          slotsDesc: '{主题} 用第四格。',
-          examples: [{ de: 'Das ist ein gutes Beispiel für Teamarbeit.', zh: '这是一个团队合作的好例子。' }]
-        }, { slotHints: { '事物': ['Das', 'Dieses Projekt'], '主题': ['Teamarbeit', 'eine gute Lösung'] } }),
-
-        e('pre_pat_sum1', 'pat_summary', 'tpl_pattern', '总结收尾', 'B1', ['句型', '总结'], {
-          rule: 'Zusammenfassend 占第 1 位，动词紧跟其后。',
-          pattern: 'Zusammenfassend lässt sich sagen, dass {核心结论} {从句动词}.',
-          scene: '发言或短文收尾总结',
-          slotsDesc: 'sich lassen + 不定式 表示「可以（被）…」。',
-          examples: [{ de: 'Zusammenfassend lässt sich sagen, dass Übung wichtig ist.', zh: '总而言之，练习很重要。' }]
-        }, { slotHints: { '核心结论': ['Übung sehr wichtig', 'dieser Plan sinnvoll'], '从句动词': ['ist'] } }),
-        e('pre_pat_sum2', 'pat_summary', 'tpl_pattern', '过渡到下一个话题', 'B1', ['句型', '过渡'], {
-          rule: 'kommen zu + 三格（Dativ），zum nächsten Punkt 是固定过渡表达。',
-          pattern: 'Kommen wir nun zum nächsten Punkt: {新话题}.',
-          scene: '汇报、聊天自然切换话题',
-          slotsDesc: '{新话题} 填名词或短语。',
-          examples: [{ de: 'Kommen wir nun zum nächsten Punkt: den Kosten.', zh: '现在我们进入下一点：费用。' }]
-        }, { slotHints: { '新话题': ['den Kosten', 'dem Zeitplan', 'der Lösung'] } }),
-
-        e('pre_pat_let1', 'pat_letter', 'tpl_pattern', '正式邮件开头', 'A2', ['句型', '书信'], {
-          rule: '正式德语称呼后打逗号，正文第一行首词小写（除非是名词或 Sie）。',
-          pattern: 'Sehr geehrte(r) {称呼}, ich schreibe Ihnen wegen {事由}.',
-          scene: '发邮件给老师、机构、公司',
-          slotsDesc: '{称呼}：Frau Müller / Herr Schmidt；{事由} 用二格或名词。',
-          examples: [{ de: 'Sehr geehrte Frau Müller, ich schreibe Ihnen wegen des Termins.', zh: '尊敬的米勒女士，我给您写信是关于预约的事。' }]
-        }, { slotHints: { '称呼': ['Frau Müller', 'Herr Schmidt', 'Damen und Herren'], '事由': ['des Termins', 'meiner Anmeldung'] } }),
-        e('pre_pat_let2', 'pat_letter', 'tpl_pattern', '邮件结尾礼貌句', 'A2', ['句型', '书信'], {
-          rule: 'im Voraus（提前）配 vielen Dank 是德语邮件最稳妥的礼貌收尾。',
-          pattern: 'Vielen Dank im Voraus! Mit freundlichen Grüßen, {我的名字}',
-          scene: '正式邮件结尾',
-          slotsDesc: '{我的名字} 填全名。',
-          examples: [{ de: 'Vielen Dank im Voraus! Mit freundlichen Grüßen, Li Ming', zh: '提前致谢！顺祝商祺，李明' }]
-        }, { slotHints: { '我的名字': ['Li Ming', 'Anna Chen'] } }),
-
-        e('pre_pat_apo1', 'pat_apology', 'tpl_pattern', '礼貌道歉', 'A1', ['句型', '道歉'], {
-          rule: 'Es tut mir leid 后接 dass 从句，动词放句尾。',
-          pattern: 'Es tut mir sehr leid, dass {道歉原因} {从句动词}.',
-          scene: '迟到、失误时真诚道歉',
-          slotsDesc: '把原因放进 dass 从句。',
-          examples: [{ de: 'Es tut mir sehr leid, dass ich zu spät komme.', zh: '非常抱歉我迟到了。' }]
-        }, { slotHints: { '道歉原因': ['ich zu spät', 'ich das vergessen'], '从句动词': ['komme', 'habe'] } }),
-        e('pre_pat_apo2', 'pat_apology', 'tpl_pattern', '委婉拒绝邀请', 'A2', ['句型', '拒绝'], {
-          rule: '加 leider（遗憾地）能瞬间软化拒绝的生硬感。',
-          pattern: 'Danke für die Einladung, aber ich kann leider nicht {动作}, weil {原因}.',
-          scene: '推辞聚会或安排',
-          slotsDesc: '{动作} 填 kommen / mitgehen；{原因} 注意动词放句尾。',
-          examples: [{ de: 'Danke für die Einladung, aber ich kann leider nicht kommen, weil ich arbeiten muss.', zh: '谢谢邀请，但我遗憾来不了，因为我要工作。' }]
-        }, { slotHints: { '动作': ['kommen', 'mitgehen'], '原因': ['ich arbeiten muss', 'ich schon etwas vorhabe'] } }),
-
-        e('pre_pat_sug1', 'pat_suggest', 'tpl_pattern', '提出建议（Wie wäre es mit…）', 'A2', ['句型', '建议'], {
-          rule: 'mit 支配第三格（Dativ），这是德语口语最地道的「要不…怎么样？」。',
-          pattern: 'Wie wäre es mit {建议对象}?',
-          scene: '和朋友商量去哪儿、吃什么',
-          slotsDesc: '{建议对象} 用第三格。',
-          examples: [{ de: 'Wie wäre es mit einem Kaffee?', zh: '来杯咖啡怎么样？' }]
-        }, { slotHints: { '建议对象': ['einem Kaffee', 'einer Pause', 'einem Spaziergang'] } }),
-        e('pre_pat_sug2', 'pat_suggest', 'tpl_pattern', '建议一起做某事', 'A1', ['句型', '建议'], {
-          rule: 'Wir könnten… 用第二虚拟式语气轻松，给对方留足余地。',
-          pattern: 'Wir könnten {时间} zusammen {动作}.',
-          scene: '温和地提议共同活动',
-          slotsDesc: '{时间}：morgen / am Wochenende；{动作} 填动词短语原形。',
-          examples: [{ de: 'Wir könnten am Wochenende zusammen kochen.', zh: '我们周末可以一起做饭。' }]
-        }, { slotHints: { '时间': ['morgen', 'heute Abend', 'am Wochenende'], '动作': ['kochen', 'ins Kino gehen', 'lernen'] } }),
-
-        // 易混辨析（9组，例句留空）
-        e('pre_cnf_als', 'cell_confusable', 'tpl_confuse', 'als / wenn / wann', 'A2', ['易混', '时间连词'], {
-          rule: 'wann 只用于提问（直接或间接疑问句）；als 只管「过去发生过一次」的事；wenn 管「现在/将来」以及「过去反复发生」的事。',
-          items: 'als vs. wenn vs. wann',
-          tip: '判断口诀：问时间找 wann；过去唯一一次找 als；其余（现在、未来、每当、如果）全找 wenn。',
-          examples: []
-        }),
-        e('pre_cnf_seit', 'cell_confusable', 'tpl_confuse', 'seit / vor', 'A2', ['易混', '时间介词'], {
-          rule: 'seit 表示「从过去一直持续到现在（还没结束）」，主句多用现在时；vor 表示「……之前（动作已发生）」，主句多用过去/完成时。两者都支配三格。',
-          items: 'seit vs. vor',
-          tip: '判断窍门：问自己「现在还在继续吗？」——还在就用 seit，已经是过去时间点就用 vor。',
-          examples: []
-        }),
-        e('pre_cnf_das', 'cell_confusable', 'tpl_confuse', 'das / dass', 'A2', ['易混', '连词'], {
-          rule: 'das（单 s）是冠词或代词，总是指代某个具体中性名词或前面提到的事；dass（双 s）是纯连词，没有指代意义，只负责引出从句并把动词踢到句尾。',
-          items: 'das vs. dass',
-          tip: '替换测试法：能替换成 dieses / welches 的就是 das；替换不了的就是 dass。',
-          examples: []
-        }),
-        e('pre_cnf_ken', 'cell_confusable', 'tpl_confuse', 'kennen / wissen', 'A1', ['易混', '动词'], {
-          rule: 'kennen 是「认识/熟悉」某个具体的人、地方或事物（后接名词/代词）；wissen 是「知道」某条信息或事实（常接 dass/ob/W-从句或 das/es/nichts）。',
-          items: 'kennen vs. wissen',
-          tip: '判断窍门：后面跟名词（人/城市/书）用 kennen；后面跟从句或抽象事实用 wissen。',
-          examples: []
-        }),
-        e('pre_cnf_son', 'cell_confusable', 'tpl_confuse', 'sondern / aber', 'A1', ['易混', '连词'], {
-          rule: 'sondern（而是）前面必须有否定词（nicht/kein），用于推翻前者给出替代；aber（但是）只是补充转折，前面不要求否定。',
-          items: 'sondern vs. aber',
-          tip: '判断窍门：构成「不是 A，而是 B」的非此即彼纠错关系才用 sondern，其余转折全用 aber。',
-          examples: []
-        }),
-        e('pre_cnf_wo', 'cell_confusable', 'tpl_confuse', 'wo / wohin / woher', 'A1', ['易混', '疑问词'], {
-          rule: '三个空间方向彻底分工：wo 问静态位置（在哪里），wohin 问目的地（去哪里），woher 问起点（从哪里来）。',
-          items: 'wo vs. wohin vs. woher',
-          tip: '记词尾：hin = 离开说话人朝外去，her = 朝说话人这边来。',
-          examples: []
-        }),
-        e('pre_cnf_gern', 'cell_confusable', 'tpl_confuse', 'gern / lieber / am liebsten', 'A1', ['易混', '副词'], {
-          rule: '它们是副词 gern（喜欢地）的原级、比较级和最高级，必须搭配具体动作动词使用，不能单独当动词。',
-          items: 'gern vs. lieber vs. am liebsten',
-          tip: '判断窍门：单项喜欢用 gern，两项对比「更喜欢」用 lieber，多项「最喜欢」用 am liebsten。',
-          examples: []
-        }),
-        e('pre_cnf_werd', 'cell_confusable', 'tpl_confuse', 'werden / würden / wurden', 'B1', ['易混', '动词'], {
-          rule: '同出一门但分工迥异：werden 是现在时（变成/将来时/现在被动）；wurden 是过去时（过去变成/过去被动）；würden（带两点！）是第二虚拟式（礼貌/假设）。',
-          items: 'werden vs. würden vs. wurden',
-          tip: '看有没有两点：有两点 würden 就一定是虚拟语气/礼貌；没两点 wurden 则是真实发生过的过去。',
-          examples: []
-        }, { inflections: 'wird wurde wurden würde würden geworden' }),
-        e('pre_cnf_nicht', 'cell_confusable', 'tpl_confuse', 'nicht / kein', 'A1', ['易混', '否定'], {
-          rule: 'kein 专管否定「没有定冠词的名词（ein 或零冠词）」；nicht 管除此之外的一切（动词、形容词、副词、有定冠词/物主冠词的名词）。',
-          items: 'nicht vs. kein',
-          tip: '判断窍门：把句子变肯定，如果名词前是 ein 或光杆名词，否定就用 kein。',
-          examples: []
-        }),
-
-        // 发音与拼写
-        e('pre_ph_umlaut', 'cell_phonetics', 'tpl_grammar', '字母与变音要点 (ä / ö / ü)', 'A1', ['发音', '拼写'], {
-          rule: '德语在 26 个拉丁字母外多出三个变音元音 ä、ö、ü 和 ß。变音不是装饰，会直接改变词义和单复数（如 schon 已经 vs. schön 美丽）。',
-          detail: '- **ä**：发类似“诶”的长/短音；**ö**：嘴唇圆成 o 却发 e 的舌位；**ü**：嘴唇圆成 u 却发 i 的舌位。\n- 常见双元音：**ei** 读 [ai]，**ie** 读长 [i:]，**eu / äu** 读 [ɔʏ]。',
-          examples: [], pitfalls: ''
-        }),
-        e('pre_ph_len', 'cell_phonetics', 'tpl_grammar', '长短元音判断规则', 'A1', ['发音', '拼写'], {
-          rule: '元音长短直接区分词义（如 Stadt 城市短音 vs. Staat 国家长音）：后面跟「双辅音」读短音；后面跟「h / 同元音双写 / 单辅音」通常读长音。',
-          detail: '- 长音信号：ie, aa/ee/oo, 元音+h（如 fahren, sehen）\n- 短音信号：元音后紧跟两个以上辅音（如 kommen, Bett）',
-          examples: [], pitfalls: ''
-        }),
-        e('pre_ph_sz', 'cell_phonetics', 'tpl_grammar', 'ß 与 ss 的分工', 'A1', ['拼写'], {
-          rule: '两者都发清辅音 [s]，区别全看前面的元音：**长元音或双元音后用 ß**（Straße, heißen），**短元音后用 ss**（Wasser, müssen）。',
-          detail: '瑞士德语（标准变体）一律用 ss 替代 ß；全部大写时 ß 也可写成 SS。',
-          examples: [], pitfalls: ''
-        }, { inflections: 'Strasse Straße heissen heißen muessen müssen' }),
-        e('pre_ph_ch', 'cell_phonetics', 'tpl_grammar', 'ch 的两种发音', 'A1', ['发音'], {
-          rule: 'ch 的发音完全由它前面的元音决定：在 **a, o, u, au** 后发靠后的喉擦音（ach-Laut，如 Buch）；在其他元音（i, e, ä, ö, ü, ei, eu）和辅音后发靠前的轻擦音（ich-Laut，如 ich, Milch）。',
-          detail: '词首外来词 ch 有时读 [k]（Chaos）或 [ʃ]（Chef）。',
-          examples: [], pitfalls: ''
-        }),
-        e('pre_ph_cap', 'cell_phonetics', 'tpl_grammar', '名词首字母大写', 'A1', ['拼写'], {
-          rule: '德语中所有名词——无论在句首还是句中，也包括动词/形容词转化成的名词——首字母一律大写；尊称 Sie/Ihnen/Ihr 同样大写。',
-          detail: '人称代词 ich 只有在句首才大写（不像英语的 I 永远大写）。',
-          examples: [], pitfalls: ''
-        })
-      ];
+      return [];
     }
 
     function createDefaultStuckNav() {
@@ -2398,18 +1837,24 @@
       if (merged.settings.aiPromptTemplate === LEGACY_V2_AI_PROMPT) {
         merged.settings.aiPromptTemplate = DEFAULT_AI_PROMPT;
       }
-      // 向下兼容补齐 v1/v2 条目缺失的新字段（变形索引、自定义朗读文本、音频附件预留）
+      // 向下兼容补齐条目新字段（变形索引、自定义朗读文本、精编选择题 quiz、FSRS 复习状态）
       merged.entries = (merged.entries || []).map(ent => ({
         inflections: '',
         speakText: '',
         audioRef: '',
         graduatedAt: null,
-        ...ent
+        ...ent,
+        srs: {
+          interval: 1,
+          nextReview: 0,
+          ease: 2.0,
+          ...(ent.srs || {})
+        }
       }));
       return merged;
     }
 
-    const PRESET_ENTRIES_MAP = Object.fromEntries(createPresetEntries().map(e => [e.id, e]));
+    const PRESET_ENTRIES_MAP = {};
 
     // =========================================================================
     // 2. 数据持久层（IndexedDB -> localStorage -> 内存自动降级）
@@ -2571,31 +2016,61 @@
     function renderSimpleMd(text) {
       if (!text) return '';
       const lines = String(text).split('\n');
-      let html = '', inList = false;
+      let html = '', listType = null; // null | 'ul' | 'ol'
+      const closeList = () => {
+        if (listType === 'ul') html += '</ul>';
+        else if (listType === 'ol') html += '</ol>';
+        listType = null;
+      };
       for (const rawLine of lines) {
         if (/^\s*[-·•]\s+/.test(rawLine)) {
-          if (!inList) { html += '<ul style="margin:5px 0 5px 18px;padding:0;">'; inList = true; }
+          if (listType !== 'ul') { closeList(); html += '<ul style="margin:5px 0 5px 18px;padding:0;">'; listType = 'ul'; }
           const body = rawLine.replace(/^\s*[-·•]\s+/, '');
           html += `<li style="margin:3px 0;">${renderInlineMd(body, false)}</li>`;
+        } else if (/^\s*\d+[.、)]\s+/.test(rawLine)) {
+          if (listType !== 'ol') { closeList(); html += '<ol class="md-ol">'; listType = 'ol'; }
+          const body = rawLine.replace(/^\s*\d+[.、)]\s+/, '');
+          html += `<li>${renderInlineMd(body, false)}</li>`;
         } else {
-          if (inList) { html += '</ul>'; inList = false; }
+          closeList();
           html += rawLine.trim() === '' ? '<div style="height:6px;"></div>' : `<div>${renderInlineMd(rawLine, false)}</div>`;
         }
       }
-      if (inList) html += '</ul>';
+      closeList();
       return html;
     }
 
-    function highlightText(text, query) {
-      const safe = esc(text);
+    // 在已渲染的 HTML 片段中仅对纯文本节点做搜索高亮，绝不破坏 <strong>/<code> 标签
+    function highlightHtmlTextNodes(htmlStr, query) {
       const tokens = tokenizeSearchQuery(query);
-      if (!tokens.length) return safe;
+      if (!tokens.length) return htmlStr;
       const pattern = tokens
         .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
         .sort((a, b) => b.length - a.length)
         .join('|');
-      if (!pattern) return safe;
-      return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+      if (!pattern) return htmlStr;
+      const re = new RegExp(`(${pattern})`, 'gi');
+      return String(htmlStr).split(/(<[^>]+>)/g).map(seg => {
+        if (!seg || seg.startsWith('<')) return seg;
+        return seg.replace(re, '<mark>$1</mark>');
+      }).join('');
+    }
+
+    function renderInlineMdWithHighlight(text, query = '', colorizeGender = false) {
+      const rendered = renderInlineMd(text, colorizeGender);
+      return query ? highlightHtmlTextNodes(rendered, query) : rendered;
+    }
+
+    function stripInlineMd(text) {
+      return String(text || '')
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/`([^`\n]+)`/g, '$1')
+        .replace(/(^|[\s(\[（【,;:])\*([^\s*][^*\n]*?[^\s*]|[^\s*])\*(?=[\s)\]）】.,;:!?]|$)/g, '$1$2');
+    }
+
+    function highlightText(text, query) {
+      const safe = esc(text);
+      return highlightHtmlTextNodes(safe, query);
     }
 
     function colorizeGermanGender(text) {
@@ -2603,14 +2078,20 @@
       return renderInlineMd(text, true);
     }
 
-    // 把德语例句拆分为可点击/长按的单词（用于一键加入收件箱）
+    // 把德语例句拆分为可点击/长按的单词（同时支持 **重音加粗** 渲染，用于句重音条目）
     function renderInteractiveSentence(deText) {
-      const tokens = String(deText || '').split(/([A-Za-zÄÖÜäöüß]+)/g);
-      return tokens.map(tok => {
+      const raw = String(deText || '');
+      const cleanSent = raw.replace(/\*\*(.+?)\*\*/g, '$1');
+      const wrapWords = (seg) => String(seg).split(/([A-Za-zÄÖÜäöüß]+)/g).map(tok => {
         if (/^[A-Za-zÄÖÜäöüß]{2,}$/.test(tok)) {
-          return `<span class="ex-word" data-ex-word="${esc(tok)}" data-ex-sent="${esc(deText)}" title="点击收藏此词到收件箱">${esc(tok)}</span>`;
+          return `<span class="ex-word" data-ex-word="${esc(tok)}" data-ex-sent="${esc(cleanSent)}" title="点击收藏此词到收件箱">${esc(tok)}</span>`;
         }
         return esc(tok);
+      }).join('');
+      return raw.split(/(\*\*[^*\n]+\*\*)/g).map(part => {
+        const m = part.match(/^\*\*([^*\n]+)\*\*$/);
+        if (m) return `<strong class="ex-stress">${wrapWords(m[1])}</strong>`;
+        return wrapWords(part);
       }).join('');
     }
 
@@ -2928,11 +2409,11 @@
       if (!res.ok) throw new Error(`拉取失败（HTTP ${res.status}）`);
 
       const json = await res.json();
-      let decoded = '';
+      let decoded;
       if (json.content) {
         decoded = base64ToUtf8(json.content);
       } else {
-        // 文件超过 1MB 时 Contents API 不再返回 content 字段，改用 raw 格式取回（1–100MB 均可）
+        // 文件超过 1 MB 时 GitHub Contents API 不再内联返回 content，改走 raw 媒体类型取全文
         const rawRes = await fetch(apiUrl, {
           headers: {
             'Accept': 'application/vnd.github.raw+json',
@@ -2941,7 +2422,6 @@
           },
           cache: 'no-store'
         });
-        if (rawRes.status === 401) throw new Error('Token 无效或已过期（401）');
         if (!rawRes.ok) throw new Error(`拉取失败（HTTP ${rawRes.status}）`);
         decoded = await rawRes.text();
       }
@@ -2952,31 +2432,93 @@
       return parsed;
     }
 
+    // v3.0.0 统一智能合并引擎：支持格子/条目按 updatedAt 合并 + 可选保留本机 FSRS 复习进度 + 合并卡壳导航/攻坚分组/历史
+    function smartMergeData(localData, parsedRemote, opts = {}) {
+      const keepProgress = !!opts.keepProgress;
+      const remote = migrateData(parsedRemote);
+      let addedEntries = 0, updatedEntries = 0, addedCells = 0, updatedCells = 0;
+
+      // 1. 合并格子（新增 + 较新或更完整的核心规律/名称更新）
+      const cMap = new Map(localData.cells.map((c, idx) => [c.id, idx]));
+      (remote.cells || []).forEach(rc => {
+        if (!cMap.has(rc.id)) {
+          localData.cells.push(rc);
+          cMap.set(rc.id, localData.cells.length - 1);
+          addedCells++;
+        } else {
+          const idx = cMap.get(rc.id);
+          const lc = localData.cells[idx];
+          if ((rc.updatedAt || 0) > (lc.updatedAt || 0) || (!lc.coreRule && rc.coreRule)) {
+            localData.cells[idx] = { ...lc, ...rc };
+            updatedCells++;
+          }
+        }
+      });
+
+      // 2. 合并条目（新增 + 按 updatedAt 更新知识内容；若 keepProgress=true 则保留本机学习进度）
+      const eMap = new Map(localData.entries.map((e, idx) => [e.id, idx]));
+      (remote.entries || []).forEach(re => {
+        if (!eMap.has(re.id)) {
+          localData.entries.push(re);
+          eMap.set(re.id, localData.entries.length - 1);
+          addedEntries++;
+        } else {
+          const idx = eMap.get(re.id);
+          const le = localData.entries[idx];
+          const rTs = Number(re.updatedAt) || 0;
+          const lTs = Number(le.updatedAt) || 0;
+          if (rTs > lTs || (rTs === lTs && keepProgress)) {
+            const mergedEntry = { ...le, ...re };
+            if (keepProgress) {
+              mergedEntry.mastery = le.mastery || re.mastery || 'new';
+              mergedEntry.srs = le.srs || re.srs;
+              mergedEntry.graduatedAt = le.graduatedAt ?? re.graduatedAt ?? null;
+            }
+            localData.entries[idx] = mergedEntry;
+            updatedEntries++;
+          }
+        }
+      });
+
+      // 3. 合并模板
+      const tIds = new Set(localData.templates.map(t => t.id));
+      (remote.templates || []).forEach(t => { if (!tIds.has(t.id)) localData.templates.push(t); });
+
+      // 4. 合并卡壳导航
+      const snMap = new Map((localData.stuckNav || []).map((s, idx) => [s.id, idx]));
+      (remote.stuckNav || []).forEach(rs => {
+        if (!snMap.has(rs.id)) localData.stuckNav.push(rs);
+        else localData.stuckNav[snMap.get(rs.id)] = { ...localData.stuckNav[snMap.get(rs.id)], ...rs };
+      });
+
+      // 5. 合并攻坚分组、攻坚条目与毕业历史
+      const fgIds = new Set((localData.focusArea?.groups || []).map(g => g.id));
+      (remote.focusArea?.groups || []).forEach(g => { if (!fgIds.has(g.id)) localData.focusArea.groups.push(g); });
+      const fIds = new Set((localData.focusArea?.items || []).map(i => i.entryId));
+      (remote.focusArea?.items || []).forEach(i => { if (!fIds.has(i.entryId)) localData.focusArea.items.push(i); });
+      const fhKeys = new Set((localData.focusHistory || []).map(h => `${h.entryId}_${h.graduatedAt}`));
+      (remote.focusHistory || []).forEach(h => {
+        const k = `${h.entryId}_${h.graduatedAt}`;
+        if (!fhKeys.has(k)) { localData.focusHistory.push(h); fhKeys.add(k); }
+      });
+
+      return { addedEntries, updatedEntries, addedCells, updatedCells };
+    }
+
     function applyRemoteData(parsed, mode) {
       const snap = takeSnapshot();
+      let stats = null;
       if (mode === 'overwrite') {
         data = migrateData(parsed);
       } else {
-        const remote = migrateData(parsed);
-        const cMap = new Map(data.cells.map(c => [c.id, c]));
-        remote.cells.forEach(rc => { if (!cMap.has(rc.id)) data.cells.push(rc); });
-        const eMap = new Map(data.entries.map(e => [e.id, e]));
-        remote.entries.forEach(re => {
-          const local = eMap.get(re.id);
-          if (!local) data.entries.push(re);
-          else if ((re.updatedAt || 0) > (local.updatedAt || 0)) {
-            const idx = data.entries.findIndex(x => x.id === re.id);
-            if (idx >= 0) data.entries[idx] = re;
-          }
-        });
-        const tIds = new Set(data.templates.map(t => t.id));
-        (remote.templates || []).forEach(t => { if (!tIds.has(t.id)) data.templates.push(t); });
-        const fIds = new Set(data.focusArea.items.map(i => i.entryId));
-        (remote.focusArea?.items || []).forEach(i => { if (!fIds.has(i.entryId)) data.focusArea.items.push(i); });
+        stats = smartMergeData(data, parsed, { keepProgress: false });
       }
       saveGhConfig({ lastSyncAt: Date.now() });
       applyAppearance();
-      commit(mode === 'overwrite' ? '☁️ 已用 GitHub 云端数据覆盖本机' : '☁️ 已智能合并 GitHub 云端数据', snap);
+      const msg = mode === 'overwrite'
+        ? '☁️ 已用 GitHub 云端数据覆盖本机'
+        : `☁️ 智能合并完成：新增 ${stats.addedEntries} 条、更新 ${stats.updatedEntries} 条`;
+      commit(msg, snap);
     }
 
     function openGitHubSyncModal() {
@@ -3143,7 +2685,7 @@
       editMode: false,
       drawerOpen: false,
       quickBarOpen: false,
-      expandedTreeIds: new Set(['cell_words', 'cell_rules', 'cell_usage']),
+      expandedTreeIds: new Set(['cell_words', 'cell_rules', 'cell_usage', 'cell_sos']),
       focusActiveGroup: 'all',
       // 搜索状态
       searchQuery: '',
@@ -3161,7 +2703,7 @@
       // 首页全景仪表盘折叠状态
       dashboardOpen: false,
       // 复习状态
-      review: { active: false, scopeCellId: '', scopeLevel: '', scopeMastery: '', scopeTag: '', queue: [], index: 0, flipped: false, doneCount: 0 },
+      review: { active: false, mode: 'quiz', optCount: 4, quizSource: 'all', scopeCellId: '', scopeLevel: '', scopeMastery: '', scopeTag: '', queue: [], index: 0, flipped: false, doneCount: 0, correctCount: 0, currentQ: null, selectedOpt: null, questionStartAt: 0, lastFsrs: null, downgradedHard: false },
       backupBannerDismissed: false
     };
 
@@ -3566,17 +3108,27 @@
           manual.push(target);
         }
       }
+      // 反向链接：哪些其他条目指向了本条目（把单向边自动升维为双向网状导航）
+      const incoming = [];
+      const incomingIds = new Set();
+      for (const other of allActive) {
+        if (other.id === ent.id || manualIds.has(other.id)) continue;
+        if (Array.isArray(other.links) && other.links.includes(ent.id)) {
+          incomingIds.add(other.id);
+          incoming.push(other);
+        }
+      }
       const tagSet = new Set(ent.tags || []);
       const suggested = [];
       if (tagSet.size > 0) {
         for (const other of allActive) {
-          if (other.id === ent.id || manualIds.has(other.id)) continue;
+          if (other.id === ent.id || manualIds.has(other.id) || incomingIds.has(other.id)) continue;
           const shared = (other.tags || []).filter(t => tagSet.has(t)).length;
           if (shared > 0) suggested.push({ ent: other, shared });
         }
         suggested.sort((a, b) => b.shared - a.shared);
       }
-      return { manual, suggested: suggested.slice(0, 8).map(x => x.ent) };
+      return { manual, incoming, suggested: suggested.slice(0, 8).map(x => x.ent) };
     }
 
     function serializeEntryForAI(ent) {
@@ -3596,7 +3148,7 @@
           val.forEach(row => lines.push('| ' + row.join(' | ') + ' |'));
         } else if (f.type === 'examples' && Array.isArray(val)) {
           lines.push(`\n[${f.label}]`);
-          val.forEach(ex => lines.push(`- ${ex.de}${ex.zh ? '（' + ex.zh + '）' : ''}`));
+          val.forEach(ex => lines.push(`- ${ex.de}${ex.zh ? '（' + ex.zh + '）' : ''}${ex.hint ? ' [' + ex.hint + ']' : ''}`));
         } else {
           lines.push(`\n[${f.label}]\n${val}`);
         }
@@ -4183,10 +3735,13 @@
                 </div>
                 <div style="display:flex;flex-direction:column;gap:7px;">
                   ${list.map((ex, i) => `
-                    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
-                      <input class="input" style="min-height:38px;" data-ex-de="${f.id}" data-i="${i}" value="${esc(ex.de)}" placeholder="德语例句" />
-                      <input class="input" style="min-height:38px;" data-ex-zh="${f.id}" data-i="${i}" value="${esc(ex.zh)}" placeholder="中文翻译" />
-                      <button type="button" class="mini-btn danger" data-ex-del="${f.id}" data-i="${i}">✕</button>
+                    <div style="display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);">
+                      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;">
+                        <input class="input" style="min-height:36px;" data-ex-de="${f.id}" data-i="${i}" value="${esc(ex.de)}" placeholder="德语例句" />
+                        <input class="input" style="min-height:36px;" data-ex-zh="${f.id}" data-i="${i}" value="${esc(ex.zh)}" placeholder="中文翻译（支持 **加粗** 与行内代码）" />
+                        <button type="button" class="mini-btn danger" data-ex-del="${f.id}" data-i="${i}">✕</button>
+                      </div>
+                      <input class="input" style="min-height:32px;font-size:0.82rem;" data-ex-hint="${f.id}" data-i="${i}" value="${esc(ex.hint || '')}" placeholder="例句提示/语用标注（可选，如：[VF:...]、D/CH、重音提示）" />
                     </div>`).join('')}
                   ${list.length === 0 ? '<div class="muted">暂无例句</div>' : ''}
                 </div>
@@ -4214,6 +3769,14 @@
         });
         root.querySelectorAll('[data-ex-zh]').forEach(el => {
           if (draft.fields[el.dataset.exZh]?.[Number(el.dataset.i)]) draft.fields[el.dataset.exZh][Number(el.dataset.i)].zh = el.value;
+        });
+        root.querySelectorAll('[data-ex-hint]').forEach(el => {
+          const item = draft.fields[el.dataset.exHint]?.[Number(el.dataset.i)];
+          if (item) {
+            const v = el.value.trim();
+            if (v) item.hint = v;
+            else delete item.hint;
+          }
         });
       }
 
@@ -4306,11 +3869,8 @@
                   return le ? `<span class="chip">${esc(le.title)} <button type="button" data-unlink="${lid}">✕</button></span>` : '';
                 }).join('')}
               </div>
-              <select class="select" id="e-add-link">
-                <option value="">+ 添加关联条目…</option>
-                ${activeEntries().filter(x => x.id !== draft.id && !(draft.links || []).includes(x.id))
-                  .map(x => `<option value="${x.id}">${esc(x.title)}（${esc(getCell(x.cellId)?.name || '')}）</option>`).join('')}
-              </select>
+              <input class="input" id="e-link-search" placeholder="🔍 输入德语词、中文标题或格子名搜索关联条目…" autocomplete="off" />
+              <div id="e-link-results" class="link-search-results" style="display:none;"></div>
             </div>
           `,
           footerHtml: `
@@ -4328,7 +3888,7 @@
               closeModal(true);
             });
             root.querySelectorAll('input, textarea, select').forEach(el => {
-              if (el.id === 'e-tpl' || el.id === 'e-add-link') return;
+              if (el.id === 'e-tpl' || el.id === 'e-link-search') return;
               el.addEventListener('input', () => scheduleAutoSave(root));
             });
             root.querySelectorAll('[data-append-tag]').forEach(btn => btn.addEventListener('click', () => {
@@ -4363,13 +3923,30 @@
               draft.fields[btn.dataset.exDel].splice(Number(btn.dataset.i), 1);
               isDirty = true; mountEditor();
             }));
-            root.querySelector('#e-add-link').addEventListener('change', (ev) => {
-              if (!ev.target.value) return;
-              syncDraftFromDom(root);
-              draft.links = draft.links || [];
-              if (!draft.links.includes(ev.target.value)) draft.links.push(ev.target.value);
-              isDirty = true; mountEditor();
-            });
+            const linkInp = root.querySelector('#e-link-search');
+            const linkBox = root.querySelector('#e-link-results');
+            if (linkInp && linkBox) {
+              const renderLinkCandidates = (qStr) => {
+                const q = qStr.trim();
+                if (!q) { linkBox.style.display = 'none'; linkBox.innerHTML = ''; return; }
+                const linkedSet = new Set(draft.links || []);
+                const hits = activeEntries()
+                  .filter(x => x.id !== draft.id && !linkedSet.has(x.id))
+                  .filter(x => matchesGermanQuery(x.title, q) || matchesGermanQuery(x.inflections || '', q) || matchesGermanQuery(getCell(x.cellId)?.name || '', q))
+                  .slice(0, 12);
+                linkBox.style.display = 'flex';
+                linkBox.innerHTML = hits.length
+                  ? hits.map(x => `<button type="button" class="link-search-item" data-pick-link="${x.id}"><span>${esc(x.title)}</span><span class="muted" style="flex-shrink:0;">${esc(x.level || '')} · ${esc(getCell(x.cellId)?.name || '')}</span></button>`).join('')
+                  : '<div class="muted" style="padding:8px 10px;">未找到匹配的条目</div>';
+                linkBox.querySelectorAll('[data-pick-link]').forEach(btn => btn.addEventListener('click', () => {
+                  syncDraftFromDom(root);
+                  draft.links = [...(draft.links || []), btn.dataset.pickLink];
+                  isDirty = true;
+                  mountEditor();
+                }));
+              };
+              linkInp.addEventListener('input', () => renderLinkCandidates(linkInp.value));
+            }
             root.querySelectorAll('[data-unlink]').forEach(btn => btn.addEventListener('click', () => {
               syncDraftFromDom(root);
               draft.links = (draft.links || []).filter(x => x !== btn.dataset.unlink);
@@ -4671,69 +4248,74 @@
 
     function openImportModal() {
       openModal({
-        title: '导入 JSON 备份',
+        title: '导入数据包 / JSON 备份',
         bodyHtml: `
-          <div class="form-group"><label class="form-label">选择 .json 备份文件</label><input type="file" id="imp-file" accept=".json,application/json" class="input" /></div>
+          <div class="form-group"><label class="form-label">选择 .json 数据包或备份文件</label><input type="file" id="imp-file" accept=".json,application/json" class="input" /></div>
           <div class="form-group"><label class="form-label">导入方式</label>
             <select class="select" id="imp-mode">
-              <option value="merge">合并（保留现有数据，仅新增不存在的格子与条目）</option>
-              <option value="overwrite">覆盖（完全替换为备份文件内容）</option>
+              <option value="overwrite">覆盖导入（推荐：首次装入或升级新版完整数据包）</option>
+              <option value="merge">智能合并（按时间戳更新已有条目，同时新增条目与格子）</option>
             </select>
           </div>
+          <label id="imp-keep-wrap" style="display:none;align-items:center;gap:8px;font-size:0.86rem;cursor:pointer;margin-bottom:8px;">
+            <input type="checkbox" id="imp-keep-progress" checked />
+            <span>合并更新知识内容时，保留我本机的 FSRS 复习进度与掌握度</span>
+          </label>
         `,
         footerHtml: `<button class="btn" data-close-modal>取消</button><button class="btn btn-primary" id="btn-do-import">开始导入</button>`,
-        onOpen: () => document.getElementById('btn-do-import').addEventListener('click', () => {
-          const file = document.getElementById('imp-file').files?.[0];
-          if (!file) { showToast('请先选择 JSON 文件'); return; }
-          const reader = new FileReader();
-          reader.onload = () => {
-            try {
-              const parsed = JSON.parse(String(reader.result));
-              if (!parsed || !Array.isArray(parsed.cells) || !Array.isArray(parsed.entries)) {
-                showToast('文件格式不正确'); return;
-              }
-              const snap = takeSnapshot();
-              const mode = document.getElementById('imp-mode').value;
-              if (mode === 'overwrite') {
-                data = migrateData(parsed);
-              } else {
-                const cIds = new Set(data.cells.map(c => c.id));
-                const eIds = new Set(data.entries.map(e => e.id));
-                const tIds = new Set(data.templates.map(t => t.id));
-                parsed.cells.forEach(c => { if (!cIds.has(c.id)) data.cells.push(c); });
-                parsed.entries.forEach(e => { if (!eIds.has(e.id)) data.entries.push({ inflections: '', graduatedAt: null, ...e }); });
-                (parsed.templates || []).forEach(t => { if (!tIds.has(t.id)) data.templates.push(t); });
-              }
-              applyAppearance();
-              commit(mode === 'overwrite' ? '已覆盖导入备份' : '已合并导入备份', snap);
-              closeModal(true);
-            } catch (_) { showToast('JSON 解析失败'); }
-          };
-          reader.readAsText(file);
-        })
+        onOpen: (root) => {
+          const modeSel = root.querySelector('#imp-mode');
+          const keepWrap = root.querySelector('#imp-keep-wrap');
+          const toggleKeep = () => { if (keepWrap) keepWrap.style.display = modeSel.value === 'merge' ? 'flex' : 'none'; };
+          modeSel?.addEventListener('change', toggleKeep);
+          toggleKeep();
+          root.querySelector('#btn-do-import').addEventListener('click', () => {
+            const file = root.querySelector('#imp-file').files?.[0];
+            if (!file) { showToast('请先选择 JSON 文件'); return; }
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result));
+                if (!parsed || !Array.isArray(parsed.cells) || !Array.isArray(parsed.entries)) {
+                  showToast('文件格式不正确'); return;
+                }
+                const snap = takeSnapshot();
+                const mode = modeSel.value;
+                let msg = '已覆盖导入数据包';
+                if (mode === 'overwrite') {
+                  data = migrateData(parsed);
+                  data.meta.onboardingDone = true;
+                  msg = `已覆盖导入（共 ${activeEntries().length} 条知识）`;
+                } else {
+                  const keepProgress = !!root.querySelector('#imp-keep-progress')?.checked;
+                  const stats = smartMergeData(data, parsed, { keepProgress });
+                  msg = `智能合并完成：新增 ${stats.addedEntries} 条、更新 ${stats.updatedEntries} 条`;
+                }
+                applyAppearance();
+                commit(msg, snap);
+                closeModal(true);
+              } catch (_) { showToast('JSON 解析失败'); }
+            };
+            reader.readAsText(file);
+          });
+        }
       });
     }
 
     function openResetConfirmModal(mode) {
-      const isClear = mode === 'clear';
       openModal({
-        title: isClear ? '确认清空全部数据？' : '确认恢复默认初始结构？',
-        bodyHtml: `<p>${isClear ? '将清空所有预置与自定义内容，只保留收件箱，从零开始。' : '将恢复最初预装的德语骨架与默认设置，个人修改会丢失。'}</p>`,
-        footerHtml: `<button class="btn" data-close-modal>取消</button><button class="btn btn-danger" id="btn-confirm-reset">确认执行</button>`,
+        title: '确认清空本地全部数据？',
+        bodyHtml: `<p>v3.0.0 采用壳数分离架构：清空后本机只保留空白外壳与收件箱，之后随时可重新导入最新版德语宝典数据包（.json）或从 GitHub 拉取恢复。</p>`,
+        footerHtml: `<button class="btn" data-close-modal>取消</button><button class="btn btn-danger" id="btn-confirm-reset">确认清空</button>`,
         onOpen: () => document.getElementById('btn-confirm-reset').addEventListener('click', () => {
           const snap = takeSnapshot();
-          if (isClear) {
-            const blank = createInitialData();
-            blank.cells = [{ id: 'cell_inbox', parentId: null, name: '收件箱', icon: '📥', color: '#0F766E', order: 0, defaultTemplateId: 'tpl_note', coreRule: '从零开始构建你的德语知识库。', preset: false, deletedAt: null }];
-            blank.entries = []; blank.stuckNav = []; blank.meta.onboardingDone = true;
-            data = blank;
-          } else {
-            data = createInitialData();
-            data.meta.onboardingDone = true;
-          }
+          const blank = createInitialData();
+          blank.cells = [{ id: 'cell_inbox', parentId: null, name: '收件箱', icon: '📥', color: '#0F766E', order: 0, defaultTemplateId: 'tpl_note', coreRule: '请导入德语宝典数据包 JSON，或从零开始记录。', preset: false, deletedAt: null }];
+          blank.entries = []; blank.stuckNav = []; blank.meta.onboardingDone = true;
+          data = blank;
           ui.view = 'home'; ui.currentCellId = null; ui.currentEntryId = null;
           applyAppearance();
-          commit(isClear ? '已清空为从零开始' : '已恢复默认初始结构', snap);
+          commit('已清空本地数据，可随时导入数据包', snap);
           closeModal(true);
         })
       });
@@ -5031,7 +4613,7 @@
                       <div class="focus-card-title" data-open-entry="${ent.id}">${esc(ent.title)}</div>
                       <button class="badge ${it.status === 'almost' ? 'badge-learning' : 'badge-level'}" data-foc-status="${it.id}" title="点击切换攻坚状态">${statusLabel} ↻</button>
                     </div>
-                    <div class="focus-motto">${esc(motto.slice(0, 90))}${motto.length > 90 ? '…' : ''}</div>
+                    <div class="focus-motto">${renderInlineMd(motto.length > 105 ? motto.slice(0, 105) + '…' : motto, false)}</div>
                     <div class="focus-meta">
                       <button class="focus-path-btn" data-open-cell="${ent.cellId}">${esc(getCellPathText(ent.cellId))}</button>
                       <span>已置顶 ${days} 天</span>
@@ -5136,7 +4718,18 @@
             <div class="cell-grid" data-drag-container="root">${rootCells.map(renderCellCard).join('')}</div>
           </div>`
       };
+      const emptyBanner = activeEntries().length === 0 ? `
+        <div class="empty-pack-banner">
+          <div style="font-size:1.8rem;margin-bottom:6px;">📦</div>
+          <div style="font-weight:700;font-size:1.05rem;margin-bottom:6px;">欢迎使用德语宝典 v${APP_VERSION}（壳数分离版）</div>
+          <p class="muted" style="margin:0 0 12px;">本机尚未装入知识数据包。点击下方按钮导入 <code>deutsch-baodian-data-c2-complete.json</code>，或从 GitHub 云端一键拉取。</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-home-import">📥 导入数据包 JSON</button>
+            <button class="btn" id="btn-home-gh-sync">☁️ 从 GitHub 拉取</button>
+          </div>
+        </div>` : '';
       return `
+        ${emptyBanner}
         ${renderBackupBanner()}
         ${renderMasteryDashboard()}
         ${getHomeSectionOrder().map(k => blocks[k] || '').join('')}
@@ -5167,7 +4760,7 @@
                 <span class="badge">待复习 ${dueCount}</span>
               </span>
             </div>
-            <span class="muted" style="font-size:0.8rem;">${ui.dashboardOpen ? '收起 ▴' : '展开 7 支柱 × A1–C2 ▾'}</span>
+            <span class="muted" style="font-size:0.8rem;">${ui.dashboardOpen ? '收起 ▴' : `展开 ${rootCells.length} 支柱 × A1–C2 ▾`}</span>
           </button>
           ${ui.dashboardOpen ? `
             <div class="dash-body">
@@ -5234,7 +4827,7 @@
                 ${ent.preset ? `<span class="badge ${ent.presetModified ? 'badge-modified' : 'badge-preset'}">${ent.presetModified ? '已修改' : '预置'}</span>` : ''}
               </div>
             </div>
-            ${ruleText ? `<div class="entry-rule-preview">${highlightText(ruleText, searchQ)}</div>` : ''}
+            ${ruleText ? `<div class="entry-rule-preview">${renderInlineMdWithHighlight(ruleText, searchQ, false)}</div>` : ''}
             <div class="entry-card-footer">
               <span>${esc(tpl.name)}${ent.tags?.length ? ' · ' + ent.tags.map(t => '#' + esc(t)).join(' ') : ''}</span>
               ${ui.editMode ? `
@@ -5417,7 +5010,7 @@
                 <button class="btn btn-sm" id="btn-entry-ai">🤖 问 AI</button>
                 <button class="btn btn-sm" id="btn-entry-dup" title="复制为新条目">⧉ 复制</button>
                 <button class="btn btn-sm" id="btn-entry-move">↗ 移动</button>
-                ${ent.preset && ent.presetModified ? `<button class="btn btn-sm" id="btn-restore-preset">↺ 恢复预置</button>` : ''}
+
                 <button class="btn btn-sm btn-danger" id="btn-entry-del">🗑</button>
               </div>
             </div>
@@ -5453,7 +5046,8 @@
                       <div class="example-item">
                         <div>
                           <div class="example-de">${renderInteractiveSentence(ex.de)}</div>
-                          ${ex.zh ? `<div class="example-zh">${esc(ex.zh)}</div>` : ''}
+                          ${ex.zh ? `<div class="example-zh">${renderInlineMd(ex.zh, false)}</div>` : ''}
+                          ${ex.hint ? `<div class="ex-hint">💡 ${renderInlineMd(ex.hint, false)}</div>` : ''}
                         </div>
                         <button class="speak-btn" data-speak-text="${esc(ex.de)}" title="朗读德语">🔊</button>
                       </div>`).join('')}</div>`
@@ -5474,9 +5068,19 @@
                 </div>`;
             }).join('')}
 
+            ${(() => {
+              const knownIds = new Set(tpl.fields.map(f => f.id));
+              const extraKeys = Object.keys(ent.fields || {}).filter(k => !knownIds.has(k) && ent.fields[k] && (!Array.isArray(ent.fields[k]) || ent.fields[k].length));
+              return extraKeys.map(k => {
+                const v = ent.fields[k];
+                const body = typeof v === 'string' ? `<div class="field-value">${renderSimpleMd(v)}</div>` : `<div class="field-value">${esc(JSON.stringify(v))}</div>`;
+                return `<div class="collapsible-field"><div class="collapsible-head" style="cursor:default;"><span>📎 补充内容（${esc(k)}）</span></div><div class="collapsible-body">${body}</div></div>`;
+              }).join('');
+            })()}
+
             ${ent.inflections ? `<div class="muted" style="margin-top:10px;font-size:0.8rem;">变形索引：${esc(ent.inflections)}</div>` : ''}
 
-            ${(related.manual.length || related.suggested.length) ? `
+            ${(related.manual.length || related.incoming.length || related.suggested.length) ? `
               <div class="collapsible-field">
                 <div class="collapsible-head" style="cursor:default;"><span>🕸️ 知识图谱关联</span></div>
                 ${related.manual.length ? `
@@ -5484,6 +5088,13 @@
                     <div class="related-group-label">🔗 精确关联（${related.manual.length}）</div>
                     <div class="chip-list">
                       ${related.manual.map(m => `<button class="chip" data-open-entry="${m.id}">🔗 ${esc(m.title)}${m.level ? ` <span class="muted">(${esc(m.level)})</span>` : ''}</button>`).join('')}
+                    </div>
+                  </div>` : ''}
+                ${related.incoming.length ? `
+                  <div class="related-group">
+                    <div class="related-group-label">⬅️ 被以下条目引用（${related.incoming.length}）</div>
+                    <div class="chip-list">
+                      ${related.incoming.map(inc => `<button class="chip" data-open-entry="${inc.id}">⬅️ ${esc(inc.title)}${inc.level ? ` <span class="muted">(${esc(inc.level)})</span>` : ''}</button>`).join('')}
                     </div>
                   </div>` : ''}
                 ${related.suggested.length ? `
@@ -5598,8 +5209,223 @@
       `;
     }
 
-    function startReviewSession(cellId = '') {
-      ui.review.scopeCellId = cellId;
+    // =========================================================================
+    // FSRS-4.5 现代遗忘曲线引擎（适配不规律休闲刷题，纯数学零依赖）
+    // =========================================================================
+    const FSRSEngine = (() => {
+      const W = [
+        0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234,
+        1.616, 0.1544, 1.0824, 1.9813, 0.0953, 0.2975, 2.2042, 0.2407,
+        2.9466, 0.5034, 0.6567
+      ];
+      const DESIRED_R = 0.90;
+      const DAY_MS = 86400000;
+      const clampD = (d) => Math.min(10, Math.max(1, d));
+
+      function retrievability(elapsedDays, stability) {
+        if (!stability || stability <= 0) return 0;
+        if (elapsedDays <= 0) return 1;
+        return Math.pow(1 + elapsedDays / (9 * stability), -1);
+      }
+
+      function nextInterval(stability) {
+        const ivl = Math.round(9 * stability * (1 / DESIRED_R - 1));
+        return Math.max(1, Math.min(365, ivl));
+      }
+
+      function initDifficulty(rating) {
+        return clampD(W[4] - (rating - 3) * W[5]);
+      }
+
+      function initStability(rating) {
+        return Math.max(0.1, W[Math.max(0, Math.min(3, rating - 1))]);
+      }
+
+      // rating: 1=Again(忘了), 2=Hard(模糊/靠蒙), 3=Good(记得), 4=Easy(秒选掌握)
+      function review(prevSrs, rating, now = Date.now()) {
+        const srs = { ...(prevSrs || {}) };
+        const reps = Number(srs.reps) || 0;
+        const lapses = Number(srs.lapses) || 0;
+        const lastReview = Number(srs.lastReview) || 0;
+        let s = Number(srs.s) || 0;
+        let d = Number(srs.d) || 0;
+
+        if (!reps || !s) {
+          s = initStability(rating);
+          d = initDifficulty(rating);
+        } else {
+          const elapsedDays = lastReview ? Math.max(0.01, (now - lastReview) / DAY_MS) : Math.max(1, Number(srs.interval) || 1);
+          const r = retrievability(elapsedDays, s);
+          // 更新难度 D（均值回归）
+          const nextD = d - W[6] * (rating - 3);
+          d = clampD(W[7] * initDifficulty(3) + (1 - W[7]) * nextD);
+          if (rating === 1) {
+            // 遗忘后重新稳定
+            s = Math.max(0.2, W[11] * Math.pow(d, -W[12]) * (Math.pow(s + 1, W[13]) - 1) * Math.exp(W[14] * (1 - r)));
+          } else {
+            const hardPenalty = rating === 2 ? W[15] : 1;
+            const easyBonus = rating === 4 ? W[16] : 1;
+            const gain = Math.exp(W[8]) * (11 - d) * Math.pow(s, -W[9]) * (Math.exp(W[10] * (1 - r)) - 1) * hardPenalty * easyBonus;
+            s = Math.max(0.2, s * (1 + gain));
+          }
+        }
+
+        const interval = rating === 1 ? 1 : nextInterval(s);
+        const nextReview = rating === 1 ? now + 0.25 * DAY_MS : now + interval * DAY_MS;
+        return {
+          s: Number(s.toFixed(2)),
+          d: Number(d.toFixed(2)),
+          reps: reps + 1,
+          lapses: lapses + (rating === 1 ? 1 : 0),
+          lastReview: now,
+          interval,
+          nextReview,
+          ease: Number((3.1 - d * 0.15).toFixed(2))
+        };
+      }
+
+      function getRetentionPct(ent, now = Date.now()) {
+        const srs = ent?.srs;
+        if (!srs || !srs.s || !srs.lastReview) return null;
+        const elapsed = Math.max(0, (now - srs.lastReview) / DAY_MS);
+        return Math.round(retrievability(elapsed, srs.s) * 100);
+      }
+
+      return { review, retrievability, getRetentionPct };
+    })();
+
+    // =========================================================================
+    // 双轨纯选择题出题引擎：优先抽精编 ent.quiz，其余 390+ 条目智能生成 4/5 选 1
+    // =========================================================================
+    const QUIZ_WORD_FAMILIES = [
+      ['obwohl', 'weil', 'dass', 'ob', 'wenn', 'als', 'damit', 'indem', 'sodass', 'während', 'wohingegen', 'bevor', 'nachdem', 'seitdem'],
+      ['deshalb', 'trotzdem', 'außerdem', 'jedoch', 'allerdings', 'hingegen', 'sonst', 'danach', 'deswegen'],
+      ['auf', 'an', 'in', 'mit', 'bei', 'für', 'gegen', 'über', 'unter', 'vor', 'nach', 'seit', 'von', 'zu', 'aus', 'durch', 'um', 'wegen', 'trotz', 'während'],
+      ['doch', 'ja', 'mal', 'eben', 'halt', 'denn', 'schon', 'wohl', 'bloß', 'eigentlich', 'ruhig', 'etwa'],
+      ['der', 'die', 'das', 'den', 'dem', 'des', 'dessen', 'deren', 'denen'],
+      ['ein', 'eine', 'einen', 'einem', 'einer', 'eines', 'kein', 'keine', 'keinen', 'keinem'],
+      ['mich', 'mir', 'dich', 'dir', 'sich', 'ihm', 'ihn', 'ihr', 'uns', 'euch', 'ihnen'],
+      ['werden', 'wird', 'wurde', 'wurden', 'würde', 'würden', 'hätte', 'wäre', 'könnte', 'müsste', 'sollte'],
+      ['habe', 'hast', 'hat', 'haben', 'habt', 'bin', 'bist', 'ist', 'sind', 'seid', 'war', 'waren'],
+      ['nicht', 'kein', 'keine', 'nie', 'nichts', 'niemand', 'erst', 'noch', 'schon', 'nur', 'sehr', 'so']
+    ];
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildQuizQuestion(ent, optCount = 4) {
+      const targetN = optCount === 5 ? 5 : 4;
+      const allActive = activeEntries();
+
+      // 轨道 A：优先使用条目内置精编诊断题（随机打乱选项顺序，防止背位置）
+      if (Array.isArray(ent.quiz) && ent.quiz.length) {
+        const raw = ent.quiz[Math.floor(Math.random() * ent.quiz.length)];
+        const indexed = raw.options.map((text, idx) => ({ text, isCorrect: idx === raw.answer }));
+        const shuffled = shuffleArr(indexed);
+        const ex0 = Array.isArray(ent.fields?.examples) && ent.fields.examples[0] ? ent.fields.examples[0] : null;
+        return {
+          source: 'curated',
+          q: raw.q,
+          options: shuffled.map(x => x.text),
+          answer: shuffled.findIndex(x => x.isCorrect),
+          explain: raw.explain,
+          speakText: ex0 ? ex0.de : (ent.speakText || (hasGermanLetters(ent.title) ? ent.title : '')),
+          hint: ex0?.hint || ''
+        };
+      }
+
+      // 轨道 B1：错题对比模板（tpl_mistake）直接生成挑刺选择题
+      if (ent.templateId === 'tpl_mistake' && ent.fields?.wrong && ent.fields?.right) {
+        const pool = [
+          { text: ent.fields.right, isCorrect: true },
+          { text: ent.fields.wrong, isCorrect: false }
+        ];
+        const others = shuffleArr(allActive.filter(x => x.id !== ent.id && Array.isArray(x.fields?.examples) && x.fields.examples[0]?.de));
+        for (const o of others) {
+          if (pool.length >= targetN) break;
+          const de = o.fields.examples[0].de.replace(/\*\*(.+?)\*\*/g, '$1');
+          if (!pool.some(p => p.text === de)) pool.push({ text: de, isCorrect: false });
+        }
+        const shuffled = shuffleArr(pool);
+        return {
+          source: 'auto-mistake',
+          q: `关于「${ent.title}」，以下哪一句是规范正确的德语表达？`,
+          options: shuffled.map(x => x.text),
+          answer: shuffled.findIndex(x => x.isCorrect),
+          explain: stripInlineMd(ent.fields.rule || ent.fields.reason || ''),
+          speakText: ent.fields.right,
+          hint: ''
+        };
+      }
+
+      // 轨道 B2：例句核心功能词智能挖空（从同一语法易混家族抽干扰项）
+      const examples = Array.isArray(ent.fields?.examples) ? ent.fields.examples.filter(x => x && x.de) : [];
+      if (examples.length) {
+        const ex = examples[Math.floor(Math.random() * examples.length)];
+        const cleanDe = String(ex.de).replace(/\*\*(.+?)\*\*/g, '$1');
+        const words = cleanDe.match(/[A-Za-zÄÖÜäöüß]+/g) || [];
+        let chosenWord = null, chosenFamily = null;
+        for (const fam of QUIZ_WORD_FAMILIES) {
+          const hit = words.find(w => fam.includes(w.toLowerCase()));
+          if (hit) { chosenWord = hit; chosenFamily = fam; break; }
+        }
+        if (chosenWord && chosenFamily) {
+          const isCap = chosenWord[0] === chosenWord[0].toUpperCase() && chosenWord[0] !== chosenWord[0].toLowerCase();
+          const formatCase = (w) => isCap ? (w[0].toUpperCase() + w.slice(1)) : w;
+          const distractors = shuffleArr(chosenFamily.filter(w => w !== chosenWord.toLowerCase()))
+            .slice(0, targetN - 1)
+            .map(formatCase);
+          if (distractors.length >= 3) {
+            const blanked = cleanDe.replace(new RegExp(`\\b${chosenWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`), '______');
+            const shuffled = shuffleArr([{ text: chosenWord, isCorrect: true }, ...distractors.map(d => ({ text: d, isCorrect: false }))]);
+            return {
+              source: 'auto-cloze',
+              q: `选词填空：${blanked}${ex.zh ? `（${stripInlineMd(ex.zh)}）` : ''}`,
+              options: shuffled.map(x => x.text),
+              answer: shuffled.findIndex(x => x.isCorrect),
+              explain: stripInlineMd(ent.fields?.rule || `原句：${cleanDe}`).slice(0, 180),
+              speakText: cleanDe,
+              hint: ex.hint || ''
+            };
+          }
+        }
+      }
+
+      // 轨道 B3：规律归属匹配（严格优先从同支柱/同级别/相近长度抽干扰项）
+      const correctSnippet = stripInlineMd(ent.fields?.rule || ent.fields?.body || ent.fields?.notes || ent.title).slice(0, 82);
+      const rootCellId = getBreadcrumbs(ent.cellId)[0]?.id;
+      const samePillar = allActive.filter(x => x.id !== ent.id && (x.fields?.rule || x.fields?.body) && getBreadcrumbs(x.cellId)[0]?.id === rootCellId);
+      const fallbackPool = allActive.filter(x => x.id !== ent.id && (x.fields?.rule || x.fields?.body));
+      const candList = shuffleArr(samePillar.length >= targetN ? samePillar : fallbackPool);
+      const opts = [{ text: correctSnippet, isCorrect: true }];
+      for (const c of candList) {
+        if (opts.length >= targetN) break;
+        const txt = stripInlineMd(c.fields?.rule || c.fields?.body || '').slice(0, 82);
+        if (txt && txt !== correctSnippet && !opts.some(o => o.text === txt)) {
+          opts.push({ text: txt, isCorrect: false });
+        }
+      }
+      const shuffled = shuffleArr(opts);
+      const ex0 = examples[0];
+      return {
+        source: 'auto-rule',
+        q: `关于「${ent.title}」，以下哪项核心规律/用法描述最准确？`,
+        options: shuffled.map(x => x.text),
+        answer: shuffled.findIndex(x => x.isCorrect),
+        explain: stripInlineMd(ent.fields?.rule || ent.fields?.body || ''),
+        speakText: ex0 ? ex0.de : (ent.speakText || (hasGermanLetters(ent.title) ? ent.title : '')),
+        hint: ex0?.hint || ''
+      };
+    }
+
+    function startReviewSession(cellId = '', casualCount = 0) {
+      if (cellId !== null) ui.review.scopeCellId = cellId;
       let pool = activeEntries();
       if (ui.review.scopeCellId) {
         const ids = new Set(getDescendantCellIds(ui.review.scopeCellId));
@@ -5608,75 +5434,265 @@
       if (ui.review.scopeLevel) pool = pool.filter(e => e.level === ui.review.scopeLevel);
       if (ui.review.scopeMastery) pool = pool.filter(e => (e.mastery || 'new') === ui.review.scopeMastery);
       if (ui.review.scopeTag) pool = pool.filter(e => (e.tags || []).includes(ui.review.scopeTag));
+      if (ui.review.mode === 'quiz' && ui.review.quizSource === 'curated') {
+        pool = pool.filter(e => Array.isArray(e.quiz) && e.quiz.length > 0);
+      }
 
       const focusIds = new Set((data.focusArea?.items || []).map(i => i.entryId));
       const now = Date.now();
-      // 攻坚区条目最高优先级，其次是到期且掌握度低的条目
-      pool.sort((a, b) => {
-        const fA = focusIds.has(a.id) ? 0 : 1;
-        const fB = focusIds.has(b.id) ? 0 : 1;
-        if (fA !== fB) return fA - fB;
-        const dueA = (a.srs?.nextReview || 0) <= now ? 0 : 1;
-        const dueB = (b.srs?.nextReview || 0) <= now ? 0 : 1;
-        if (dueA !== dueB) return dueA - dueB;
-        const rank = { new: 0, learning: 1, mastered: 2 };
-        return rank[a.mastery || 'new'] - rank[b.mastery || 'new'];
-      });
 
-      if (!pool.length) { showToast('当前范围内没有可复习的条目'); ui.review.active = false; render(); return; }
+      if (casualCount > 0) {
+        // 休闲解闷模式：优先混入精编诊断题 + 到期题，随机抽取 N 题
+        const curated = shuffleArr(pool.filter(e => Array.isArray(e.quiz) && e.quiz.length));
+        const others = shuffleArr(pool.filter(e => !(Array.isArray(e.quiz) && e.quiz.length)));
+        const pickCurated = curated.slice(0, Math.ceil(casualCount * 0.6));
+        const pickOthers = others.slice(0, casualCount - pickCurated.length);
+        pool = shuffleArr([...pickCurated, ...pickOthers]);
+      } else {
+        // FSRS 智能排序：攻坚区优先 -> 已到期/低保留率优先 -> 陌生条目优先
+        pool.sort((a, b) => {
+          const fA = focusIds.has(a.id) ? 0 : 1;
+          const fB = focusIds.has(b.id) ? 0 : 1;
+          if (fA !== fB) return fA - fB;
+          const rA = FSRSEngine.getRetentionPct(a, now);
+          const rB = FSRSEngine.getRetentionPct(b, now);
+          const dueA = (a.srs?.nextReview || 0) <= now ? 0 : 1;
+          const dueB = (b.srs?.nextReview || 0) <= now ? 0 : 1;
+          if (dueA !== dueB) return dueA - dueB;
+          if (rA !== null && rB !== null && rA !== rB) return rA - rB;
+          const rank = { new: 0, learning: 1, mastered: 2 };
+          return rank[a.mastery || 'new'] - rank[b.mastery || 'new'];
+        });
+      }
+
+      if (!pool.length) { showToast('当前范围内没有可刷题的条目'); ui.review.active = false; render(); return; }
       ui.review.queue = pool.map(e => e.id);
       ui.review.index = 0;
       ui.review.flipped = false;
       ui.review.doneCount = 0;
+      ui.review.correctCount = 0;
+      ui.review.selectedOpt = null;
+      ui.review.lastFsrs = null;
+      ui.review.downgradedHard = false;
       ui.review.active = true;
+      prepareCurrentReviewItem();
       if (ui.view !== 'review') navigateTo(() => { ui.view = 'review'; });
       else render();
+    }
+
+    function prepareCurrentReviewItem() {
+      const ent = getEntry(ui.review.queue[ui.review.index]);
+      ui.review.selectedOpt = null;
+      ui.review.lastFsrs = null;
+      ui.review.downgradedHard = false;
+      ui.review.flipped = false;
+      ui.review.questionStartAt = Date.now();
+      ui.review.currentQ = (ent && ui.review.mode === 'quiz') ? buildQuizQuestion(ent, ui.review.optCount) : null;
+    }
+
+    function applyFsrsRating(ent, rating) {
+      const updatedSrs = FSRSEngine.review(ent.srs, rating, Date.now());
+      ent.srs = updatedSrs;
+      if (rating === 1) ent.mastery = 'new';
+      else if (rating === 2) ent.mastery = 'learning';
+      else ent.mastery = updatedSrs.s >= 4 ? 'mastered' : 'learning';
+      ent.updatedAt = Date.now();
+      StorageLayer.save(data);
+      return updatedSrs;
+    }
+
+    function answerQuizOption(optIdx) {
+      if (ui.review.selectedOpt !== null || !ui.review.currentQ) return;
+      const ent = getEntry(ui.review.queue[ui.review.index]);
+      if (!ent) return;
+      ui.review.selectedOpt = optIdx;
+      const isCorrect = optIdx === ui.review.currentQ.answer;
+      const elapsedSec = (Date.now() - (ui.review.questionStartAt || Date.now())) / 1000;
+      let rating = 1;
+      if (isCorrect) {
+        ui.review.correctCount++;
+        rating = elapsedSec <= 5 ? 4 : 3; // 秒选给 Easy(4)，正常答对给 Good(3)
+      } else {
+        rating = 1; // 答错自动 Again(1)，并加入本轮末尾回炉一次
+        if (ui.review.queue.filter(x => x === ent.id).length < 2) {
+          const insertAt = Math.min(ui.review.queue.length, ui.review.index + 4);
+          ui.review.queue.splice(insertAt, 0, ent.id);
+        }
+      }
+      ui.review.lastFsrs = { rating, srs: applyFsrsRating(ent, rating), isCorrect };
+      render();
+    }
+
+    function downgradeQuizToHard() {
+      if (!ui.review.lastFsrs || !ui.review.lastFsrs.isCorrect || ui.review.downgradedHard) return;
+      const ent = getEntry(ui.review.queue[ui.review.index]);
+      if (!ent) return;
+      // 修正为 Hard(2)
+      const srs = applyFsrsRating(ent, 2);
+      ui.review.lastFsrs = { rating: 2, srs, isCorrect: true };
+      ui.review.downgradedHard = true;
+      showToast('已按「模糊/靠蒙 (Hard)」重新计算下次复习间隔');
+      render();
+    }
+
+    function nextQuizQuestion() {
+      ui.review.doneCount++;
+      ui.review.index++;
+      if (ui.review.index >= ui.review.queue.length) {
+        ui.review.active = false;
+        const acc = ui.review.doneCount ? Math.round((ui.review.correctCount / ui.review.doneCount) * 100) : 0;
+        showToast(`本轮刷题完成！共 ${ui.review.doneCount} 题 · 正确率 ${acc}%`);
+      } else {
+        prepareCurrentReviewItem();
+      }
+      render();
     }
 
     function rateReviewCard(grade) {
       const id = ui.review.queue[ui.review.index];
       const ent = getEntry(id);
       if (ent) {
-        ent.srs = ent.srs || { interval: 1, nextReview: 0, ease: 2.0 };
-        const dayMs = 86400000;
-        if (grade === 'forgot') { ent.mastery = 'new'; ent.srs.interval = 1; ent.srs.nextReview = Date.now() + 0.5 * dayMs; }
-        else if (grade === 'fuzzy') { ent.mastery = 'learning'; ent.srs.interval = Math.max(1, Math.round(ent.srs.interval * 1.2)); ent.srs.nextReview = Date.now() + ent.srs.interval * dayMs; }
-        else { ent.mastery = 'mastered'; ent.srs.interval = Math.max(2, Math.round(ent.srs.interval * 2)); ent.srs.nextReview = Date.now() + ent.srs.interval * dayMs; }
-        ent.updatedAt = Date.now();
-        StorageLayer.save(data);
+        const ratingMap = { forgot: 1, fuzzy: 2, remember: 3, easy: 4 };
+        applyFsrsRating(ent, ratingMap[grade] || 3);
       }
       ui.review.doneCount++;
       ui.review.index++;
-      ui.review.flipped = false;
-      if (ui.review.index >= ui.review.queue.length) { ui.review.active = false; showToast(`本轮复习完成！共复习 ${ui.review.doneCount} 条`); }
+      if (ui.review.index >= ui.review.queue.length) {
+        ui.review.active = false;
+        showToast(`本轮复习完成！共复习 ${ui.review.doneCount} 条`);
+      } else {
+        prepareCurrentReviewItem();
+      }
       render();
     }
 
     function renderReviewView() {
       const allTags = getAllTags();
+      const curatedTotal = activeEntries().filter(e => Array.isArray(e.quiz) && e.quiz.length > 0).length;
       if (!ui.review.active) {
         return `
-          <div class="section-head"><h2 class="section-title">🧠 闪卡复习 <span class="section-count">攻坚区条目自动优先</span></h2></div>
-          <div class="detail-sheet" style="max-width:580px;margin:0 auto;">
-            <p class="muted" style="margin-top:0;">正面看词或问题，翻面看规律与例句。首页「攻坚区」里的条目会排在最前面优先抽考。</p>
-            <div class="form-group"><label class="form-label">复习范围（格子）</label><select class="select" id="rev-cell"><option value="">全部知识库</option>${buildCellTreeOptions([], false, ui.review.scopeCellId)}</select></div>
+          <div class="section-head"><h2 class="section-title">🧠 智能刷题与 FSRS 复习 <span class="section-count">零打字点选 · FSRS-4.5 遗忘曲线</span></h2></div>
+          <div class="detail-sheet" style="max-width:620px;margin:0 auto;">
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              <button class="btn ${ui.review.mode === 'quiz' ? 'btn-primary' : ''}" style="flex:1;" id="btn-mode-quiz">🎯 纯选择题（点选解闷）</button>
+              <button class="btn ${ui.review.mode === 'flashcard' ? 'btn-primary' : ''}" style="flex:1;" id="btn-mode-flashcard">🃏 经典翻卡模式</button>
+            </div>
+
+            ${ui.review.mode === 'quiz' ? `
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;">
+                <div style="font-weight:700;margin-bottom:6px;">🎲 无聊解闷？零配置直接开刷</div>
+                <div class="muted" style="font-size:0.83rem;margin-bottom:10px;">无需打字，单手点选选项即可巩固语感；背后由 FSRS-4.5 动态追踪记忆稳定度，隔很久再刷也照样精准排期。</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary" id="btn-casual-10">🎲 随缘来 10 题</button>
+                  <button class="btn" id="btn-casual-20">⚡ 深度来 20 题</button>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">选项数量（自动出题时生效）</label>
+                  <select class="select" id="rev-opt-count">
+                    <option value="4" ${ui.review.optCount === 4 ? 'selected' : ''}>4 选 1（标准节奏）</option>
+                    <option value="5" ${ui.review.optCount === 5 ? 'selected' : ''}>5 选 1（高难度挑战）</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">题库来源</label>
+                  <select class="select" id="rev-quiz-source">
+                    <option value="all" ${ui.review.quizSource === 'all' ? 'selected' : ''}>全库混合（精编优先 + 全量自动出题）</option>
+                    <option value="curated" ${ui.review.quizSource === 'curated' ? 'selected' : ''}>仅刷精编情景诊断题（${curatedTotal} 题）</option>
+                  </select>
+                </div>
+              </div>
+            ` : `<p class="muted" style="margin-top:0;">正面看词条，翻面看完整规律、速查表、错正对比与例句。攻坚区与低记忆保留率条目自动优先。</p>`}
+
+            <div class="form-group"><label class="form-label">范围（格子 / 支柱）</label><select class="select" id="rev-cell"><option value="">全部知识库（${activeEntries().length} 条）</option>${buildCellTreeOptions([], false, ui.review.scopeCellId)}</select></div>
             <div class="grid-2">
               <div class="form-group"><label class="form-label">CEFR 级别</label><select class="select" id="rev-level"><option value="">全部级别</option>${['A1','A2','B1','B2','C1','C2'].map(lv=>`<option value="${lv}" ${ui.review.scopeLevel===lv?'selected':''}>${lv}</option>`).join('')}</select></div>
               <div class="form-group"><label class="form-label">掌握度</label><select class="select" id="rev-mastery"><option value="">全部</option><option value="new" ${ui.review.scopeMastery==='new'?'selected':''}>陌生</option><option value="learning" ${ui.review.scopeMastery==='learning'?'selected':''}>学习中</option><option value="mastered" ${ui.review.scopeMastery==='mastered'?'selected':''}>已掌握</option></select></div>
             </div>
             <div class="form-group"><label class="form-label">标签</label><select class="select" id="rev-tag"><option value="">全部标签</option>${allTags.map(t=>`<option value="${esc(t)}" ${ui.review.scopeTag===t?'selected':''}>#${esc(t)}</option>`).join('')}</select></div>
-            <button class="btn btn-primary" style="width:100%;" id="btn-start-review">开始闪卡复习</button>
+            <button class="btn btn-primary" style="width:100%;" id="btn-start-review">${ui.review.mode === 'quiz' ? '按当前筛选开始刷题' : '开始 FSRS 闪卡复习'}</button>
           </div>`;
       }
+
       const ent = getEntry(ui.review.queue[ui.review.index]);
       if (!ent) { ui.review.active = false; return renderReviewView(); }
       const cell = getCell(ent.cellId);
       const examples = Array.isArray(ent.fields?.examples) ? ent.fields.examples : [];
       const inFocus = !!getFocusItemByEntry(ent.id);
+      const retPct = FSRSEngine.getRetentionPct(ent);
 
+      // ===== 纯选择题模式界面 =====
+      if (ui.review.mode === 'quiz') {
+        const qObj = ui.review.currentQ || (ui.review.currentQ = buildQuizQuestion(ent, ui.review.optCount));
+        const answered = ui.review.selectedOpt !== null;
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        const sourceBadge = qObj.source === 'curated' ? '✨ 精编诊断题' : qObj.source === 'auto-cloze' ? '🧩 语境挖空' : qObj.source === 'auto-mistake' ? '🩺 错句挑刺' : '🎯 规律匹配';
+        const ratingLabel = { 1: 'Again · 稍后回炉', 2: 'Hard · 模糊巩固', 3: 'Good · 稳步记忆', 4: 'Easy · 秒选掌握' };
+
+        return `
+          <div class="section-head">
+            <h2 class="section-title">🎯 刷题中 <span class="section-count">${ui.review.index + 1} / ${ui.review.queue.length}${ui.review.doneCount ? ` · 正确 ${ui.review.correctCount}/${ui.review.doneCount}` : ''}</span></h2>
+            <button class="btn btn-sm" id="btn-stop-review">结束本轮</button>
+          </div>
+          <div class="quiz-card">
+            <div class="badge-row" style="margin-bottom:6px;">
+              <span class="badge badge-level">${sourceBadge}</span>
+              ${inFocus ? `<span class="badge badge-level">🎯 攻坚优先</span>` : ''}
+              ${cell ? `<span class="badge">${esc(cell.icon)} ${esc(cell.name)}</span>` : ''}
+              ${ent.level ? `<span class="badge ${ent.level === 'C2' ? 'badge-c2' : 'badge-level'}">${esc(ent.level)}</span>` : ''}
+              ${retPct !== null ? `<span class="badge">🧠 记忆保留 ${retPct}%</span>` : '<span class="badge">🆕 首刷</span>'}
+            </div>
+
+            <div class="quiz-question">${esc(qObj.q)}</div>
+
+            <div class="quiz-options">
+              ${qObj.options.map((opt, idx) => {
+                let cls = 'quiz-opt';
+                if (answered) {
+                  if (idx === qObj.answer) cls += ' is-correct';
+                  else if (idx === ui.review.selectedOpt) cls += ' is-wrong';
+                  else cls += ' is-dimmed';
+                }
+                return `
+                  <button type="button" class="${cls}" data-quiz-opt="${idx}" ${answered ? 'disabled' : ''}>
+                    <span class="quiz-opt-key">${letters[idx] || idx + 1}</span>
+                    <span style="flex:1;">${esc(opt)}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+
+            ${answered ? `
+              <div class="quiz-explain">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <strong style="color:${ui.review.lastFsrs?.isCorrect ? 'var(--success)' : 'var(--danger)'};">
+                    ${ui.review.lastFsrs?.isCorrect ? '✅ 回答正确！' : `❌ 正确答案是 ${letters[qObj.answer]}`}
+                  </strong>
+                  ${qObj.speakText ? `<button class="speak-btn" data-speak-text="${esc(qObj.speakText)}" title="朗读德语示范">🔊</button>` : ''}
+                </div>
+                <div>${renderInlineMd(qObj.explain || ent.fields?.rule || '', false)}</div>
+                ${qObj.hint ? `<div class="ex-hint" style="margin-top:6px;">💡 ${renderInlineMd(qObj.hint, false)}</div>` : ''}
+              </div>
+
+              ${ui.review.lastFsrs ? `
+                <div class="fsrs-bar">
+                  <span>🧠 FSRS：<strong>${ratingLabel[ui.review.lastFsrs.rating]}</strong> · 稳定度 ${ui.review.lastFsrs.srs.s} 天 · 下次 ${ui.review.lastFsrs.srs.interval} 天后</span>
+                  ${ui.review.lastFsrs.isCorrect && !ui.review.downgradedHard ? `<button type="button" class="mini-btn" id="btn-quiz-hard">其实靠蒙 → 记为模糊</button>` : ''}
+                </div>` : ''}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="mini-btn" data-open-entry="${ent.id}">📖 查看完整条目（${esc(ent.title.slice(0, 18))}${ent.title.length > 18 ? '…' : ''}） →</button>
+                <button class="btn btn-primary" id="btn-quiz-next">${ui.review.index + 1 >= ui.review.queue.length ? '完成本轮 ✓' : '下一题 →'} <span class="btn-label-desktop kbd-hint" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">Space</span></button>
+              </div>
+            ` : `<div class="muted" style="font-size:0.78rem;text-align:center;">直接点击选项作答（电脑端可按数字键 1–${qObj.options.length}）</div>`}
+          </div>`;
+      }
+
+      // ===== 经典翻卡模式（全面补齐表格、错正对比、自由笔记、ex.hint、ex.zh Markdown） =====
+      const tbl = Array.isArray(ent.fields?.table) && ent.fields.table.length ? ent.fields.table : null;
       return `
         <div class="section-head">
-          <h2 class="section-title">🧠 复习中 <span class="section-count">${ui.review.index + 1} / ${ui.review.queue.length}</span></h2>
+          <h2 class="section-title">🃏 翻卡复习 <span class="section-count">${ui.review.index + 1} / ${ui.review.queue.length}</span></h2>
           <button class="btn btn-sm" id="btn-stop-review">结束本轮</button>
         </div>
         <div class="flashcard">
@@ -5685,6 +5701,7 @@
               ${inFocus ? `<span class="badge badge-level">🎯 攻坚优先</span>` : ''}
               ${cell ? `<span class="badge">${esc(cell.icon)} ${esc(cell.name)}</span>` : ''}
               ${ent.level ? `<span class="badge ${ent.level === 'C2' ? 'badge-c2' : 'badge-level'}">${esc(ent.level)}</span>` : ''}
+              ${retPct !== null ? `<span class="badge">🧠 保留率 ${retPct}%</span>` : ''}
             </div>
             <div class="flashcard-title">${esc(ent.title)}</div>
             ${ent.fields?.pattern ? `<div class="muted" style="font-size:1rem;">${esc(ent.fields.pattern)}</div>` : ''}
@@ -5693,17 +5710,21 @@
             ? `<button class="btn btn-primary" style="width:100%;" id="btn-flip-card">点击翻看规律与例句 <span class="btn-label-desktop kbd-hint" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">Space</span></button>`
             : `<div>
                 ${ent.fields?.rule ? `<div class="core-rule-card" style="margin-bottom:12px;"><div class="core-rule-head"><span class="core-rule-label">★ 规律 / 为什么</span></div><div class="core-rule-body">${renderSimpleMd(ent.fields.rule)}</div></div>` : ''}
+                ${(ent.fields?.wrong || ent.fields?.right) ? `<div class="mistake-box">${ent.fields.wrong ? `<div class="mistake-wrong"><strong>❌ 误：</strong>${renderInlineMd(ent.fields.wrong, false)}</div>` : ''}${ent.fields.right ? `<div class="mistake-right"><strong>✅ 正：</strong>${renderInlineMd(ent.fields.right, false)}</div>` : ''}</div>` : ''}
+                ${ent.fields?.body ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;font-size:0.89rem;max-height:200px;overflow-y:auto;">${renderSimpleMd(ent.fields.body)}</div>` : ''}
+                ${tbl ? `<div class="table-wrap" style="margin-bottom:10px;max-height:220px;overflow-y:auto;"><table class="data-table"><thead><tr>${tbl[0].map(h => `<th>${renderInlineMd(h, false)}</th>`).join('')}</tr></thead><tbody>${tbl.slice(1, 7).map(row => `<tr>${row.map(c => `<td>${renderInlineMd(c, true)}</td>`).join('')}</tr>`).join('')}</tbody></table>${tbl.length > 7 ? `<div class="muted" style="font-size:0.75rem;padding:4px 8px;">…共 ${tbl.length - 1} 行，点下方查看完整表格</div>` : ''}</div>` : ''}
                 ${ent.fields?.tip ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;font-size:0.9rem;"><strong>💡 判断窍门：</strong>${renderSimpleMd(ent.fields.tip)}</div>` : ''}
                 ${ent.fields?.notes ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;font-size:0.88rem;"><strong>📌 备注要点：</strong>${renderSimpleMd(ent.fields.notes)}</div>` : ''}
-                ${(!ent.fields?.tip && !ent.fields?.notes && ent.fields?.detail) ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;font-size:0.87rem;max-height:160px;overflow-y:auto;">${renderSimpleMd(ent.fields.detail)}</div>` : ''}
-                ${examples.length ? `<div class="example-list" style="margin-bottom:12px;">${examples.slice(0,2).map(ex=>`<div class="example-item"><div><div class="example-de">${esc(ex.de)}</div><div class="example-zh">${esc(ex.zh)}</div></div><button class="speak-btn" data-speak-text="${esc(ex.de)}">🔊</button></div>`).join('')}</div>` : ''}
+                ${(!ent.fields?.tip && !ent.fields?.notes && !tbl && !ent.fields?.body && ent.fields?.detail) ? `<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;font-size:0.87rem;max-height:160px;overflow-y:auto;">${renderSimpleMd(ent.fields.detail)}</div>` : ''}
+                ${examples.length ? `<div class="example-list" style="margin-bottom:12px;">${examples.slice(0,2).map(ex=>`<div class="example-item"><div><div class="example-de">${renderInteractiveSentence(ex.de)}</div><div class="example-zh">${renderInlineMd(ex.zh || '', false)}</div>${ex.hint ? `<div class="ex-hint">💡 ${renderInlineMd(ex.hint, false)}</div>` : ''}</div><button class="speak-btn" data-speak-text="${esc(ex.de)}">🔊</button></div>`).join('')}</div>` : ''}
                 <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
-                  <button class="mini-btn" data-open-entry="${ent.id}">📖 查看完整条目（含表格与图谱） →</button>
+                  <button class="mini-btn" data-open-entry="${ent.id}">📖 查看完整条目（含完整表格与图谱） →</button>
                 </div>
                 <div class="flashcard-actions">
                   <button class="btn btn-danger" data-rate="forgot">忘了 <span class="btn-label-desktop kbd-hint">1</span></button>
                   <button class="btn" style="background:var(--warn-soft);color:var(--warn);" data-rate="fuzzy">模糊 <span class="btn-label-desktop kbd-hint">2</span></button>
                   <button class="btn" style="background:var(--success-soft);color:var(--success);" data-rate="remember">记得 <span class="btn-label-desktop kbd-hint">3</span></button>
+                  <button class="btn btn-primary" data-rate="easy">秒懂 <span class="btn-label-desktop kbd-hint">4</span></button>
                 </div>
               </div>`}
         </div>`;
@@ -5864,7 +5885,7 @@
             </label>
 
             <div style="padding-top:12px;border-top:1px dashed var(--border);display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-sm btn-danger" id="btn-reset-default">↺ 恢复默认初始结构</button>
+              <button class="btn btn-sm btn-primary" id="btn-reset-import">📥 导入/升级数据包 JSON</button>
               <button class="btn btn-sm btn-danger" id="btn-reset-clear">🧹 清空从零开始</button>
             </div>
           </div>
@@ -6345,16 +6366,29 @@
         });
       }
 
-      // 复习页
+      // 首页空白数据包引导按钮
+      app.querySelector('#btn-home-import')?.addEventListener('click', openImportModal);
+      app.querySelector('#btn-home-gh-sync')?.addEventListener('click', openGitHubSyncModal);
+
+      // 复习页（纯选择题 + FSRS 闪卡）
       if (ui.view === 'review') {
+        app.querySelector('#btn-mode-quiz')?.addEventListener('click', () => { ui.review.mode = 'quiz'; render(); });
+        app.querySelector('#btn-mode-flashcard')?.addEventListener('click', () => { ui.review.mode = 'flashcard'; render(); });
+        app.querySelector('#btn-casual-10')?.addEventListener('click', () => startReviewSession(null, 10));
+        app.querySelector('#btn-casual-20')?.addEventListener('click', () => startReviewSession(null, 20));
+        app.querySelector('#rev-opt-count')?.addEventListener('change', (ev) => { ui.review.optCount = Number(ev.target.value) || 4; });
+        app.querySelector('#rev-quiz-source')?.addEventListener('change', (ev) => { ui.review.quizSource = ev.target.value; });
         app.querySelector('#rev-cell')?.addEventListener('change', (ev) => { ui.review.scopeCellId = ev.target.value; });
         app.querySelector('#rev-level')?.addEventListener('change', (ev) => { ui.review.scopeLevel = ev.target.value; });
         app.querySelector('#rev-mastery')?.addEventListener('change', (ev) => { ui.review.scopeMastery = ev.target.value; });
         app.querySelector('#rev-tag')?.addEventListener('change', (ev) => { ui.review.scopeTag = ev.target.value; });
-        app.querySelector('#btn-start-review')?.addEventListener('click', () => startReviewSession(ui.review.scopeCellId));
+        app.querySelector('#btn-start-review')?.addEventListener('click', () => startReviewSession(ui.review.scopeCellId, 0));
         app.querySelector('#btn-stop-review')?.addEventListener('click', () => { ui.review.active = false; render(); });
         app.querySelector('#btn-flip-card')?.addEventListener('click', () => { ui.review.flipped = true; render(); });
         app.querySelectorAll('[data-rate]').forEach(b => b.addEventListener('click', () => rateReviewCard(b.dataset.rate)));
+        app.querySelectorAll('[data-quiz-opt]').forEach(b => b.addEventListener('click', () => answerQuizOption(Number(b.dataset.quizOpt))));
+        app.querySelector('#btn-quiz-next')?.addEventListener('click', nextQuizQuestion);
+        app.querySelector('#btn-quiz-hard')?.addEventListener('click', downgradeQuizToHard);
       }
 
       // 回收站
@@ -6401,7 +6435,7 @@
           const inc = !!document.getElementById('chk-handover-data')?.checked;
           downloadHandoverPackage(inc);
         });
-        app.querySelector('#btn-reset-default')?.addEventListener('click', () => openResetConfirmModal('default'));
+        app.querySelector('#btn-reset-import')?.addEventListener('click', openImportModal);
         app.querySelector('#btn-reset-clear')?.addEventListener('click', () => openResetConfirmModal('clear'));
       }
 
@@ -6730,19 +6764,35 @@
       if (document.getElementById('modal-root').innerHTML.trim()) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
 
-      // 闪卡复习模式快捷键：Space/Enter 翻面，1/2/3 评分，R 朗读
+      // 刷题 & 闪卡复习模式快捷键：选择题 1-5 点选 / Space 下一题；闪卡 Space 翻面 / 1-4 评分；R 朗读
       if (ui.view === 'review' && ui.review.active) {
         const rk = ev.key.toLowerCase();
-        if ((ev.code === 'Space' || ev.key === 'Enter') && !ui.review.flipped) {
-          ev.preventDefault();
-          ui.review.flipped = true;
-          render();
-          return;
-        }
-        if (ui.review.flipped && (rk === '1' || rk === '2' || rk === '3')) {
-          ev.preventDefault();
-          rateReviewCard({ '1': 'forgot', '2': 'fuzzy', '3': 'remember' }[rk]);
-          return;
+        if (ui.review.mode === 'quiz' && ui.review.currentQ) {
+          if (ui.review.selectedOpt === null && ['1', '2', '3', '4', '5'].includes(rk)) {
+            const idx = Number(rk) - 1;
+            if (idx < ui.review.currentQ.options.length) {
+              ev.preventDefault();
+              answerQuizOption(idx);
+              return;
+            }
+          }
+          if (ui.review.selectedOpt !== null && (ev.code === 'Space' || ev.key === 'Enter')) {
+            ev.preventDefault();
+            nextQuizQuestion();
+            return;
+          }
+        } else {
+          if ((ev.code === 'Space' || ev.key === 'Enter') && !ui.review.flipped) {
+            ev.preventDefault();
+            ui.review.flipped = true;
+            render();
+            return;
+          }
+          if (ui.review.flipped && ['1', '2', '3', '4'].includes(rk)) {
+            ev.preventDefault();
+            rateReviewCard({ '1': 'forgot', '2': 'fuzzy', '3': 'remember', '4': 'easy' }[rk]);
+            return;
+          }
         }
         if (rk === 'r') {
           ev.preventDefault();
