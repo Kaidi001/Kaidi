@@ -1344,7 +1344,7 @@
       const fill = document.getElementById('vault-progress-fill');
       if (box) box.style.display = 'block';
 
-      const normalized = rawList.map((r, idx) => {
+      const mapped = rawList.map((r, idx) => {
         const word = String(r.word || r.de || '').trim();
         const article = String(r.article || '').trim();
         const meaning = String(r.meaning || r.zh || '').trim();
@@ -1360,6 +1360,24 @@
         };
       }).filter((x) => x.word);
 
+      // 去重：按“词 + 冠词”判断，已在词仓里的词直接跳过（保留已有条目，
+      // 不覆盖、不重复）；同一批次内的重复只保留第一条。
+      // 冠词为空的裸词，若该词已在仓内（任何冠词）也跳过。
+      const existingKeys = new Set(state.vocab.map((v) => normDe(v.word) + '|' + normDe(v.article || '')));
+      const existingWords = new Set(state.vocab.map((v) => normDe(v.word)));
+      const seenKeys = new Set();
+      const seenWords = new Set();
+      const normalized = mapped.filter((x) => {
+        const key = normDe(x.word) + '|' + normDe(x.article || '');
+        const w = normDe(x.word);
+        if (existingKeys.has(key) || seenKeys.has(key)) return false;
+        if (!x.article && (existingWords.has(w) || seenWords.has(w))) return false;
+        seenKeys.add(key);
+        seenWords.add(w);
+        return true;
+      });
+      const skippedCount = mapped.length - normalized.length;
+
       await idbPutBatchChunked('vocabVault', normalized, 500, (done, total) => {
         const p = total ? Math.round((done / total) * 100) : 100;
         if (lbl) lbl.textContent = `分片写入独立词仓：${done.toLocaleString()} / ${total.toLocaleString()} (${p}%)`;
@@ -1370,7 +1388,7 @@
       for (const it of normalized) map.set(it.id, it);
       state.vocab = Array.from(map.values()).sort((a, b) => (a.freq || 99999) - (b.freq || 99999));
       filterVault();
-      showToast(`⚡ 已导入 ${normalized.length.toLocaleString()} 词至独立刷词仓`);
+      showToast(`⚡ 已导入 ${normalized.length.toLocaleString()} 词至独立刷词仓${skippedCount ? `（跳过 ${skippedCount.toLocaleString()} 个重复）` : ''}`);
       render();
     }
 
