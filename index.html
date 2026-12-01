@@ -2765,6 +2765,7 @@
       box.querySelectorAll('[data-open-entry]').forEach((b) => b.addEventListener('click', () => openEntry(b.dataset.openEntry)));
       box.querySelector('#btn-list-prev')?.addEventListener('click', () => { ui.listPage--; refreshSearchResults(); });
       box.querySelector('#btn-list-next')?.addEventListener('click', () => { ui.listPage++; refreshSearchResults(); });
+      replaceNavState();
     }
 
     function renderCellOrSearchList() {
@@ -3118,6 +3119,62 @@
       root.querySelector('#q-inp')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     }
 
+    /* =========================================================================
+       层级返回：用浏览器历史栈镜像 App 视图栈 —— 怎么进、怎么出；
+       主界面是根，根上再返回即退出 App（不拦截退出行为）
+       ========================================================================= */
+    let __navKey = null;
+    let __restoringNav = false;
+    let __suppressNavPush = false;
+    function navState() {
+      return { view: ui.view, cellId: ui.currentCellId, entryId: ui.currentEntryId, q: ui.searchQuery, lv: ui.searchLevel };
+    }
+    function navKeyOf(s) {
+      return [s.view, s.cellId || '', s.entryId || '', s.q || '', s.lv || ''].join('|');
+    }
+    function replaceNavState() {
+      if (__navKey === null) return;
+      try { history.replaceState(navState(), ''); } catch {}
+    }
+    function syncNavHistory() {
+      const st = navState();
+      const key = navKeyOf(st);
+      if (__restoringNav) { __restoringNav = false; __navKey = key; return; }
+      if (__suppressNavPush) { __suppressNavPush = false; __navKey = key; return; }
+      if (key === __navKey) return;
+      const first = (__navKey === null);
+      __navKey = key;
+      try { if (first) history.replaceState(st, ''); else history.pushState(st, ''); } catch {}
+    }
+    function applyNavState(st) {
+      const s = st || {};
+      let view = s.view || 'home';
+      let cellId = s.cellId || null;
+      let entryId = s.entryId || null;
+      if (cellId && !getCell(cellId)) { cellId = null; entryId = null; view = 'home'; }
+      if (entryId && !getEntry(entryId)) {
+        entryId = null;
+        if (view === 'entry') view = cellId ? 'cell' : 'home';
+      }
+      if (view === 'entry' && !entryId) view = cellId ? 'cell' : 'home';
+      if (view === 'cell' && !cellId) view = 'home';
+      ui.view = view;
+      ui.currentCellId = cellId;
+      ui.currentEntryId = entryId;
+      ui.searchQuery = s.q || '';
+      ui.searchLevel = s.lv || '';
+      ui.listPage = 1;
+      ui.drawerOpen = false;
+      ui.readerFullscreen = false;
+    }
+    window.addEventListener('popstate', (e) => {
+      if (!e.state) return;
+      __restoringNav = true;
+      applyNavState(e.state);
+      render();
+      replaceNavState();
+    });
+
     function render() {
       applyThemeAttributes();
       const splitMode = isSplitCapable() && (ui.view === 'cell' || ui.view === 'search');
@@ -3143,6 +3200,7 @@
 
       renderQuickFab();
       bindEvents();
+      syncNavHistory();
     }
 
     /* =========================================================================
@@ -3201,6 +3259,7 @@
             ui.readerFullscreen = false;
             ui.view = 'entry';
           }
+          __suppressNavPush = true;
           render();
         }
       }, 150);
@@ -3224,7 +3283,7 @@
       // 顶栏与侧栏
       app.querySelector('#btn-toggle-sidebar')?.addEventListener('click', () => { if (window.innerWidth < 1280) ui.drawerOpen = !ui.drawerOpen; else ui.sidebarCollapsed = !ui.sidebarCollapsed; render(); });
       app.querySelector('#drawer-backdrop')?.addEventListener('click', () => { ui.drawerOpen = false; render(); });
-      app.querySelector('#btn-top-back')?.addEventListener('click', () => { if (ui.view === 'entry') ui.view = ui.currentCellId ? 'cell' : 'home'; else ui.view = 'home'; ui.readerFullscreen = false; render(); });
+      app.querySelector('#btn-top-back')?.addEventListener('click', () => { history.back(); });
       app.querySelector('#btn-edit-banner')?.addEventListener('click', openHeaderBannerModal);
       app.querySelector('#btn-top-search')?.addEventListener('click', () => { ui.view = 'search'; ui.drawerOpen = false; render(); document.getElementById('search-input')?.focus(); });
       app.querySelector('#btn-top-vault')?.addEventListener('click', () => { ui.view = 'vault'; ui.drawerOpen = false; filterVault(); render(); });
