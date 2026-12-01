@@ -1360,20 +1360,16 @@
         };
       }).filter((x) => x.word);
 
-      // 去重：按“词 + 冠词”判断，已在词仓里的词直接跳过（保留已有条目，
+      // 去重：严格按“词 + 冠词”判断，已在词仓里的词直接跳过（保留已有条目，
       // 不覆盖、不重复）；同一批次内的重复只保留第一条。
-      // 冠词为空的裸词，若该词已在仓内（任何冠词）也跳过。
+      // 注意：不按裸词去重——同形异义词（如 der Weg 名词“路”与 weg 副词“走了”）
+      // 是两个不同的词条，必须都保留。
       const existingKeys = new Set(state.vocab.map((v) => normDe(v.word) + '|' + normDe(v.article || '')));
-      const existingWords = new Set(state.vocab.map((v) => normDe(v.word)));
       const seenKeys = new Set();
-      const seenWords = new Set();
       const normalized = mapped.filter((x) => {
         const key = normDe(x.word) + '|' + normDe(x.article || '');
-        const w = normDe(x.word);
         if (existingKeys.has(key) || seenKeys.has(key)) return false;
-        if (!x.article && (existingWords.has(w) || seenWords.has(w))) return false;
         seenKeys.add(key);
-        seenWords.add(w);
         return true;
       });
       const skippedCount = mapped.length - normalized.length;
