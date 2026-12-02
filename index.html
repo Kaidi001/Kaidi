@@ -1785,8 +1785,12 @@
         const json = await res.json();
         if (kind === 'vocab') {
           const arr = Array.isArray(json) ? json : (json.vocabVault || []);
+          if (pullMode === 'overwrite') {
+            state.vocab = [];
+            await idbClear('vocabVault');
+          }
           await importVocabRecords(arr);
-          setLog(`✓ 已拉取词表仓 (${arr.length.toLocaleString()} 词)`);
+          setLog(`✓ 已${pullMode === 'overwrite' ? '覆盖导入' : '智能合并'}词表仓 (${arr.length.toLocaleString()} 词)`);
         } else {
           await applyEncyclopediaImport(json, pullMode);
           setLog(`✓ 已${pullMode === 'overwrite' ? '覆盖导入' : '智能合并'}百科 (${path})`);
@@ -2212,20 +2216,15 @@
             <div class="form-group"><label class="form-label">2 万词表独立路径</label><input class="input" id="gh-vocab" value="${esc(cfg.vocabPath || 'deutsch-vocab.json')}" /></div>
             <div class="form-group"><label class="form-label">PAT 令牌 (仅存本机)</label><input type="password" class="input" id="gh-token" value="${esc(cfg.token)}" placeholder="ghp_..." /></div>
           </div>
-          <div class="form-group">
-            <label class="form-label">拉取百科模式</label>
-            <select class="select" id="gh-pull-mode">
-              <option value="merge">智能合并（按 updatedAt 保留最新，尊重 deletedAt 软删除）</option>
-              <option value="overwrite">完全覆盖本机百科（以云端为准）</option>
-            </select>
-          </div>
           <div id="gh-log" class="muted" style="padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;font-family:var(--font-mono);font-size:0.78rem;">
             ${cfg.lastSyncAt ? `上次同步：${new Date(cfg.lastSyncAt).toLocaleString()}` : '等待操作…'}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" id="btn-gh-pull-e">⬇️ 拉取百科</button>
+            <button class="btn btn-primary btn-sm" id="btn-gh-pull-e">⬇️ 拉取百科（合并）</button>
+            <button class="btn btn-sm" id="btn-gh-pull-e-over">⬇️ 拉取百科（覆盖）</button>
             <button class="btn btn-sm" id="btn-gh-push-e">⬆️ 推送完整百科</button>
-            <button class="btn btn-sm" id="btn-gh-pull-v">⬇️ 拉取 2 万词表</button>
+            <button class="btn btn-sm" id="btn-gh-pull-v">⬇️ 拉取词表（合并）</button>
+            <button class="btn btn-sm" id="btn-gh-pull-v-over">⬇️ 拉取词表（覆盖）</button>
             <button class="btn btn-sm" id="btn-gh-push-v">⬆️ 推送 2 万词表</button>
           </div>`,
         footerHtml: `<button class="btn" id="btn-gh-save">保存配置</button><button class="btn btn-primary" data-close-modal>关闭</button>`,
@@ -2244,9 +2243,11 @@
           };
           const setLog = (msg, err = false) => { const el = root.querySelector('#gh-log'); if (el) { el.style.color = err ? 'var(--danger)' : 'var(--success)'; el.textContent = msg; } };
           root.querySelector('#btn-gh-save').addEventListener('click', async () => { await syncCfg(); setLog('✓ 配置已保存到本机'); });
-          root.querySelector('#btn-gh-pull-e').addEventListener('click', async () => { await syncCfg(); await ghPull('ency', setLog, root.querySelector('#gh-pull-mode').value); });
+          root.querySelector('#btn-gh-pull-e').addEventListener('click', async () => { await syncCfg(); await ghPull('ency', setLog, 'merge'); });
+          root.querySelector('#btn-gh-pull-e-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端百科完全覆盖本机百科吗？本机独有的知识卡和本地修改将会丢失（词表、批注不受影响）。此操作不可撤销。')) await ghPull('ency', setLog, 'overwrite'); });
           root.querySelector('#btn-gh-push-e').addEventListener('click', async () => { await syncCfg(); await ghPush('ency', setLog); });
-          root.querySelector('#btn-gh-pull-v').addEventListener('click', async () => { await syncCfg(); await ghPull('vocab', setLog); });
+          root.querySelector('#btn-gh-pull-v').addEventListener('click', async () => { await syncCfg(); await ghPull('vocab', setLog, 'merge'); });
+          root.querySelector('#btn-gh-pull-v-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端词表完全覆盖本机词仓吗？本机独有的单词和本地修改将会丢失（百科不受影响）。此操作不可撤销。')) await ghPull('vocab', setLog, 'overwrite'); });
           root.querySelector('#btn-gh-push-v').addEventListener('click', async () => { await syncCfg(); await ghPush('vocab', setLog); });
         }
       });
