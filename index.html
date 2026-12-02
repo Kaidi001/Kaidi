@@ -616,13 +616,11 @@
     .pattern-interactive { font-size: 1.04rem; line-height: 2.1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .slot-input { min-width: 88px; max-width: 220px; padding: 4px 10px; min-height: 34px; border-radius: var(--radius-pill); border: 1.5px solid var(--accent); background: var(--bg-elevated); color: var(--accent); font-weight: 600; text-align: center; }
     .pattern-result { margin-top: 10px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .slot-bank { margin-bottom: 10px; }
-    .slot-bank-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .slot-bank-label { font-weight: 700; font-size: 0.92rem; white-space: nowrap; }
     .slot-opt { padding: 3px 10px; min-height: 30px; border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text); font-weight: 600; cursor: pointer; }
     .slot-opt.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
     .slot-opt-zh { font-size: 0.72em; font-weight: 400; color: var(--muted); margin-left: 2px; }
-    .slot-bank-div { border: none; border-top: 1px solid var(--border); margin: 4px 0 10px; }
+    .slot-input--opts { cursor: pointer; }
+    .slot-caret { color: var(--muted); font-size: 0.8rem; }
 
     /* =========================================================================
        8. 20,000+ 词独立刷词仓（局部刷新零跳光标）
@@ -2900,17 +2898,9 @@
           const assembled = parts.map((p) => { const m = p.match(/^\{([^}]+)\}$/); return m ? (patInputs[m[1]]?.trim() || `[${m[1]}]`) : p; }).join('').replace(/\s+/g, ' ').trim();
           const patInputsZh = (ui.patternInputsZh || {})[ent.id] || {};
           const assembledZh = f.patternZh ? String(f.patternZh).replace(/\{([^}]+)\}/g, (_, n) => (patInputsZh[n]?.trim() || `[${n}]`)).replace(/\s+/g, ' ').trim() : '';
-          const slotOrder = [...new Set(parts.filter((p) => /^\{[^}]+\}$/.test(p)).map((p) => p.slice(1, -1)))];
-          const bankRows = (f.patternOptions && typeof f.patternOptions === 'object') ? slotOrder.map((label) => {
-            const opts = f.patternOptions[label];
-            if (!Array.isArray(opts) || !opts.length) return '';
-            return `<div class="slot-bank-row"><span class="slot-bank-label">${esc(label)}：</span>${opts.map((o) => `<button type="button" class="slot-opt${patInputs[label] === o.de ? ' active' : ''}" data-slot="${esc(label)}" data-de="${esc(o.de || '')}" data-zh="${esc(o.zh || '')}">${esc(o.de || '')}<span class="slot-opt-zh">(${esc(o.zh || '')})</span></button>`).join('')}</div>`;
-          }).join('') : '';
-          const bankHtml = bankRows ? `<div class="slot-bank">${bankRows}</div><hr class="slot-bank-div" />` : '';
           patternBody = `
             <div class="pattern-box">
-              ${bankHtml}
-              <div class="pattern-interactive">${parts.map((p) => { const m = p.match(/^\{([^}]+)\}$/); return m ? `<input class="slot-input" data-slot="${esc(m[1])}" value="${esc(patInputs[m[1]] || '')}" placeholder="${esc(m[1])}" />` : `<span>${esc(p)}</span>`; }).join('')}</div>
+              <div class="pattern-interactive">${parts.map((p) => { const m = p.match(/^\{([^}]+)\}$/); if (!m) return `<span>${esc(p)}</span>`; const hasOpts = Array.isArray(f.patternOptions?.[m[1]]) && f.patternOptions[m[1]].length > 0; return hasOpts ? `<input class="slot-input slot-input--opts" data-slot="${esc(m[1])}" data-has-opts="1" readonly value="${esc(patInputs[m[1]] || '')}" placeholder="${esc(m[1])}" /><span class="slot-caret">▾</span>` : `<input class="slot-input" data-slot="${esc(m[1])}" value="${esc(patInputs[m[1]] || '')}" placeholder="${esc(m[1])}" />`; }).join('')}</div>
               <div class="pattern-result"><div style="font-family:var(--font-serif);font-weight:700;margin-bottom:8px;" id="pat-live">${esc(assembled)}</div>${assembledZh ? `<div id="pat-live-zh" style="font-size:0.95rem;color:var(--muted);margin-bottom:8px;">${esc(assembledZh)}</div>` : ''}<div style="display:flex;gap:6px;"><button class="btn btn-sm" id="btn-pat-speak">🔊 朗读</button><button class="btn btn-sm" id="btn-pat-copy">📋 复制</button></div></div>
             </div>`;
         } else {
@@ -3683,21 +3673,41 @@
           ui.patternInputs[curEnt.id] = ui.patternInputs[curEnt.id] || {};
           ui.patternInputs[curEnt.id][inp.dataset.slot] = inp.value;
           if (ui.patternInputsZh?.[curEnt.id]) delete ui.patternInputsZh[curEnt.id][inp.dataset.slot];
-          app.querySelectorAll(`.slot-opt[data-slot="${CSS.escape(inp.dataset.slot)}"]`).forEach((b) => b.classList.toggle('active', b.dataset.de === inp.value));
           updatePatLive();
         }));
-        app.querySelectorAll('.slot-opt').forEach((btn) => btn.addEventListener('click', () => {
-          const slot = btn.dataset.slot, de = btn.dataset.de || '', zh = btn.dataset.zh || '';
-          ui.patternInputs[curEnt.id] = ui.patternInputs[curEnt.id] || {};
-          ui.patternInputs[curEnt.id][slot] = de;
-          ui.patternInputsZh = ui.patternInputsZh || {};
-          ui.patternInputsZh[curEnt.id] = ui.patternInputsZh[curEnt.id] || {};
-          ui.patternInputsZh[curEnt.id][slot] = zh;
-          const inp = app.querySelector(`.slot-input[data-slot="${CSS.escape(slot)}"]`);
-          if (inp) inp.value = de;
-          app.querySelectorAll(`.slot-opt[data-slot="${CSS.escape(slot)}"]`).forEach((b) => b.classList.toggle('active', b === btn));
-          updatePatLive();
-        }));
+        const openSlotPicker = (slot) => {
+          const opts = (curEnt.fields.patternOptions || {})[slot] || [];
+          if (!opts.length) return;
+          const curVal = (ui.patternInputs[curEnt.id] || {})[slot] || '';
+          openModal({
+            title: `选择：${slot}`,
+            bodyHtml: `
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">${opts.map((o) => `<button type="button" class="slot-opt${curVal === o.de ? ' active' : ''}" data-de="${esc(o.de || '')}" data-zh="${esc(o.zh || '')}">${esc(o.de || '')}<span class="slot-opt-zh">(${esc(o.zh || '')})</span></button>`).join('')}</div>
+              <div style="margin-top:16px;"><label class="form-label">或者自己输入</label><input class="input" id="slot-custom" value="${esc(curVal)}" placeholder="输入自定义内容" /></div>`,
+            footerHtml: `<button class="btn" data-close-modal>取消</button><button class="btn btn-primary" id="btn-slot-custom">使用输入的内容</button>`,
+            onOpen: (root) => {
+              const applyVal = (de, zh) => {
+                ui.patternInputs[curEnt.id] = ui.patternInputs[curEnt.id] || {};
+                ui.patternInputs[curEnt.id][slot] = de;
+                ui.patternInputsZh = ui.patternInputsZh || {};
+                ui.patternInputsZh[curEnt.id] = ui.patternInputsZh[curEnt.id] || {};
+                if (zh) ui.patternInputsZh[curEnt.id][slot] = zh;
+                else delete ui.patternInputsZh[curEnt.id][slot];
+                const inp = app.querySelector(`.slot-input[data-slot="${CSS.escape(slot)}"]`);
+                if (inp) inp.value = de;
+                updatePatLive();
+                closeModal();
+              };
+              root.querySelectorAll('.slot-opt').forEach((b) => b.addEventListener('click', () => applyVal(b.dataset.de || '', b.dataset.zh || '')));
+              root.querySelector('#btn-slot-custom').addEventListener('click', () => {
+                const v = root.querySelector('#slot-custom').value.trim();
+                if (!v) { showToast('请输入内容'); return; }
+                applyVal(v, '');
+              });
+            }
+          });
+        };
+        app.querySelectorAll('.slot-input[data-has-opts]').forEach((inp) => inp.addEventListener('click', () => openSlotPicker(inp.dataset.slot)));
         app.querySelector('#btn-pat-speak')?.addEventListener('click', () => Speech.speak(document.getElementById('pat-live')?.textContent || ''));
         app.querySelector('#btn-pat-copy')?.addEventListener('click', () => copyText(document.getElementById('pat-live')?.textContent || '', '已复制'));
         app.querySelectorAll('[data-ex-word]').forEach((sp) => sp.addEventListener('click', (ev) => {
