@@ -627,6 +627,10 @@
     .stat-card-num { font-family: var(--font-serif); font-size: 1.32rem; font-weight: 700; color: var(--text); }
     .vault-toolbar { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex-shrink: 0; }
     .vault-table-box { flex: 1; min-height: 240px; display: flex; flex-direction: column; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+    /* 词表全屏：铺满整个视口（手机竖屏/横屏都适配），表头翻页贴底 */
+    .vault-table-box.vault-fullscreen { position: fixed; inset: 0; z-index: 1000; background: var(--bg); border: none; border-radius: 0; padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(12px + var(--safe-left)); }
+    .vault-fs-bar { display: none; flex-shrink: 0; padding: 0 2px 8px; text-align: right; }
+    .vault-table-box.vault-fullscreen .vault-fs-bar { display: block; }
     .vault-table-scroll { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
     .vault-pager { flex-shrink: 0; padding: 8px 12px; border-top: 1px solid var(--border); background: var(--bg-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; }
     .progress-track { width: 100%; height: 8px; background: var(--bg-subtle); border-radius: var(--radius-pill); overflow: hidden; }
@@ -930,6 +934,7 @@
       sidebarCollapsed: false,
       drawerOpen: false,
       readerFullscreen: false,
+      vaultFullscreen: false,
       quickBarOpen: false,
       dashboardOpen: false,
       focusActiveGroup: 'all',
@@ -3102,6 +3107,7 @@
       if (elFlt) elFlt.textContent = list.length.toLocaleString();
 
       return `
+        <div class="vault-fs-bar"><button class="btn btn-sm" id="btn-vault-fs-close">✕ 退出全屏</button></div>
         <div class="vault-table-scroll">
           <table class="data-table">
             <thead><tr><th style="width:56px;">#</th><th style="width:76px;">词性</th><th>德语词条</th><th>中文释义</th><th>例句+翻译</th></tr></thead>
@@ -3139,6 +3145,7 @@
       box.querySelector('#btn-vp-prev')?.addEventListener('click', () => { if (ui.vaultFilter.page > 1) { ui.vaultFilter.page--; refreshVaultResults(); } });
       box.querySelector('#btn-vp-next')?.addEventListener('click', () => { ui.vaultFilter.page++; refreshVaultResults(); });
       box.querySelector('#btn-vp-last')?.addEventListener('click', () => { ui.vaultFilter.page = Math.max(1, Math.ceil(ui.vaultFilteredCache.length / ui.vaultFilter.pageSize)); refreshVaultResults(); });
+      box.querySelector('#btn-vault-fs-close')?.addEventListener('click', () => { ui.vaultFullscreen = false; render(); });
     }
 
     function renderVaultView() {
@@ -3165,8 +3172,9 @@
             <button class="btn btn-sm" id="btn-v-art">der/die/das</button>
             <button class="btn btn-sm" id="btn-v-spell">拼写检验</button>
             <button class="btn btn-sm" id="btn-v-imp">📥 导入</button>
+            <button class="btn btn-sm" id="btn-vault-fs">${ui.vaultFullscreen ? '退出全屏' : '⛶ 全屏'}</button>
           </div>
-          <div class="vault-table-box" id="vault-results-area">${renderVaultResultsInner()}</div>
+          <div class="vault-table-box${ui.vaultFullscreen ? ' vault-fullscreen' : ''}" id="vault-results-area">${renderVaultResultsInner()}</div>
         </div>`;
     }
 
@@ -3693,6 +3701,7 @@
       app.querySelector('#btn-v-art')?.addEventListener('click', () => startStudySession('drill_article', 20));
       app.querySelector('#btn-v-spell')?.addEventListener('click', () => startStudySession('drill_spell', 20));
       app.querySelector('#btn-v-imp')?.addEventListener('click', openImportModal);
+      app.querySelector('#btn-vault-fs')?.addEventListener('click', () => { ui.vaultFullscreen = !ui.vaultFullscreen; render(); });
       if (ui.view === 'vault') refreshVaultResults();
 
       // 刷题 & FSRS 事件
