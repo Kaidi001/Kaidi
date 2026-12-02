@@ -605,6 +605,7 @@
     .g-der { color: var(--gender-der); font-weight: 700; }
     .g-die { color: var(--gender-die); font-weight: 700; }
     .g-das { color: var(--gender-das); font-weight: 700; }
+    .v-word:hover { text-decoration: underline; }
     .g-pl { color: var(--gender-pl); font-weight: 700; }
 
     .mistake-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -2897,6 +2898,152 @@
         </div>`;
     }
 
+    /* ---- 词仓新排版：5 列 + 点词查变形（2026-12-02） ---- */
+    const POS_ZH = { Nomen: '名词', Verb: '动词', Adjektiv: '形容词', Adverb: '副词', Pronomen: '代词', Präposition: '介词', Konjunktion: '连词', Zahl: '数词', Partikel: '小品词', Artikel: '冠词', Sonstige: '其他' };
+
+    // 例句是“德语句. 中文翻译。”拼成的一个字符串：按首个汉字切分
+    function splitExample(ex) {
+      const s = String(ex || '');
+      const m = s.match(/[\u4e00-\u9fff]/);
+      if (!m) return { de: s.trim(), zh: '' };
+      return { de: s.slice(0, m.index).trim(), zh: s.slice(m.index).trim() };
+    }
+
+    // 性别：名词看冠词；der/die/das/ein/eine 本身按词形
+    function vocabGenderOf(v) {
+      const a = (v.article || '').trim();
+      if (a === 'der' || a === 'die' || a === 'das' || a === 'der/die') return a;
+      if (v.pos === 'Artikel') {
+        if (v.word === 'der') return 'der';
+        if (v.word === 'die') return 'die';
+        if (v.word === 'das') return 'das';
+        if (v.word === 'ein') return 'der/das';
+        if (v.word === 'eine') return 'die';
+      }
+      return '';
+    }
+
+    function vocabGenderLabel(v) {
+      const g = vocabGenderOf(v);
+      if (g === 'der') return '<span class="g-der">阳性</span>';
+      if (g === 'die') return '<span class="g-die">阴性</span>';
+      if (g === 'das') return '<span class="g-das">中性</span>';
+      if (g === 'der/die') return '<span class="badge">阳·阴</span>';
+      if (g === 'der/das') return '<span class="badge">阳·中</span>';
+      return `<span class="badge">${esc(POS_ZH[v.pos] || v.pos || '')}</span>`;
+    }
+
+    function vocabWordColorClass(v) {
+      const g = vocabGenderOf(v);
+      if (g === 'der') return 'g-der';
+      if (g === 'die') return 'g-die';
+      if (g === 'das') return 'g-das';
+      return '';
+    }
+
+    // 变音：取最后一个可变音（au 作一个整体优先于单个 a/o/u）→ ä/ö/ü/äu
+    function umlautStem(word) {
+      const re = /au|[aou]/gi;
+      let last = null, m;
+      while ((m = re.exec(word)) !== null) last = m;
+      if (!last) return null;
+      const map = { au: 'äu', a: 'ä', o: 'ö', u: 'ü', A: 'Ä', O: 'Ö', U: 'Ü', AU: 'ÄU', Au: 'Äu' };
+      const rep = map[last[0]] || map[last[0].toLowerCase()];
+      if (!rep) return null;
+      return word.slice(0, last.index) + rep + word.slice(last.index + last[0].length);
+    }
+
+    // 从释义里的“复数 …”推导复数形；推不出时返回 null（只显示规律或未标注）
+    function derivePlural(word, meaning) {
+      const gloss = String(meaning || '').split('｜')[0];
+      let m = gloss.match(/复数\s*([^）)]+)/);
+      if (!m) m = String(meaning || '').match(/复数\s*([^）)]+)/);
+      if (!m) return null;
+      let pat = m[1].trim();
+      if (!pat) return null;
+      if (/^形式/.test(pat)) return { form: null, pattern: '仅复数形式' };
+      pat = pat.split('；')[0].trim();
+      if (!pat) return null;
+      if (/^die\s+/i.test(pat)) return { form: pat.replace(/^die\s+/i, ''), pattern: pat };
+      if (/^[A-ZÄÖÜ][a-zäöüß]+$/.test(pat)) return { form: pat, pattern: pat };
+      if (/[一-鿿]/.test(pat)) return { form: null, pattern: pat };
+      const pm = pat.match(/^(¨?)-([a-z]*)$/);
+      if (!pm) return { form: null, pattern: pat };
+      const uml = pm[1] === '¨', end = pm[2];
+      let stem = word;
+      if (uml) {
+        stem = umlautStem(word);
+        if (!stem) return { form: null, pattern: pat };
+      }
+      return { form: stem + end, pattern: pat };
+    }
+
+    // 形容词弱变化词干：-el 去 e（dunkel→dunkl-）；-er 且 e 前面是元音时去 e（teuer→teur-）
+    function adjStem(w) {
+      if (/el$/i.test(w)) return w.slice(0, -2) + w.slice(-1);
+      if (/[aeiouäöü]er$/i.test(w)) return w.slice(0, -2) + w.slice(-1);
+      return w;
+    }
+
+    const DECL_DEF_HTML = `<table class="data-table" style="margin:6px 0;min-width:0;"><thead><tr><th></th><th>阳性</th><th>阴性</th><th>中性</th></tr></thead><tbody><tr><td>一格</td><td>der</td><td>die</td><td>das</td></tr><tr><td>二格</td><td>des</td><td>der</td><td>des</td></tr><tr><td>三格</td><td>dem</td><td>der</td><td>dem</td></tr><tr><td>四格</td><td>den</td><td>die</td><td>das</td></tr></tbody></table>`;
+    const DECL_INDEF_HTML = `<table class="data-table" style="margin:6px 0;min-width:0;"><thead><tr><th></th><th>一格</th><th>二格</th><th>三格</th><th>四格</th></tr></thead><tbody><tr><td>阳性</td><td>ein</td><td>eines</td><td>einem</td><td>einen</td></tr><tr><td>阴性</td><td>eine</td><td>einer</td><td>einer</td><td>eine</td></tr><tr><td>中性</td><td>ein</td><td>eines</td><td>einem</td><td>ein</td></tr></tbody></table>`;
+
+    // 点词弹窗里的“变形知识”
+    function vocabInflectionHtml(v) {
+      const analysis = ((v.meaning || '').split('｜')[1] || '').replace(/^解析：/, '').trim();
+      if (v.pos === 'Nomen') {
+        const g = vocabGenderOf(v);
+        const gZh = g === 'der' ? '阳性' : g === 'die' ? '阴性' : g === 'das' ? '中性' : g === 'der/die' ? '阳·阴' : '';
+        const pl = derivePlural(v.word, v.meaning);
+        const plHtml = pl && pl.form
+          ? `<div>复数：<strong>die ${esc(pl.form)}</strong> <span class="muted">（${esc(pl.pattern)}）</span></div>`
+          : pl ? `<div>复数：${esc(pl.pattern)}</div>` : `<div>复数：<span class="muted">未标注</span></div>`;
+        return `<div><div>性：${gZh || '—'}</div>${plHtml}${analysis ? `<div class="muted" style="margin-top:6px;">${esc(analysis)}</div>` : ''}</div>`;
+      }
+      if (v.pos === 'Artikel') {
+        if (v.word === 'der' || v.word === 'die' || v.word === 'das') {
+          return `<div><div class="muted" style="margin-bottom:4px;">定冠词变格</div>${DECL_DEF_HTML}<div class="muted" style="margin-top:6px;">复数：一格 die · 二格 der · 三格 den · 四格 die</div></div>`;
+        }
+        if (v.word === 'ein' || v.word === 'eine') {
+          return `<div><div class="muted" style="margin-bottom:4px;">不定冠词变格</div>${DECL_INDEF_HTML}<div class="muted" style="margin-top:6px;">复数没有不定冠词</div></div>`;
+        }
+        return analysis ? `<div>${esc(analysis)}</div>` : `<div class="muted">暂无补充说明</div>`;
+      }
+      if (v.pos === 'Adjektiv') {
+        const st = adjStem(v.word);
+        const weak = `der ${st}e Mann · die ${st}e Frau · das ${st}e Kind · die ${st}en Leute`;
+        return `<div><div class="muted" style="margin-bottom:4px;">弱变化（定冠词后）</div><div>${esc(weak)}</div>${analysis ? `<div class="muted" style="margin-top:6px;">${esc(analysis)}</div>` : ''}</div>`;
+      }
+      const label = v.pos === 'Verb' ? '变位与用法' : v.pos === 'Präposition' ? '支配的格' : '语法说明';
+      return analysis ? `<div><div class="muted" style="margin-bottom:4px;">${label}</div><div>${esc(analysis)}</div></div>` : `<div class="muted">暂无补充说明</div>`;
+    }
+
+    // 点词打开的单词详情弹窗
+    function openVocabDetail(v) {
+      const full = v.article ? `${v.article} ${v.word}` : v.word;
+      const gloss = (v.meaning || '').split('｜')[0].trim();
+      const { de: exDe, zh: exZh } = splitExample(v.example || '');
+      openModal({
+        title: '单词详情',
+        bodyHtml: `
+          <div style="text-align:center;padding:6px 0 2px;">
+            <div style="font-family:var(--font-serif);font-size:1.6rem;font-weight:700;">${colorizeGenderHtml(esc(full))}</div>
+            <div style="margin-top:6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><span class="badge badge-level">${esc(v.level)}</span>${vocabGenderLabel(v)}</div>
+            <div style="font-size:1.1rem;font-weight:700;color:var(--accent);margin-top:10px;">${esc(gloss)}</div>
+          </div>
+          <div style="margin-top:12px;"><div class="core-rule-label">变形知识</div>${vocabInflectionHtml(v)}</div>
+          ${exDe ? `<div style="margin-top:12px;"><div class="core-rule-label">例句</div><div style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1;"><div>${esc(exDe)}</div>${exZh ? `<div class="muted">${esc(exZh)}</div>` : ''}</div><button class="mini-btn" id="btn-vd-ex-spk" title="朗读例句">🔊</button></div></div>` : ''}
+        `,
+        footerHtml: `<div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;width:100%;"><div style="display:flex;gap:8px;"><button class="btn btn-sm" id="btn-vd-speak">🔊 朗读</button><button class="btn btn-sm" id="btn-vd-edit">✎ 编辑</button><button class="btn btn-danger btn-sm" id="btn-vd-del">🗑 删除</button></div><button class="btn btn-primary btn-sm" data-close-modal>关闭</button></div>`,
+        onOpen: (r) => {
+          r.querySelector('#btn-vd-speak')?.addEventListener('click', () => Speech.speak(full));
+          r.querySelector('#btn-vd-ex-spk')?.addEventListener('click', () => Speech.speak(exDe));
+          r.querySelector('#btn-vd-edit')?.addEventListener('click', () => { closeModal(); openVocabModal(v); });
+          r.querySelector('#btn-vd-del')?.addEventListener('click', () => { closeModal(); deleteSingleVocabItem(v.id); });
+        }
+      });
+    }
+
     function renderVaultResultsInner() {
       const list = ui.vaultFilteredCache;
       const ps = ui.vaultFilter.pageSize;
@@ -2915,14 +3062,14 @@
       return `
         <div class="vault-table-scroll">
           <table class="data-table">
-            <thead><tr><th style="width:66px;">词频</th><th style="width:62px;">等级</th><th style="width:82px;">词性</th><th>德语词条</th><th>中文释义</th><th style="width:84px;">FSRS</th><th style="width:116px;">操作</th></tr></thead>
+            <thead><tr><th style="width:56px;">#</th><th style="width:76px;">词性</th><th>德语词条</th><th>中文释义</th><th>例句+翻译</th></tr></thead>
             <tbody>
               ${slice.length ? slice.map((v) => {
-                const c = FSRS.normalize(v.srs);
-                const tag = c.stability >= 21 ? '<span class="badge badge-mastered">已掌握</span>' : (c.state > 0 && c.due <= now ? '<span class="badge badge-learning">待复习</span>' : '<span class="badge">新词</span>');
                 const full = v.article ? `${v.article} ${v.word}` : v.word;
-                return `<tr><td>#${v.freq || '-'}</td><td><span class="badge ${v.level==='C2'?'badge-c2':'badge-level'}">${esc(v.level)}</span></td><td>${esc(v.pos || '-')}</td><td><strong>${colorizeGenderHtml(esc(full))}</strong></td><td>${esc(v.meaning)}</td><td>${tag}</td><td><div style="display:flex;gap:4px;"><button class="mini-btn" data-speak="${esc(full)}" title="朗读">🔊</button><button class="mini-btn" data-v-edit="${esc(v.id)}" title="编辑">✎</button><button class="mini-btn danger" data-v-del="${esc(v.id)}" title="删除">🗑</button></div></td></tr>`;
-              }).join('') : `<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--text-muted);">${state.vocab.length === 0 ? '万词仓目前为空。点击右上角「+ 新增词汇」或「导入词表」开始。' : '当前筛选无命中词条。'}</td></tr>`}
+                const gloss = (v.meaning || '').split('｜')[0].trim();
+                const { de: exDe, zh: exZh } = splitExample(v.example || '');
+                return `<tr><td>#${v.freq || '-'}</td><td>${vocabGenderLabel(v)}</td><td><span class="v-word ${vocabWordColorClass(v)}" data-v-word="${esc(v.id)}" style="cursor:pointer;font-weight:700;">${esc(v.word)}</span> <button class="mini-btn" data-speak="${esc(full)}" title="朗读">🔊</button></td><td>${esc(gloss)}</td><td>${exDe ? `<div style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1;"><div>${esc(exDe)}</div>${exZh ? `<div class="muted">${esc(exZh)}</div>` : ''}</div><button class="mini-btn" data-v-ex="${esc(v.id)}" title="朗读例句">🔊</button></div>` : '<span class="muted">—</span>'}</td></tr>`;
+              }).join('') : `<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--text-muted);">${state.vocab.length === 0 ? '万词仓目前为空。点击右上角「+ 新增词汇」或「导入词表」开始。' : '当前筛选无命中词条。'}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -2943,8 +3090,8 @@
       if (!box) return;
       box.innerHTML = renderVaultResultsInner();
       box.querySelectorAll('[data-speak]').forEach((b) => b.addEventListener('click', () => Speech.speak(b.dataset.speak)));
-      box.querySelectorAll('[data-v-edit]').forEach((b) => b.addEventListener('click', () => { const it = state.vocab.find((x) => x.id === b.dataset.vEdit); if (it) openVocabModal(it); }));
-      box.querySelectorAll('[data-v-del]').forEach((b) => b.addEventListener('click', () => deleteSingleVocabItem(b.dataset.vDel)));
+      box.querySelectorAll('[data-v-word]').forEach((b) => b.addEventListener('click', () => { const it = state.vocab.find((x) => x.id === b.dataset.vWord); if (it) openVocabDetail(it); }));
+      box.querySelectorAll('[data-v-ex]').forEach((b) => b.addEventListener('click', () => { const it = state.vocab.find((x) => x.id === b.dataset.vEx); if (it) { const { de } = splitExample(it.example || ''); if (de) Speech.speak(de); } }));
       box.querySelector('#vault-ps')?.addEventListener('change', (e) => { ui.vaultFilter.pageSize = Number(e.target.value) || 50; ui.vaultFilter.page = 1; refreshVaultResults(); });
       box.querySelector('#btn-vp-first')?.addEventListener('click', () => { ui.vaultFilter.page = 1; refreshVaultResults(); });
       box.querySelector('#btn-vp-prev')?.addEventListener('click', () => { if (ui.vaultFilter.page > 1) { ui.vaultFilter.page--; refreshVaultResults(); } });
@@ -3039,6 +3186,7 @@
               <input class="input" id="spell-inp" placeholder="输入德语拼写，回车校验…" autocomplete="off" />
               <button class="btn btn-primary" id="btn-spell-chk">校验</button>
             </div>
+            <div class="de-char-bar" style="max-width:360px;margin:10px auto 0;justify-content:center;"><span class="muted" style="font-size:0.75rem;">德语字符</span>${['ä','ö','ü','ß','Ä','Ö','Ü','ẞ'].map((ch) => `<button type="button" class="de-char-btn" data-insert-char="${ch}">${ch}</button>`).join('')}</div>
             <div id="spell-res" style="margin-top:12px;font-weight:700;"></div>
           </div>`;
         footerHtml = `<div style="display:flex;justify-content:space-between;"><button class="btn btn-sm" data-speak="${esc(v.word)}">🔊 听发音</button><button class="btn btn-primary" id="btn-st-next">下一词 →</button></div>`;
@@ -3108,6 +3256,7 @@
               <button class="btn btn-sm" id="btn-exp-ency">📤 导出完整百科 JSON (含批注/错题/攻坚)</button>
               <button class="btn btn-sm" id="btn-exp-vocab">📤 导出 2万词表 JSON</button>
               <button class="btn btn-sm" id="btn-dl-self">💾 下载软件本体 (.html)</button>
+              <button class="btn btn-danger btn-sm" id="btn-clear-vocab">🗑️ 仅清空万词仓</button>
               <button class="btn btn-danger btn-sm" id="btn-wipe-all">🧹 清空重置为空壳</button>
             </div>
           </div>
@@ -3521,6 +3670,7 @@
         const el = document.getElementById('spell-res');
         if (el) el.innerHTML = ok ? `<span style="color:var(--success);">✓ 拼写正确：${esc(cur.article ? `${cur.article} ${cur.word}` : cur.word)}（再按回车切下一词）</span>` : `<span style="color:var(--danger);">✗ 正确答案：${esc(cur.article ? `${cur.article} ${cur.word}` : cur.word)}（再按回车切下一词）</span>`;
         ui.study.spellChecked = true;
+        Speech.speak(cur.article ? `${cur.article} ${cur.word}` : cur.word);
       };
       app.querySelector('#btn-spell-chk')?.addEventListener('click', checkSpellNow);
       app.querySelector('#spell-inp')?.addEventListener('keydown', (e) => {
@@ -3563,6 +3713,17 @@
             await Promise.all([idbClear('encyclopedia'), idbClear('vocabVault'), idbClear('userNotes')]);
             await saveWrongQuiz();
             closeModal(); ui.view = 'home'; render(); showToast('已重置为纯净空壳');
+          })
+        });
+      });
+      app.querySelector('#btn-clear-vocab')?.addEventListener('click', () => {
+        openModal({
+          title: '仅清空万词仓？', bodyHtml: `<p class="muted">将只清空本机万词仓（当前 ${state.vocab.length.toLocaleString()} 词），百科、批注与错题本不受影响。云端词表文件不受影响，清空后可重新拉取。此操作不可撤销。</p>`,
+          footerHtml: `<button class="btn" data-close-modal>取消</button><button class="btn btn-danger" id="btn-do-clear-vocab">确认清空词仓</button>`,
+          onOpen: (r) => r.querySelector('#btn-do-clear-vocab').addEventListener('click', async () => {
+            state.vocab = []; ui.study.active = false; filterVault();
+            await idbClear('vocabVault');
+            closeModal(); render(); showToast('万词仓已清空，可重新拉取');
           })
         });
       });
