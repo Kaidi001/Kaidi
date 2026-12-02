@@ -3376,14 +3376,17 @@
     document.addEventListener('mousedown', (e) => { if (e.target.closest?.('[data-insert-char]')) e.preventDefault(); });
     document.addEventListener('click', (e) => {
       const btn = e.target.closest?.('[data-insert-char]');
-      if (!btn || !lastFocusedInput || !document.contains(lastFocusedInput)) return;
+      if (!btn) return;
+      let target = lastFocusedInput;
+      if (!target || !document.contains(target)) target = document.getElementById('spell-inp') || document.querySelector('.modal input[type="text"], .modal input:not([type]), .modal textarea');
+      if (!target) return;
       const ch = btn.dataset.insertChar;
-      const s = lastFocusedInput.selectionStart ?? lastFocusedInput.value.length;
-      const en = lastFocusedInput.selectionEnd ?? lastFocusedInput.value.length;
-      lastFocusedInput.value = lastFocusedInput.value.slice(0, s) + ch + lastFocusedInput.value.slice(en);
-      lastFocusedInput.focus();
-      try { lastFocusedInput.setSelectionRange(s + 1, s + 1); } catch {}
-      lastFocusedInput.dispatchEvent(new Event('input', { bubbles: true }));
+      const s = target.selectionStart ?? target.value.length;
+      const en = target.selectionEnd ?? target.value.length;
+      target.value = target.value.slice(0, s) + ch + target.value.slice(en);
+      target.focus();
+      try { target.setSelectionRange(s + 1, s + 1); } catch {}
+      target.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     // 桌面 + 平板触屏长按划词朗读（mouseup / touchend / selectionchange 防抖三合一）
