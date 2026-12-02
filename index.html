@@ -638,6 +638,10 @@
     .study-stage { max-width: 740px; margin: 0 auto; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: flex; flex-direction: column; max-height: calc(100dvh - var(--topbar-h) - 96px); overflow: hidden; }
     .study-stage-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 20px; }
     .study-stage-footer { flex-shrink: 0; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
+    /* 拼写检验全屏：占满主区域高度，题面在正中垂直居中，底部按钮贴底 */
+    .study-stage-spell { height: calc(100dvh - var(--topbar-h) - 96px); }
+    .study-stage-spell .study-stage-body { display: flex; flex-direction: column; }
+    .study-stage-spell .study-stage-body > div { margin: auto 0; }
 
     .flashcard-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
     .fsrs-rate-btn { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-weight: 700; font-size: 0.85rem; min-width: 0; background: var(--bg-elevated); }
@@ -1047,6 +1051,7 @@
       const slots = [];
       let s = esc(text).replace(/`([^`\n]+)`/g, (_, code) => { const idx = slots.length; slots.push(`<code class="inline-code">${code}</code>`); return `\u0000C${idx}\u0000`; });
       s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
       s = s.replace(/✗/g, '<span style="color:var(--danger);font-weight:800;">✗</span>');
       s = s.replace(/✓/g, '<span style="color:var(--success);font-weight:800;">✓</span>');
       if (colorGender) s = colorizeGenderHtml(s);
@@ -1061,6 +1066,9 @@
         if (/^\s*[-·•]\s+/.test(raw)) {
           if (!inUl) { html += '<ul style="margin:5px 0 6px 18px;padding:0;">'; inUl = true; }
           html += `<li style="margin:3px 0;">${renderInlineMd(raw.replace(/^\s*[-·•]\s+/, ''), false)}</li>`;
+        } else if (/^\s*#{1,4}\s+/.test(raw)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          html += `<div style="font-weight:700;font-size:1.02rem;margin:10px 0 4px;">${renderInlineMd(raw.replace(/^\s*#{1,4}\s+/, ''), false)}</div>`;
         } else {
           if (inUl) { html += '</ul>'; inUl = false; }
           html += raw.trim() === '' ? '<div style="height:6px;"></div>' : `<div>${renderInlineMd(raw, false)}</div>`;
@@ -1499,6 +1507,18 @@
       return null;
     }
 
+    // CEFR 级别匹配：单级精确匹配；X-Y 区间（如 A1-B1）命中区间内任一单级
+    const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    function levelMatches(entryLevel, targetLevel) {
+      if (!targetLevel || targetLevel === 'ALL') return true;
+      if (entryLevel === targetLevel) return true;
+      if (typeof entryLevel !== 'string') return false;
+      const m = entryLevel.match(/^([A-C][12])-([A-C][12])$/);
+      if (!m) return false;
+      const a = CEFR_ORDER.indexOf(m[1]), b = CEFR_ORDER.indexOf(m[2]), t = CEFR_ORDER.indexOf(targetLevel);
+      return a >= 0 && b >= 0 && t >= 0 && t >= a && t <= b;
+    }
+
     function startStudySession(forcedMode = null, forcedCount = null) {
       if (forcedMode) ui.study.mode = forcedMode;
       if (forcedCount) ui.study.count = forcedCount;
@@ -1508,14 +1528,14 @@
       let queue = [];
 
       if (mode === 'quiz_dual' || mode === 'quiz_wrong') {
-        const pool = state.entries.filter((e) => (level === 'ALL' || e.level === level) && (mode !== 'quiz_wrong' || state.wrongQuizIds.has(e.id)));
+        const pool = state.entries.filter((e) => levelMatches(e.level, level) && (mode !== 'quiz_wrong' || state.wrongQuizIds.has(e.id)));
         pool.sort((a, b) => (focusIds.has(a.id) ? 0 : 1) - (focusIds.has(b.id) ? 0 : 1));
         for (const e of pool) {
           const q = buildQuestion(e);
           if (q) queue.push({ type: 'quiz', item: e, q });
         }
       } else if (mode === 'fsrs_ency') {
-        const pool = state.entries.filter((e) => level === 'ALL' || e.level === level)
+        const pool = state.entries.filter((e) => levelMatches(e.level, level))
           .sort((a, b) => (focusIds.has(a.id) ? 0 : 1) - (focusIds.has(b.id) ? 0 : 1) || (FSRS.normalize(a.srs).due - FSRS.normalize(b.srs).due));
         queue = pool.slice(0, count).map((e) => ({ type: 'ency', item: e }));
       } else if (mode === 'fsrs_vocab') {
@@ -2636,7 +2656,7 @@
                 </button>
                 ${diyBar(mod, idx)}
               </div>
-              ${ui.dashboardOpen ? `<div class="dash-body"><div class="dash-levels">${['A1','A2','B1','B2','C1','C2'].map((lv) => { const list = state.entries.filter((e) => e.level === lv); const m = list.filter((e) => e.mastery === 'mastered').length; const p = list.length ? Math.round((m / list.length) * 100) : 0; return `<button class="dash-pill" data-dash-lv="${lv}"><div style="display:flex;justify-content:space-between;"><span class="badge ${lv==='C2'?'badge-c2':'badge-level'}">${lv}</span><span class="muted">${m}/${list.length}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${p}%;"></div></div></button>`; }).join('')}</div></div>` : ''}
+              ${ui.dashboardOpen ? `<div class="dash-body"><div class="dash-levels">${['A1','A2','B1','B2','C1','C2'].map((lv) => { const list = state.entries.filter((e) => levelMatches(e.level, lv)); const m = list.filter((e) => e.mastery === 'mastered').length; const p = list.length ? Math.round((m / list.length) * 100) : 0; return `<button class="dash-pill" data-dash-lv="${lv}"><div style="display:flex;justify-content:space-between;"><span class="badge ${lv==='C2'?'badge-c2':'badge-level'}">${lv}</span><span class="muted">${m}/${list.length}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${p}%;"></div></div></button>`; }).join('')}</div></div>` : ''}
             </section>`;
         }
         if (mod.type === 'builtin_focus') {
@@ -2708,7 +2728,7 @@
           const rows = String(mod.shortcuts || '').split(/\r?\n/).map((l) => l.split('|').map((s) => s.trim())).filter((p) => p[0] && p[1]);
           body = `<div class="chip-list">${rows.map(([lb, tp, val]) => `<button class="btn btn-sm" data-cshort-tp="${esc(tp)}" data-cshort-val="${esc(val || '')}">${esc(lb)} →</button>`).join('') || '<span class="muted">点编辑添加快捷入口</span>'}</div>`;
         } else if (mod.type === 'custom_collection') {
-          const hits = state.entries.filter((e) => (!mod.filterLevel || e.level === mod.filterLevel) && (!mod.filterTag || (e.tags || []).includes(mod.filterTag))).slice(0, 8);
+          const hits = state.entries.filter((e) => levelMatches(e.level, mod.filterLevel) && (!mod.filterTag || (e.tags || []).includes(mod.filterTag))).slice(0, 8);
           body = hits.length ? `<div class="chip-list">${hits.map((e) => `<button class="chip" data-open-entry="${e.id}"><span class="badge badge-level">${esc(e.level)}</span> ${esc(e.title)}</button>`).join('')}</div>` : '<div class="muted">暂无匹配卡片</div>';
         }
         return `<section class="custom-module-card" style="--mod-color:${esc(mod.color || 'var(--accent)')};"><div class="section-head" style="margin:0 0 10px;"><h2 class="section-title" ${ts}>${esc(mod.icon || '📌')} ${esc(mod.title)}</h2>${diyBar(mod, idx)}</div>${body}</section>`;
@@ -2754,7 +2774,7 @@
     function computeSearchEntries() {
       const tokens = normDe(ui.searchQuery).split(/\s+/).filter(Boolean);
       return state.entries
-        .filter((e) => (!ui.searchLevel || e.level === ui.searchLevel) && (!ui.searchTpl || mapTpl(e.templateId) === ui.searchTpl))
+        .filter((e) => levelMatches(e.level, ui.searchLevel) && (!ui.searchTpl || mapTpl(e.templateId) === ui.searchTpl))
         .map((e) => ({ e, sc: scoreEntry(e, tokens) }))
         .filter((x) => x.sc > 0)
         .sort((a, b) => b.sc - a.sc)
@@ -2852,13 +2872,17 @@
 
       let patternBody = '';
       if (f.pattern) {
-        const parts = String(f.pattern).split(/(\{[^}]+\})/g);
-        const assembled = parts.map((p) => { const m = p.match(/^\{([^}]+)\}$/); return m ? (patInputs[m[1]]?.trim() || `[${m[1]}]`) : p; }).join('').replace(/\s+/g, ' ').trim();
-        patternBody = `
-          <div class="pattern-box">
-            <div class="pattern-interactive">${parts.map((p) => { const m = p.match(/^\{([^}]+)\}$/); return m ? `<input class="slot-input" data-slot="${esc(m[1])}" value="${esc(patInputs[m[1]] || '')}" placeholder="${esc(m[1])}" />` : `<span>${esc(p)}</span>`; }).join('')}</div>
-            <div class="pattern-result"><div style="font-family:var(--font-serif);font-weight:700;margin-bottom:8px;" id="pat-live">${esc(assembled)}</div><div style="display:flex;gap:6px;"><button class="btn btn-sm" id="btn-pat-speak">🔊 朗读</button><button class="btn btn-sm" id="btn-pat-copy">📋 复制</button></div></div>
-          </div>`;
+        if (/\{[^}]+\}/.test(String(f.pattern))) {
+          const parts = String(f.pattern).split(/(\{[^}]+\})/g);
+          const assembled = parts.map((p) => { const m = p.match(/^\{([^}]+)\}$/); return m ? (patInputs[m[1]]?.trim() || `[${m[1]}]`) : p; }).join('').replace(/\s+/g, ' ').trim();
+          patternBody = `
+            <div class="pattern-box">
+              <div class="pattern-interactive">${parts.map((p) => { const m = p.match(/^\{([^}]+)\}$/); return m ? `<input class="slot-input" data-slot="${esc(m[1])}" value="${esc(patInputs[m[1]] || '')}" placeholder="${esc(m[1])}" />` : `<span>${esc(p)}</span>`; }).join('')}</div>
+              <div class="pattern-result"><div style="font-family:var(--font-serif);font-weight:700;margin-bottom:8px;" id="pat-live">${esc(assembled)}</div><div style="display:flex;gap:6px;"><button class="btn btn-sm" id="btn-pat-speak">🔊 朗读</button><button class="btn btn-sm" id="btn-pat-copy">📋 复制</button></div></div>
+            </div>`;
+        } else {
+          patternBody = `<div class="pattern-box"><div>${renderSimpleMd(f.pattern)}</div></div>`;
+        }
       }
 
       return `
@@ -2907,6 +2931,14 @@
       const m = s.match(/[\u4e00-\u9fff]/);
       if (!m) return { de: s.trim(), zh: '' };
       return { de: s.slice(0, m.index).trim(), zh: s.slice(m.index).trim() };
+    }
+
+    // 拼写题面：把释义拆成“核心中文释义”+“其余补充”（音标/括号标记/解析）
+    function splitMeaningCore(meaning) {
+      const s = String(meaning || '');
+      const idx = s.search(/[\[（｜]/);
+      if (idx <= 0) return { core: s.trim(), rest: '' };
+      return { core: s.slice(0, idx).trim(), rest: s.slice(idx).trim() };
     }
 
     // 性别：名词看冠词；der/die/das/ein/eine 本身按词形
@@ -3178,10 +3210,12 @@
         footerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" id="btn-st-next" ${ui.study.answered?'':'disabled'}>${ui.study.index+1>=total?'完成 ✓':'下一题 (Space) →'}</button></div>`;
       } else if (cur.type === 'spell') {
         const v = cur.item;
+        const mc = splitMeaningCore(v.meaning);
         bodyHtml = `
           <div style="text-align:center;padding:18px 0;">
             <span class="badge badge-level">${esc(v.level)} · #${v.freq} · ${ui.study.index+1}/${total}</span>
-            <h2 style="font-family:var(--font-serif);font-size:1.5rem;margin:12px 0;">${esc(v.meaning)}</h2>
+            <h2 style="font-family:var(--font-serif);font-size:1.5rem;margin:12px 0 4px;">${esc(mc.core)}</h2>
+            ${mc.rest ? `<div class="muted" style="font-size:1rem;margin-bottom:8px;">${esc(mc.rest)}</div>` : ''}
             <div style="max-width:360px;margin:0 auto;display:flex;gap:8px;">
               <input class="input" id="spell-inp" placeholder="输入德语拼写，回车校验…" autocomplete="off" />
               <button class="btn btn-primary" id="btn-spell-chk">校验</button>
@@ -3209,7 +3243,7 @@
             </div>`;
         }
       }
-      return `<div class="study-stage"><div class="study-stage-body">${bodyHtml}</div><div class="study-stage-footer">${footerHtml}</div></div>`;
+      return `<div class="study-stage${cur?.type === 'spell' ? ' study-stage-spell' : ''}"><div class="study-stage-body">${bodyHtml}</div><div class="study-stage-footer">${footerHtml}</div></div>`;
     }
 
     function renderSettingsView() {
