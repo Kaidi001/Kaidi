@@ -1845,7 +1845,14 @@
     /* =========================================================================
        10. 全套模态框（可视化富卡片编辑、单词仓单条编辑、安全删格子、DIY 弹窗）
        ========================================================================= */
-    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+      if (__modalHistory) {
+        __modalHistory = false;
+        __suppressModalPop = true;
+        try { history.back(); } catch {}
+      }
+    }
     function openModal({ title, bodyHtml, footerHtml = '', onOpen = null }) {
       const root = document.getElementById('modal-root');
       root.innerHTML = `
@@ -1856,8 +1863,12 @@
             ${footerHtml ? `<div class="modal-foot">${footerHtml}</div>` : ''}
           </div>
         </div>`;
-      root.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', closeModal));
+      root.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => closeModal()));
       root.querySelector('#modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') closeModal(); });
+      if (!__modalHistory) {
+        try { history.pushState({ __modal: true }, ''); } catch {}
+        __modalHistory = true;
+      }
       if (onOpen) onOpen(root);
     }
 
@@ -3354,8 +3365,11 @@
     let __navKey = null;
     let __restoringNav = false;
     let __suppressNavPush = false;
+    let __navDepth = 0;
+    let __modalHistory = false;
+    let __suppressModalPop = false;
     function navState() {
-      return { view: ui.view, cellId: ui.currentCellId, entryId: ui.currentEntryId, q: ui.searchQuery, lv: ui.searchLevel };
+      return { view: ui.view, cellId: ui.currentCellId, entryId: ui.currentEntryId, q: ui.searchQuery, lv: ui.searchLevel, depth: __navDepth };
     }
     function navKeyOf(s) {
       return [s.view, s.cellId || '', s.entryId || '', s.q || '', s.lv || ''].join('|');
@@ -3365,14 +3379,17 @@
       try { history.replaceState(navState(), ''); } catch {}
     }
     function syncNavHistory() {
-      const st = navState();
-      const key = navKeyOf(st);
+      const key = navKeyOf(navState());
       if (__restoringNav) { __restoringNav = false; __navKey = key; return; }
       if (__suppressNavPush) { __suppressNavPush = false; __navKey = key; return; }
+      if (__suppressModalPop) { __navKey = key; return; }
       if (key === __navKey) return;
       const first = (__navKey === null);
       __navKey = key;
-      try { if (first) history.replaceState(st, ''); else history.pushState(st, ''); } catch {}
+      try {
+        if (first) { history.replaceState(navState(), ''); }
+        else { __navDepth++; history.pushState(navState(), ''); }
+      } catch {}
     }
     function applyNavState(st) {
       const s = st || {};
@@ -3396,7 +3413,14 @@
       ui.readerFullscreen = false;
     }
     window.addEventListener('popstate', (e) => {
+      if (__suppressModalPop) { __suppressModalPop = false; return; }
+      if (__modalHistory) {
+        __modalHistory = false;
+        document.getElementById('modal-root').innerHTML = '';
+        return;
+      }
       if (!e.state) return;
+      __navDepth = (typeof e.state.depth === 'number') ? e.state.depth : 0;
       __restoringNav = true;
       applyNavState(e.state);
       render();
@@ -3535,7 +3559,18 @@
       app.querySelector('#btn-diy-add-stuck')?.addEventListener('click', () => openStuckNavModal(null));
 
       // 导航项 & 格子树
-      app.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => { ui.view = b.dataset.nav; ui.drawerOpen = false; ui.readerFullscreen = false; if (ui.view === 'vault') filterVault(); render(); }));
+      app.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
+        const target = b.dataset.nav;
+        ui.drawerOpen = false; ui.readerFullscreen = false;
+        if (target === 'home' && __navDepth > 0) {
+          const back = __navDepth;
+          try { history.go(-back); } catch { ui.view = 'home'; render(); }
+          return;
+        }
+        ui.view = target;
+        if (ui.view === 'vault') filterVault();
+        render();
+      }));
       app.querySelectorAll('[data-tree-toggle]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const id = b.dataset.treeToggle; if (ui.expandedTreeIds.has(id)) ui.expandedTreeIds.delete(id); else ui.expandedTreeIds.add(id); render(); }));
       app.querySelectorAll('[data-open-cell]').forEach((b) => b.addEventListener('click', () => {
         ui.currentCellId = b.dataset.openCell; ui.view = 'cell'; ui.listPage = 1; ui.drawerOpen = false;
