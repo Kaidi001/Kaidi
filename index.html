@@ -1189,6 +1189,11 @@
     function scoreEntry(ent, tokens) {
       if (!tokens.length) return 1;
       const tN = normDe(ent.title), iN = normDe(ent.inflections), gN = normDe((ent.tags || []).join(' ')), rN = normDe(ent.fields?.rule), dN = normDe(ent.fields?.detail || ent.fields?.tip || ent.fields?.body);
+      const exN = normDe((ent.fields?.examples || []).map((x) => `${x.de || ''} ${x.zh || ''} ${x.note || ''}`).join(' '));
+      const pN = normDe(ent.fields?.pitfalls), patN = normDe(ent.fields?.pattern);
+      const tbN = normDe((ent.fields?.table || []).map((row) => (Array.isArray(row) ? row : [row]).map((c) => String(c ?? '')).join(' ')).join(' '));
+      const wr = ent.fields?.wrongVsRight;
+      const wrN = normDe(typeof wr === 'string' ? wr : Object.values(wr || {}).map((v) => String(v ?? '')).join(' '));
       let sc = 0;
       for (const tok of tokens) {
         let hit = 0;
@@ -1196,7 +1201,12 @@
         if (iN.includes(tok)) hit += 10;
         if (gN.includes(tok)) hit += 7;
         if (rN.includes(tok)) hit += 5;
+        if (exN.includes(tok)) hit += 3;
         if (dN.includes(tok)) hit += 2;
+        if (pN.includes(tok)) hit += 2;
+        if (patN.includes(tok)) hit += 2;
+        if (tbN.includes(tok)) hit += 2;
+        if (wrN.includes(tok)) hit += 2;
         if (!hit) return 0;
         sc += hit;
       }
@@ -1901,7 +1911,7 @@
             <div class="grid-2">
               <div class="form-group"><label class="form-label">标题</label><input class="input" id="ed-title" value="${esc(draft.title)}" placeholder="如：卡壳：这个名词用第几格？" /></div>
               <div class="form-group"><label class="form-label">所属格子</label><select class="select" id="ed-cell">${activeCells().map((c) => `<option value="${c.id}" ${c.id===draft.cellId?'selected':''}>${esc(c.icon)} ${esc(c.name)}</option>`).join('')}</select></div>
-              <div class="form-group"><label class="form-label">CEFR 级别</label><select class="select" id="ed-level">${['A1','A2','B1','B2','C1','C2'].map((l) => `<option ${l===draft.level?'selected':''}>${l}</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">CEFR 级别</label><select class="select" id="ed-level">${['A1','A2','B1','B2','C1','C2','A1-B1','A2-B1','A2-B2','A2-C1','C1-C2'].map((l) => `<option ${l===draft.level?'selected':''}>${l}</option>`).join('')}</select></div>
               <div class="form-group"><label class="form-label">统一模板</label><select class="select" id="ed-tpl"><option value="tpl_core" ${mapTpl(draft.templateId)==='tpl_core'?'selected':''}>核心精讲</option><option value="tpl_table" ${mapTpl(draft.templateId)==='tpl_table'?'selected':''}>速查总表</option><option value="tpl_pattern" ${mapTpl(draft.templateId)==='tpl_pattern'?'selected':''}>场景句型</option><option value="tpl_confuse" ${mapTpl(draft.templateId)==='tpl_confuse'?'selected':''}>易混/急救</option></select></div>
             </div>
             <div class="grid-2">
