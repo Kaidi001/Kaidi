@@ -948,6 +948,7 @@
       vaultFullscreen: false,
       quickBarOpen: false,
       dashboardOpen: false,
+      focusOpen: true,
       focusActiveGroup: 'all',
       expandedTreeIds: new Set(['cell_words', 'cell_rules', 'cell_usage', 'cell_sos']),
       searchQuery: '',
@@ -2701,13 +2702,17 @@
           return `
             <section class="focus-zone" ${mod.color ? `style="border-top-color:${esc(mod.color)};"` : ''}>
               <div class="section-head" style="margin:0 0 8px;">
-                <h2 class="section-title" ${ts}>${esc(mod.icon)} ${esc(mod.title)} <span class="section-count">${focusItems.length} / ${state.settings.focusLimit}</span></h2>
+                <button type="button" class="dash-toggle-head" style="flex:1;" id="btn-toggle-focus">
+                  <h2 class="section-title" ${ts}>${esc(mod.icon)} ${esc(mod.title)} <span class="section-count">${focusItems.length} / ${state.settings.focusLimit}</span></h2>
+                  <span class="muted">${ui.focusOpen ? '收起 ▴' : '展开 ▾'}</span>
+                </button>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <button class="mini-btn" id="btn-diy-fg">分组管理</button>
                   <span class="muted">🎓 ${state.focusHistory.length}</span>
                   ${diyBar(mod, idx)}
                 </div>
               </div>
+              ${ui.focusOpen ? `
               <div class="chip-list" style="margin-bottom:10px;">
                 <button class="chip ${ui.focusActiveGroup==='all'?'active':''}" data-foc-tab="all">全部 (${focusItems.length})</button>
                 ${state.focusArea.groups.map((g) => `<button class="chip ${ui.focusActiveGroup===g.id?'active':''}" data-foc-tab="${g.id}">${esc(g.name)} (${focusItems.filter((i)=>i.groupId===g.id).length})</button>`).join('')}
@@ -2719,12 +2724,11 @@
                     const grp = state.focusArea.groups.find((g) => g.id === it.groupId);
                     return `
                       <div class="focus-card">
-                        <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
-                          <strong style="font-family:var(--font-serif);cursor:pointer;flex:1;" data-open-entry="${e.id}">${esc(e.title)}</strong>
-                          <button class="mini-btn" data-foc-collapse="${it.id}" title="${it.collapsed ? '展开卡片' : '折叠卡片'}">${it.collapsed ? '▸' : '▾'}</button>
+                        <div style="display:flex;justify-content:space-between;gap:6px;">
+                          <strong style="font-family:var(--font-serif);cursor:pointer;" data-open-entry="${e.id}">${esc(e.title)}</strong>
                           <span class="badge badge-level">${esc(e.level || 'A1')}</span>
                         </div>
-                        ${it.collapsed ? '' : `<div class="focus-motto">${renderInlineMd((it.customMotto || e.fields?.rule || '').slice(0, 96))}</div>
+                        <div class="focus-motto">${renderInlineMd((it.customMotto || e.fields?.rule || '').slice(0, 96))}</div>
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
                           <span class="muted" style="font-size:0.75rem;">${esc(grp?.name || '')}</span>
                           <div style="display:flex;gap:4px;flex-wrap:wrap;">
@@ -2732,10 +2736,10 @@
                             <button class="mini-btn danger" data-foc-rm="${it.id}" title="移出攻坚区">✕ 移出</button>
                             <button class="mini-btn" style="background:var(--success-soft);color:var(--success);" data-foc-grad="${it.id}">🎓 毕业</button>
                           </div>
-                        </div>`}
+                        </div>
                       </div>`;
                   }).join('')}
-                </div>` : `<div class="muted">打开任意难记的卡片点「🎯 加入攻坚区」，它会置顶在这里并在 FSRS 复习中优先出现。</div>`}
+                </div>` : `<div class="muted">打开任意难记的卡片点「🎯 加入攻坚区」，它会置顶在这里并在 FSRS 复习中优先出现。</div>`}` : ''}
             </section>`;
         }
         if (mod.type === 'builtin_stuck') {
@@ -3621,6 +3625,7 @@
       app.querySelector('#btn-home-new')?.addEventListener('click', () => openEntryEditorModal());
       app.querySelector('#btn-cell-new')?.addEventListener('click', () => openEntryEditorModal(null, ui.currentCellId));
       app.querySelector('#btn-toggle-dash')?.addEventListener('click', () => { ui.dashboardOpen = !ui.dashboardOpen; render(); });
+      app.querySelector('#btn-toggle-focus')?.addEventListener('click', () => { ui.focusOpen = !ui.focusOpen; render(); });
       app.querySelectorAll('[data-dash-lv]').forEach((b) => b.addEventListener('click', () => { ui.searchLevel = b.dataset.dashLv; ui.searchQuery = ''; ui.view = 'search'; render(); }));
       app.querySelectorAll('[data-foc-tab]').forEach((b) => b.addEventListener('click', () => { ui.focusActiveGroup = b.dataset.focTab; render(); }));
       app.querySelectorAll('[data-foc-edit]').forEach((b) => b.addEventListener('click', () => openFocusItemEditModal(b.dataset.focEdit)));
@@ -3634,7 +3639,6 @@
         state.focusHistory.unshift({ entryId: it.entryId, title: ent?.title || '条目', graduatedAt: Date.now() });
         saveFocus(); showToast(`🎓 恭喜！「${ent?.title || ''}」已从攻坚区毕业`); render();
       }));
-      app.querySelectorAll('[data-foc-collapse]').forEach((b) => b.addEventListener('click', () => { const it = state.focusArea.items.find((x) => x.id === b.dataset.focCollapse); if (!it) return; it.collapsed = !it.collapsed; saveFocus(); render(); }));
 
       const moveMod = (id, delta) => {
         const vis = state.homeModules.filter((m) => m.visible !== false), hid = state.homeModules.filter((m) => m.visible === false);
