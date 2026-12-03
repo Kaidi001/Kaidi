@@ -589,6 +589,7 @@
     .data-table tr:last-child td { border-bottom: none; }
     .data-table th:last-child, .data-table td:last-child { border-right: none; }
     .data-table th { background: var(--bg-subtle); font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+    .table-lead { font-weight: 700; font-size: 1rem; line-height: 1.55; margin: 2px 0 8px; color: var(--text); overflow-wrap: anywhere; }
 
     .example-list { display: flex; flex-direction: column; gap: 8px; }
     .example-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
@@ -2718,11 +2719,12 @@
                     const grp = state.focusArea.groups.find((g) => g.id === it.groupId);
                     return `
                       <div class="focus-card">
-                        <div style="display:flex;justify-content:space-between;gap:6px;">
-                          <strong style="font-family:var(--font-serif);cursor:pointer;" data-open-entry="${e.id}">${esc(e.title)}</strong>
+                        <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start;">
+                          <strong style="font-family:var(--font-serif);cursor:pointer;flex:1;" data-open-entry="${e.id}">${esc(e.title)}</strong>
+                          <button class="mini-btn" data-foc-collapse="${it.id}" title="${it.collapsed ? '展开卡片' : '折叠卡片'}">${it.collapsed ? '▸' : '▾'}</button>
                           <span class="badge badge-level">${esc(e.level || 'A1')}</span>
                         </div>
-                        <div class="focus-motto">${renderInlineMd((it.customMotto || e.fields?.rule || '').slice(0, 96))}</div>
+                        ${it.collapsed ? '' : `<div class="focus-motto">${renderInlineMd((it.customMotto || e.fields?.rule || '').slice(0, 96))}</div>
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
                           <span class="muted" style="font-size:0.75rem;">${esc(grp?.name || '')}</span>
                           <div style="display:flex;gap:4px;flex-wrap:wrap;">
@@ -2730,7 +2732,7 @@
                             <button class="mini-btn danger" data-foc-rm="${it.id}" title="移出攻坚区">✕ 移出</button>
                             <button class="mini-btn" style="background:var(--success-soft);color:var(--success);" data-foc-grad="${it.id}">🎓 毕业</button>
                           </div>
-                        </div>
+                        </div>`}
                       </div>`;
                   }).join('')}
                 </div>` : `<div class="muted">打开任意难记的卡片点「🎯 加入攻坚区」，它会置顶在这里并在 FSRS 复习中优先出现。</div>`}
@@ -2878,14 +2880,15 @@
         ${totalPages > 1 ? `<div style="display:flex;justify-content:center;gap:10px;align-items:center;margin-top:14px;"><button class="btn btn-sm" id="btn-list-prev" ${ui.listPage<=1?'disabled':''}>上一页</button><span class="muted">${ui.listPage} / ${totalPages}</span><button class="btn btn-sm" id="btn-list-next" ${ui.listPage>=totalPages?'disabled':''}>下一页</button></div>` : ''}`;
     }
 
-    function isFieldCollapsed(entryId, key) {
+    function isFieldCollapsed(entryId, key, defaultCollapsed) {
       const ov = state.collapsedFields[entryId];
       if (ov && typeof ov[key] === 'boolean') return ov[key];
+      if (defaultCollapsed) return true;
       return state.settings.defaultExpandFields === 'collapsed';
     }
 
-    function renderCollapsible(entryId, key, titleHtml, bodyHtml) {
-      const col = isFieldCollapsed(entryId, key);
+    function renderCollapsible(entryId, key, titleHtml, bodyHtml, defaultCollapsed) {
+      const col = isFieldCollapsed(entryId, key, defaultCollapsed);
       return `
         <div class="collapsible-field ${col ? 'is-collapsed' : ''}" data-cf-wrap="${esc(key)}">
           <button type="button" class="collapsible-head" data-cf-toggle="${esc(key)}">
@@ -2894,6 +2897,35 @@
           </button>
           <div class="collapsible-body">${bodyHtml}</div>
         </div>`;
+    }
+
+    // 对照表格：支持“## 标题”标记行分组。无标记行时与旧版完全一致（单表）；
+    // 有标记行时按标记拆成多个独立可折叠小表，每组默认折叠，组标题下附一条加粗放大的核心规律。
+    function renderEntryTables(ent, f) {
+      const rows = Array.isArray(f.table) ? f.table : [];
+      if (!rows.length) return '';
+      const groups = [];
+      let cur = null;
+      for (const r of rows) {
+        const row = Array.isArray(r) ? r : [r];
+        const c0 = String(row[0] ?? '');
+        if (c0.startsWith('## ')) {
+          cur = { title: c0.slice(3).trim(), lead: String(row[1] ?? ''), head: null, body: [] };
+          groups.push(cur);
+        } else {
+          if (!cur) { cur = { title: null, lead: '', head: null, body: [] }; groups.push(cur); }
+          if (!cur.head) cur.head = row; else cur.body.push(row);
+        }
+      }
+      const tableHtml = (head, body) => `<div class="table-wrap"><table class="data-table"><thead><tr>${(head || []).map((h) => `<th>${renderInlineMd(h, false)}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${renderInlineMd(c, true)}${isSpeakableCell(c) ? `<button class="inline-speak-btn" data-speak="${esc(c)}">🔊</button>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      if (groups.length === 1 && !groups[0].title) {
+        return renderCollapsible(ent.id, 'table', '📊 对照矩阵（平板可横向滚动）', tableHtml(groups[0].head, groups[0].body));
+      }
+      return groups.map((g, i) => {
+        if (!g.title) return renderCollapsible(ent.id, 'table', '📊 对照矩阵（平板可横向滚动）', tableHtml(g.head, g.body));
+        const lead = g.lead ? `<div class="table-lead">${renderInlineMd(g.lead, false)}</div>` : '';
+        return renderCollapsible(ent.id, 'table_g' + i, `<strong style="font-size:0.95rem;color:var(--text);">📊 ${esc(g.title)}</strong>`, lead + tableHtml(g.head, g.body), true);
+      }).join('');
     }
 
     function renderEntryDetail(ent) {
@@ -2952,7 +2984,7 @@
             ${(wrongTxt || rightTxt) ? `<div class="mistake-box">${wrongTxt ? `<div class="mistake-wrong"><strong>✗ 常见错句：</strong>${esc(wrongTxt)}</div>` : ''}${rightTxt ? `<div class="mistake-right"><strong>✓ 地道正句：</strong>${esc(rightTxt)}</div>` : ''}</div>` : ''}
             ${f.pattern ? renderCollapsible(ent.id, 'pattern', '🦴 交互式句型骨架', patternBody) : ''}
             ${detailTxt ? renderCollapsible(ent.id, 'detail', '🧠 底层逻辑与决策拆解', renderSimpleMd(detailTxt)) : ''}
-            ${Array.isArray(f.table) && f.table.length ? renderCollapsible(ent.id, 'table', '📊 对照矩阵（平板可横向滚动）', `<div class="table-wrap"><table class="data-table"><thead><tr>${f.table[0].map((h) => `<th>${renderInlineMd(h, false)}</th>`).join('')}</tr></thead><tbody>${f.table.slice(1).map((r) => `<tr>${r.map((c) => `<td>${renderInlineMd(c, true)}${isSpeakableCell(c) ? `<button class="inline-speak-btn" data-speak="${esc(c)}">🔊</button>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`) : ''}
+            ${renderEntryTables(ent, f)}
             ${Array.isArray(f.examples) && f.examples.length ? renderCollapsible(ent.id, 'examples', `💬 真实语境套用示范 (${f.examples.length} 句 · 点词可收入单词仓)`, `<div class="example-list">${f.examples.map((ex) => { let zh = ex.zh || '', exNote = ex.note || ex.breakdown || ''; if (!exNote && zh.includes('｜')) { const sp = zh.split('｜'); zh = sp[0]; exNote = sp.slice(1).join('｜'); } return `<div class="example-item"><div><div class="example-de">${renderInteractiveSentence(ex.de)}</div>${zh ? `<div class="example-zh">${renderInlineMd(zh, false)}</div>` : ''}${exNote ? `<div class="example-note">${renderInlineMd(exNote, false)}</div>` : ''}</div><button class="speak-btn" data-speak="${esc(ex.de)}">🔊</button></div>`; }).join('')}</div>`) : ''}
             ${f.pitfalls ? renderCollapsible(ent.id, 'pitfalls', '<span style="color:var(--warn);">⚠️ 高频避坑排雷</span>', renderSimpleMd(f.pitfalls)) : ''}
             ${(related.manual.length || related.incoming.length) ? renderCollapsible(ent.id, 'links', '🕸️ 知识图谱双向关联', `<div class="chip-list">${related.manual.map((m) => `<button class="chip" data-open-entry="${m.id}">🔗 ${esc(m.title)}</button>`).join('')}${related.incoming.map((m) => `<button class="chip" data-open-entry="${m.id}">⬅️ ${esc(m.title)}</button>`).join('')}</div>`) : ''}
@@ -3602,6 +3634,7 @@
         state.focusHistory.unshift({ entryId: it.entryId, title: ent?.title || '条目', graduatedAt: Date.now() });
         saveFocus(); showToast(`🎓 恭喜！「${ent?.title || ''}」已从攻坚区毕业`); render();
       }));
+      app.querySelectorAll('[data-foc-collapse]').forEach((b) => b.addEventListener('click', () => { const it = state.focusArea.items.find((x) => x.id === b.dataset.focCollapse); if (!it) return; it.collapsed = !it.collapsed; saveFocus(); render(); }));
 
       const moveMod = (id, delta) => {
         const vis = state.homeModules.filter((m) => m.visible !== false), hid = state.homeModules.filter((m) => m.visible === false);
