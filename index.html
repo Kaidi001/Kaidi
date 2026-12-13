@@ -1075,20 +1075,23 @@
       return s.replace(/\u0000C(\d+)\u0000/g, (_, i) => slots[Number(i)] || '');
     }
 
-    function renderSimpleMd(text) {
+    function renderSimpleMd(text, speakLines = false) {
       if (!text) return '';
+      const speakBtn = (line) => (speakLines && isSpeakableCell(line)) ? `<button class="inline-speak-btn" data-speak="${esc(line)}" title="朗读这一行">🔊</button>` : '';
       const lines = String(text).split('\n');
       let html = '', inUl = false;
       for (const raw of lines) {
         if (/^\s*[-·•]\s+/.test(raw)) {
           if (!inUl) { html += '<ul style="margin:5px 0 6px 18px;padding:0;">'; inUl = true; }
-          html += `<li style="margin:3px 0;">${renderInlineMd(raw.replace(/^\s*[-·•]\s+/, ''), false)}</li>`;
+          const item = raw.replace(/^\s*[-·•]\s+/, '');
+          html += `<li style="margin:3px 0;">${renderInlineMd(item, false)}${speakBtn(item)}</li>`;
         } else if (/^\s*#{1,4}\s+/.test(raw)) {
           if (inUl) { html += '</ul>'; inUl = false; }
-          html += `<div style="font-weight:700;font-size:1.02rem;margin:10px 0 4px;">${renderInlineMd(raw.replace(/^\s*#{1,4}\s+/, ''), false)}</div>`;
+          const head = raw.replace(/^\s*#{1,4}\s+/, '');
+          html += `<div style="font-weight:700;font-size:1.02rem;margin:10px 0 4px;">${renderInlineMd(head, false)}${speakBtn(head)}</div>`;
         } else {
           if (inUl) { html += '</ul>'; inUl = false; }
-          html += raw.trim() === '' ? '<div style="height:6px;"></div>' : `<div>${renderInlineMd(raw, false)}</div>`;
+          html += raw.trim() === '' ? '<div style="height:6px;"></div>' : `<div>${renderInlineMd(raw, false)}${speakBtn(raw)}</div>`;
         }
       }
       if (inUl) html += '</ul>';
@@ -2956,7 +2959,7 @@
               <div class="pattern-result"><div style="font-family:var(--font-serif);font-weight:700;margin-bottom:8px;" id="pat-live">${esc(assembled)}</div>${assembledZh ? `<div id="pat-live-zh" style="font-size:0.95rem;color:var(--muted);margin-bottom:8px;">${esc(assembledZh)}</div>` : ''}<div style="display:flex;gap:6px;"><button class="btn btn-sm" id="btn-pat-speak">🔊 朗读</button><button class="btn btn-sm" id="btn-pat-copy">📋 复制</button></div></div>
             </div>`;
         } else {
-          patternBody = `<div class="pattern-box"><div>${renderSimpleMd(f.pattern)}</div></div>`;
+          patternBody = `<div class="pattern-box"><div>${renderSimpleMd(f.pattern, true)}</div></div>`;
         }
       }
 
@@ -2984,13 +2987,13 @@
               </div>
             </div>
 
-            ${f.rule ? `<div class="core-rule-card"><div class="core-rule-label">★ 一句话核心结论</div><div class="core-rule-body">${renderSimpleMd(f.rule)}</div></div>` : ''}
+            ${f.rule ? `<div class="core-rule-card"><div class="core-rule-label">★ 一句话核心结论</div><div class="core-rule-body">${renderSimpleMd(f.rule, true)}</div></div>` : ''}
             ${(wrongTxt || rightTxt) ? `<div class="mistake-box">${wrongTxt ? `<div class="mistake-wrong"><strong>✗ 常见错句：</strong>${esc(wrongTxt)}</div>` : ''}${rightTxt ? `<div class="mistake-right"><strong>✓ 地道正句：</strong>${esc(rightTxt)}</div>` : ''}</div>` : ''}
             ${f.pattern ? renderCollapsible(ent.id, 'pattern', '🦴 交互式句型骨架', patternBody) : ''}
-            ${detailTxt ? renderCollapsible(ent.id, 'detail', '🧠 底层逻辑与决策拆解', renderSimpleMd(detailTxt)) : ''}
+            ${detailTxt ? renderCollapsible(ent.id, 'detail', '🧠 底层逻辑与决策拆解', renderSimpleMd(detailTxt, true)) : ''}
             ${renderEntryTables(ent, f)}
             ${Array.isArray(f.examples) && f.examples.length ? renderCollapsible(ent.id, 'examples', `💬 真实语境套用示范 (${f.examples.length} 句 · 点词可收入单词仓)`, `<div class="example-list">${f.examples.map((ex) => { let zh = ex.zh || '', exNote = ex.note || ex.breakdown || ''; if (!exNote && zh.includes('｜')) { const sp = zh.split('｜'); zh = sp[0]; exNote = sp.slice(1).join('｜'); } return `<div class="example-item"><div><div class="example-de">${renderInteractiveSentence(ex.de)}</div>${zh ? `<div class="example-zh">${renderInlineMd(zh, false)}</div>` : ''}${exNote ? `<div class="example-note">${renderInlineMd(exNote, false)}</div>` : ''}</div><button class="speak-btn" data-speak="${esc(ex.de)}">🔊</button></div>`; }).join('')}</div>`) : ''}
-            ${f.pitfalls ? renderCollapsible(ent.id, 'pitfalls', '<span style="color:var(--warn);">⚠️ 高频避坑排雷</span>', renderSimpleMd(f.pitfalls)) : ''}
+            ${f.pitfalls ? renderCollapsible(ent.id, 'pitfalls', '<span style="color:var(--warn);">⚠️ 高频避坑排雷</span>', renderSimpleMd(f.pitfalls, true)) : ''}
             ${(related.manual.length || related.incoming.length) ? renderCollapsible(ent.id, 'links', '🕸️ 知识图谱双向关联', `<div class="chip-list">${related.manual.map((m) => `<button class="chip" data-open-entry="${m.id}">🔗 ${esc(m.title)}</button>`).join('')}${related.incoming.map((m) => `<button class="chip" data-open-entry="${m.id}">⬅️ ${esc(m.title)}</button>`).join('')}</div>`) : ''}
             ${renderCollapsible(ent.id, 'notes', '📝 我的个人批注（独立存储在 userNotes）', `<textarea id="reader-note-ta" class="textarea" placeholder="记录你的造句、错题反思或考试备忘…">${esc(note)}</textarea><div style="display:flex;justify-content:flex-end;margin-top:6px;"><button class="btn btn-primary btn-sm" id="btn-save-note">保存批注</button></div>`)}
           </div>
