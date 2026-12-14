@@ -3219,8 +3219,16 @@
       const q = String(query || '').trim();
       if (!q) return esc(t);
       const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp('(' + escRe(q) + ')', 'gi');
+      const variants = new Set([q]);
+      const expand = (x) => x.replace(/ä/gi, 'ae').replace(/ö/gi, 'oe').replace(/ü/gi, 'ue').replace(/ß/gi, 'ss');
+      const contract = (x) => x.replace(/ae/gi, 'ä').replace(/oe/gi, 'ö').replace(/ue/gi, 'ü').replace(/ss/gi, 'ß');
+      variants.add(expand(q)); variants.add(contract(q));
+      const re = new RegExp('(' + [...variants].map(escRe).join('|') + ')', 'gi');
       return t.split(re).map((seg, i) => i % 2 === 1 ? `<mark class="kw-hl">${esc(seg)}</mark>` : esc(seg)).join('');
+    }
+    function kwHit(text, query) {
+      const q = normDe(String(query || '').trim());
+      return !!q && normDe(String(text ?? '')).includes(q);
     }
 
     function renderVaultResultsInner() {
@@ -3247,8 +3255,11 @@
               ${slice.length ? slice.map((v) => {
                 const full = v.article ? `${v.article} ${v.word}` : v.word;
                 const gloss = (v.meaning || '').split('｜')[0].trim();
+                const parsePart = (v.meaning || '').split('｜').slice(1).join('｜').trim();
+                const qy = ui.vaultFilter.query;
+                const showParse = qy && parsePart && kwHit(parsePart, qy) && !kwHit(gloss, qy) && !kwHit(v.word, qy);
                 const { de: exDe, zh: exZh } = splitExample(v.example || '');
-                return `<tr><td>#${v.freq || '-'}</td><td>${vocabGenderLabel(v)}</td><td><span class="v-word ${vocabWordColorClass(v)}" data-v-word="${esc(v.id)}" style="cursor:pointer;font-weight:700;">${hlKw(v.word, ui.vaultFilter.query)}</span> <button class="mini-btn" data-speak="${esc(full)}" title="朗读">🔊</button></td><td>${hlKw(gloss, ui.vaultFilter.query)}</td><td>${exDe ? `<div style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1;"><div>${esc(exDe)}</div>${exZh ? `<div class="muted">${esc(exZh)}</div>` : ''}</div><button class="mini-btn" data-v-ex="${esc(v.id)}" title="朗读例句">🔊</button></div>` : '<span class="muted">—</span>'}</td></tr>`;
+                return `<tr><td>#${v.freq || '-'}</td><td>${vocabGenderLabel(v)}</td><td><span class="v-word ${vocabWordColorClass(v)}" data-v-word="${esc(v.id)}" style="cursor:pointer;font-weight:700;">${hlKw(v.word, ui.vaultFilter.query)}</span> <button class="mini-btn" data-speak="${esc(full)}" title="朗读">🔊</button></td><td>${hlKw(gloss, ui.vaultFilter.query)}${showParse ? `<div class="muted" style="font-size:0.78rem;margin-top:2px;">${hlKw(parsePart, qy)}</div>` : ''}</td><td>${exDe ? `<div style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1;"><div>${esc(exDe)}</div>${exZh ? `<div class="muted">${esc(exZh)}</div>` : ''}</div><button class="mini-btn" data-v-ex="${esc(v.id)}" title="朗读例句">🔊</button></div>` : '<span class="muted">—</span>'}</td></tr>`;
               }).join('') : `<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--text-muted);">${state.vocab.length === 0 ? '万词仓目前为空。点击右上角「+ 新增词汇」或「导入词表」开始。' : '当前筛选无命中词条。'}</td></tr>`}
             </tbody>
           </table>
