@@ -3488,7 +3488,7 @@
             </div>
 
             <div class="form-group" style="margin:0;">
-              <details><summary class="form-label" style="cursor:pointer;">🎙️ 语音引擎与 Piper 本地语音包 ▸ 点开展开</summary>
+              <details style="border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--bg-elevated);"><summary style="cursor:pointer;font-weight:700;font-size:1rem;list-style:none;">🎙️ 语音引擎与 Piper 本地语音包 <span class="muted" style="font-weight:400;font-size:0.85rem;">▸ 点开展开</span></summary>
               <div class="form-group" style="margin:8px 0;"><label class="form-label">🔊 语音引擎</label><select class="select" id="set-engine"><option value="device" ${s.speechEngine!=='piper'?'selected':''}>📱 手机自带语音（离线）</option><option value="piper" ${s.speechEngine==='piper'?'selected':''}>Piper 本地真人语音（下载后离线）</option></select></div>
               <div class="muted" style="font-size:0.8rem;margin-bottom:6px;">Piper 语音包下载一次，之后离线使用；首次下载需联网。</div>
               <div class="form-group" style="margin:0;"><label class="form-label">📱 手机自带语音包选择（设备语音引擎时生效）</label><select class="select" id="set-voice"><option value="">自动优先选择 de-DE 语音</option>${deVoices.map((v)=>`<option value="${esc(v.voiceURI)}" ${s.speechVoiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
