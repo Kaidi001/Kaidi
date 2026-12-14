@@ -3476,12 +3476,13 @@
               <div class="form-group" style="margin:0;"><label class="form-label">FSRS 目标保留率 (<span id="lbl-ret">${Math.round(s.requestRetention*100)}%</span>)</label><input type="range" min="0.80" max="0.97" step="0.01" value="${s.requestRetention}" id="set-ret" style="width:100%;" /></div>
               <div class="form-group" style="margin:0;"><label class="form-label">万词仓每日新词上限 (dailyNewCap)</label><select class="select" id="set-cap">${[20,30,50,100,200].map((n)=>`<option value="${n}" ${Number(s.dailyNewCap)===n?'selected':''}>每日 ${n} 新词</option>`).join('')}</select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">🔊 朗读语速 (<span id="lbl-rate">${Number(s.speechRate).toFixed(2)}x</span>)</label><input type="range" min="0.50" max="1.40" step="0.05" value="${s.speechRate}" id="set-rate" style="width:100%;" /></div>
-              <div class="form-group" style="margin:0;"><label class="form-label">🔊 语音引擎</label><select class="select" id="set-engine"><option value="device" ${s.speechEngine!=='piper'?'selected':''}>设备语音（离线）</option><option value="piper" ${s.speechEngine==='piper'?'selected':''}>Piper 本地真人语音（下载后离线）</option></select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">🔊 德语语音包选择 (speechVoiceURI)</label><select class="select" id="set-voice"><option value="">自动优先选择 de-DE 语音</option>${deVoices.map((v)=>`<option value="${esc(v.voiceURI)}" ${s.speechVoiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
             </div>
 
             <div class="form-group" style="margin:0;">
-              <details><summary class="form-label" style="cursor:pointer;">🎙️ Piper 本地语音包（下载一次，之后离线使用；首次下载需联网）▸ 点开展开</summary>
+              <details><summary class="form-label" style="cursor:pointer;">🎙️ 语音引擎与 Piper 本地语音包 ▸ 点开展开</summary>
+              <div class="form-group" style="margin:8px 0;"><label class="form-label">🔊 语音引擎</label><select class="select" id="set-engine"><option value="device" ${s.speechEngine!=='piper'?'selected':''}>设备语音（离线）</option><option value="piper" ${s.speechEngine==='piper'?'selected':''}>Piper 本地真人语音（下载后离线）</option></select></div>
+              <div class="muted" style="font-size:0.8rem;margin-bottom:6px;">Piper 语音包下载一次，之后离线使用；首次下载需联网。</div>
               <div id="piper-voices" style="display:flex;flex-direction:column;gap:6px;">${PIPER_VOICES.map((v)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="flex:1;min-width:160px;">${esc(v.name)} <span class="muted">${esc(v.size)}</span></span><span class="muted" data-piper-state="${esc(v.id)}"></span><button class="btn btn-sm" data-piper-dl="${esc(v.id)}">下载</button><button class="btn btn-sm" data-piper-use="${esc(v.id)}">使用</button><button class="btn btn-sm" data-piper-test="${esc(v.id)}">试听</button><button class="btn btn-sm" data-piper-del="${esc(v.id)}">删除</button></div>`).join('')}</div>
               <div class="muted" id="piper-progress" style="font-size:0.8rem;margin-top:4px;"></div></details>
             </div>
