@@ -78,6 +78,7 @@
 -->
 <html lang="zh-CN" data-theme="light" data-font-size="md" data-line-height="normal" data-gender-scheme="classic">
 <head>
+<script type="importmap">{"imports":{"onnxruntime-web":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.mjs"}}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#B84A1E" />
@@ -4030,11 +4031,11 @@
       app.querySelectorAll('[data-piper-dl]').forEach((b) => b.addEventListener('click', async () => {
         const id = b.dataset.piperDl;
         try {
-          if (piperProg) piperProg.textContent = '正在下载语音包…';
+          if (piperProg) piperProg.textContent = '正在连接下载服务器…（首次需下载运行库+语音包，国内网络可能需要开启节点）';
           await PiperTTS.download(id, (p) => { if (piperProg && p && p.total) piperProg.textContent = `下载中 ${Math.round(p.loaded / p.total * 100)}%`; });
           if (piperProg) piperProg.textContent = '下载完成，之后离线可用';
           showToast('语音包下载完成');
-        } catch { if (piperProg) piperProg.textContent = '下载失败：请检查网络（可能需要开启节点）后重试'; }
+        } catch (err) { if (piperProg) piperProg.textContent = '下载失败：' + (err && err.message ? err.message : '网络不通') + '。请开启节点后重试。'; showToast('下载失败，请开节点重试'); }
         refreshPiperStates();
       }));
       app.querySelectorAll('[data-piper-use]').forEach((b) => b.addEventListener('click', async () => {
@@ -4047,7 +4048,7 @@
       }));
       app.querySelectorAll('[data-piper-test]').forEach((b) => b.addEventListener('click', async () => {
         try { await PiperTTS.speak('Guten Tag! Ich lerne Deutsch und möchte mich vorstellen.', b.dataset.piperTest); }
-        catch { showToast('试听失败：语音包可能未下载'); }
+        catch (err) { showToast('试听失败：' + (err && err.message ? err.message.slice(0,60) : '未知错误')); }
       }));
       app.querySelectorAll('[data-piper-del]').forEach((b) => b.addEventListener('click', async () => {
         try { await PiperTTS.remove(b.dataset.piperDel); showToast('已删除语音包'); } catch { showToast('删除失败'); }
