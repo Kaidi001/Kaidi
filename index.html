@@ -3484,7 +3484,7 @@
               <div class="form-group" style="margin:8px 0;"><label class="form-label">🔊 语音引擎</label><select class="select" id="set-engine"><option value="device" ${s.speechEngine!=='piper'?'selected':''}>📱 手机自带语音（离线）</option><option value="piper" ${s.speechEngine==='piper'?'selected':''}>Piper 本地真人语音（下载后离线）</option></select></div>
               <div class="muted" style="font-size:0.8rem;margin-bottom:6px;">Piper 语音包下载一次，之后离线使用；首次下载需联网。</div>
               <div class="form-group" style="margin:0;"><label class="form-label">📱 手机自带语音包选择（设备语音引擎时生效）</label><select class="select" id="set-voice"><option value="">自动优先选择 de-DE 语音</option>${deVoices.map((v)=>`<option value="${esc(v.voiceURI)}" ${s.speechVoiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
-              <div id="piper-voices" style="display:flex;flex-direction:column;gap:6px;">${PIPER_VOICES.map((v)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="flex:1;min-width:160px;">${esc(v.name)} <span class="muted">${esc(v.size)}</span></span><span class="muted" data-piper-state="${esc(v.id)}"></span><button class="btn btn-sm" data-piper-dl="${esc(v.id)}">下载</button><button class="btn btn-sm" data-piper-use="${esc(v.id)}">使用</button><button class="btn btn-sm" data-piper-test="${esc(v.id)}">试听</button><button class="btn btn-sm" data-piper-del="${esc(v.id)}">删除</button></div>`).join('')}</div>
+              <div id="piper-voices" style="display:flex;flex-direction:column;gap:6px;">${PIPER_VOICES.map((v)=>`<div data-piper-row="${esc(v.id)}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-radius:8px;border:1px solid transparent;"><span style="flex:1;min-width:160px;">${esc(v.name)} <span class="muted">${esc(v.size)}</span></span><span class="muted" data-piper-state="${esc(v.id)}"></span><button class="btn btn-sm" data-piper-dl="${esc(v.id)}">下载</button><button class="btn btn-sm" data-piper-use="${esc(v.id)}">使用</button><button class="btn btn-sm" data-piper-test="${esc(v.id)}">试听</button><button class="btn btn-sm" data-piper-del="${esc(v.id)}">删除</button></div>`).join('')}</div>
               <div class="muted" id="piper-progress" style="font-size:0.8rem;margin-top:4px;"></div></details>
             </div>
 
@@ -4024,7 +4024,15 @@
         const stored = await PiperTTS.stored();
         app.querySelectorAll('[data-piper-state]').forEach((el) => {
           const id = el.dataset.piperState;
-          el.textContent = state.settings.piperVoice === id ? '● 当前使用' : (stored.includes(id) ? '已下载' : '未下载');
+          const active = state.settings.piperVoice === id && state.settings.speechEngine === 'piper';
+          el.textContent = active ? '● 当前使用' : (stored.includes(id) ? '已下载' : '未下载');
+          el.style.color = active ? 'var(--accent)' : '';
+          el.style.fontWeight = active ? '700' : '';
+          const row = app.querySelector(`[data-piper-row="${id}"]`);
+          if (row) {
+            row.style.background = active ? 'rgba(255,150,60,.18)' : '';
+            row.style.borderColor = active ? 'var(--accent)' : 'transparent';
+          }
         });
       };
       if (app.querySelector('#piper-voices')) refreshPiperStates();
