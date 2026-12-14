@@ -3887,7 +3887,7 @@
       const vInp = app.querySelector('#vault-search');
       if (vInp) {
         let vComp = false, vTimer = null;
-        const triggerV = () => { clearTimeout(vTimer); vTimer = setTimeout(() => { ui.vaultFilter.query = vInp.value; filterVault(); refreshVaultResults(); }, 130); };
+        const triggerV = () => { clearTimeout(vTimer); vTimer = setTimeout(() => { ui.vaultFilter.query = vInp.value; filterVault(); refreshVaultResults(); }, 0); };
         vInp.addEventListener('compositionstart', () => { vComp = true; });
         vInp.addEventListener('compositionend', () => { vComp = false; triggerV(); });
         const vClr = app.querySelector('#vault-search-clear');
