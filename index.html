@@ -16,6 +16,57 @@
    wrongQuizIds / DIY 布局 / deletedAt 软删除墓碑；Git Trees API 取 sha + Raw API 拉取，
    支持「智能合并」与「完全覆盖」双模式。
 ================================================================================
+================================================================================
+【AI 交接说明 · HANDOVER】(2026-12-15)
+本说明只描述软件本身。读完即可无缝接手，无需向用户追问背景；
+用户的具体需求由他本人当面提出，不要从本说明推断他的偏好。
+================================================================================
+一、这是什么
+「德语宝典」：离线优先的德语知识库 PWA，由两个严格分离的部分组成：
+- 外壳（本文件）：纯前端单文件应用，零依赖、零构建，GitHub Pages 托管
+  （公开仓库 Kaidi001/Kaidi）。外壳出厂为空，零预置内容，这是设计不是 bug。
+- 数据包（两个 JSON，私有仓库 Kaidi001/KD123）：
+  deutsch-data.json = 百科知识库（约 383 条 / 45 格子 / 9 大板块）；
+  deutsch-vocab.json = 独立词仓（约 1514 词）。两库独立同步、互不影响。
+契合关系：外壳是引擎，数据包是燃料。改「学什么」只动数据包，
+改「怎么学/怎么用」只动外壳；新板块/新格子纯数据驱动，不需要改外壳代码。
+
+二、数据格式（百科条目 schema）
+{ id, cellId, templateId, title, level(A1-C2或跨级如A2-B1), tags, inflections,
+  mastery, fields{ rule, detail, table(二维数组), examples[{de,zh,note}],
+  pitfalls, pattern类字段 }, links, quiz[恰好2题{ q, options[4], answer(下标0-3),
+  explain }], srs, deletedAt }
+- cells 为无限层级树（id/parentId/name/icon/color/order/coreRule），数据驱动渲染。
+- examples.note 以「骨架·」/「替换零件·」开头时，外壳自动分组显示
+  「📄 骨架文章」/「🧩 替换模块」分隔线。
+- 词仓记录 schema：{ word, article, meaning, pos, level, freq, example }，
+  meaning 内含「（复数 -e）」类标注与「｜解析：」段，example 为「德语句。 中文。」。
+- 数据包 meta.handover 字段内有同一份说明的数据侧版本，单传数据包时读它。
+
+三、存储与同步语义（改同步代码前必读）
+- 本地 IndexedDB 四表：encyclopedia / vocabVault / userNotes / syncMeta。
+- 云端百科文件同时携带用户 App 状态（settings/focusArea/userNotes/
+  focusHistory/wrongQuizIds/homeModules/navConfig/stuckNav 及每条 updatedAt/srs）。
+  因此合并新内容必须以用户从 App 导出的最新文件为基底，
+  在旧基底上覆盖会丢失用户状态——这是不可逆错误。
+- 拉取分「合并/覆盖」：合并时 incoming.updatedAt >= 现有则整条替换
+  （重置该条 mastery/SRS）；文件条目无 updatedAt 时以拉取时刻打戳、incoming 胜。
+- 新设备首次使用必须先拉取合并，绝不能先上传（会覆盖云端）。
+- 推送前先查云端 head 是否已被 App 推送（分叉检测）；分叉就停下，
+  让用户导出最新文件作合并基底，不要硬推。
+- GitHub 账号 Kaidi001 为 Google 注册、无密码登录，只能用 API/连接器，
+  不要尝试浏览器账号密码登录。文件 >1MB 时 Contents API 不能内联读取。
+
+四、内容质量体系（维护数据时遵循）
+- 本库已完成两轮全量校准（盲审 + 逐条筛查 + 只修真问题），2026-12-15 收官。
+- 新增/修改条目后应单独走盲审：把条目 JSON 交另一 AI 按红线清单审核
+  （测验多解、解析字母错位、规则过度绝对化、翻译漏译、格支配、级别错配、
+  引号混用等），筛查属实后才修；不要全库重审。
+- 批量改动流程：备份 → 断言式替换（找不到原文就停）→ 校验
+  （条数不变、id 唯一、每条恰 2 题）→ 推送 → 读回验证 blob 一致。
+- 用户提供的源材料（PDF/文本）逐字复刻入庫，不做编辑性修正；
+  发现明显错误先报告、等用户决定。这一条是数据完整性要求，不是偏好。
+================================================================================
 -->
 <html lang="zh-CN" data-theme="light" data-font-size="md" data-line-height="normal" data-gender-scheme="classic">
 <head>
