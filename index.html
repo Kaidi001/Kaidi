@@ -3546,7 +3546,12 @@
       replaceNavState();
     });
 
+    const __scrollPos = {};
+    let __lastScrollKey = null;
+    function __scrollKey() { return [ui.view, ui.currentCellId || '', ui.view === 'entry' ? (ui.currentEntryId || '') : '', ui.view === 'search' ? (ui.searchQuery || '') : ''].join('|'); }
     function render() {
+      const __pm = document.getElementById('pane-main');
+      if (__pm && __lastScrollKey) __scrollPos[__lastScrollKey] = __pm.scrollTop;
       applyThemeAttributes();
       const splitMode = isSplitCapable() && (ui.view === 'cell' || ui.view === 'search');
       let mainHtml = '';
@@ -3572,6 +3577,9 @@
       renderQuickFab();
       bindEvents();
       syncNavHistory();
+      __lastScrollKey = __scrollKey();
+      const __saved = __scrollPos[__lastScrollKey];
+      if (__saved) { const __np = document.getElementById('pane-main'); if (__np) requestAnimationFrame(() => { __np.scrollTop = __saved; }); }
     }
 
     /* =========================================================================
