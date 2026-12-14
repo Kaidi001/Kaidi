@@ -3461,6 +3461,7 @@
             ? `<div style="text-align:center;padding:12px 0;"><h2 style="font-family:var(--font-serif);margin:0 0 8px;">${colorizeGenderHtml(esc(it.article ? `${it.article} ${it.word}` : it.word))}</h2><div style="font-size:1.18rem;font-weight:700;color:var(--accent);margin-bottom:8px;">${esc(it.meaning)}</div>${it.example ? `<div class="muted" style="margin-bottom:8px;">${esc(it.example)}</div>` : ''}<button class="btn btn-sm" data-speak="${esc(it.word)}">🔊 朗读</button></div>`
             : `<div><h3 style="font-family:var(--font-serif);margin:0 0 10px;">${esc(it.title)}</h3><div class="core-rule-card"><div class="core-rule-body">${renderSimpleMd(it.fields?.rule || '')}</div></div>${it.fields?.examples?.[0] ? `<div class="example-item"><div><div class="example-de">${esc(it.fields.examples[0].de)}</div><div class="example-zh">${esc(it.fields.examples[0].zh)}</div></div><button class="speak-btn" data-speak="${esc(it.fields.examples[0].de)}">🔊</button></div>` : ''}</div>`;
           footerHtml = `
+            <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button></div>
             <div class="flashcard-actions">
               <button class="fsrs-rate-btn r1" data-rate="1"><span>1 忘了</span><small>${prev[0]}</small></button>
               <button class="fsrs-rate-btn r2" data-rate="2"><span>2 模糊</span><small>${prev[1]}</small></button>
