@@ -3634,7 +3634,7 @@
         <div class="drawer-backdrop ${ui.drawerOpen ? 'open' : ''}" id="drawer-backdrop"></div>
         <div class="${wsClasses}">
           ${renderSidebarHtml()}
-          <main class="pane-main" id="pane-main">${mainHtml}</main>
+          <main class="pane-main" id="pane-main" ${ui.view === 'vault' ? 'style="padding-bottom:14px;overflow:hidden;"' : ''}>${mainHtml}</main>
           ${splitMode ? `<section class="pane-detail"><div class="pane-detail-toolbar"><span class="muted">${esc(getEntry(ui.currentEntryId)?.title || '详情阅读区')}</span><button class="mini-btn ${ui.readerFullscreen?'active':''}" id="btn-pane-full">${ui.readerFullscreen ? '退出沉浸全屏' : '⤢ 沉浸全屏'}</button></div><div class="pane-detail-scroll">${renderEntryDetail(getEntry(ui.currentEntryId))}</div></section>` : ''}
         </div>
         ${renderBottomBar()}`;
