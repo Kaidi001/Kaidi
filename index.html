@@ -1212,6 +1212,10 @@
       },
       async speak(text, voiceId) {
         const lib = await this.load();
+        if (this.currentVoice !== voiceId) {
+          if (lib.TtsSession) lib.TtsSession._instance = null;
+          this.currentVoice = voiceId;
+        }
         const session = new lib.TtsSession({
           voiceId,
           wasmPaths: {
