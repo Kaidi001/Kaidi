@@ -2984,7 +2984,7 @@
           if (!cur.head) cur.head = row; else cur.body.push(row);
         }
       }
-      const tableHtml = (head, body) => `<div class="table-wrap"><table class="data-table"><thead><tr>${(head || []).map((h) => `<th>${renderInlineMd(h, false)}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${renderInlineMd(c, true)}${isSpeakableCell(c) ? `<button class="inline-speak-btn" data-speak="${esc(c)}">🔊</button>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      const tableHtml = (head, body) => `<div class="table-wrap"><table class="data-table"><thead><tr>${(head || []).map((h) => `<th>${renderInlineMd(h, false)}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => { const seg = String(c ?? '').split('\n'); const main = seg[0]; const sub = seg.slice(1).join(' '); return `<td>${renderInlineMd(main, true)}${sub ? `<div style="font-size:0.82em;color:var(--muted);margin-top:2px;">${esc(sub)}</div>` : ''}${isSpeakableCell(main) ? `<button class="inline-speak-btn" data-speak="${esc(main)}">🔊</button>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
       if (groups.length === 1 && !groups[0].title) {
         return renderCollapsible(ent.id, 'table', '📊 对照矩阵（平板可横向滚动）', tableHtml(groups[0].head, groups[0].body));
       }
