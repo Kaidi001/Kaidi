@@ -4,10 +4,10 @@
   "description": "A1–C2 深度自学百科 & 2万词刷词仓",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#F6F2EA",
-  "theme_color": "#B84A1E",
+  "background_color": "#1C1A17",
+  "theme_color": "#1C1A17",
   "icons": [
     {
       "src": "./icon.svg",
