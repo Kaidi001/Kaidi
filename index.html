@@ -1020,7 +1020,7 @@
       vaultFilteredCache: [],
       study: {
         active: false, mode: 'quiz_dual', level: 'ALL', count: 20,
-        queue: [], index: 0, score: 0, answered: false, revealed: false, selectedOpt: null, spellChecked: false, dictChecked: false, dictSource: 'random'
+        queue: [], index: 0, score: 0, answered: false, revealed: false, selectedOpt: null, spellChecked: false, dictChecked: false, dictSource: 'random', dictRate: 1
       }
     };
 
@@ -1181,7 +1181,7 @@
         try { return (window.speechSynthesis?.getVoices() || []).filter((v) => /^de\b|^de[-_]/i.test(v.lang)); }
         catch { return []; }
       },
-      speak(rawText) {
+      speak(rawText, rateOverride) {
         const clean = cleanDeSpeech(rawText);
         if (!clean || !hasDe(clean)) { showToast('未检测到可朗读的德语文本'); return; }
         if (!window.speechSynthesis) { showToast('当前浏览器不支持朗读'); return; }
@@ -1192,7 +1192,7 @@
           const picked = vs.find((v) => v.voiceURI === state.settings.speechVoiceURI) || vs.find((v) => /^de[-_]DE/i.test(v.lang)) || vs[0];
           if (picked) u.voice = picked;
           u.lang = picked ? picked.lang : 'de-DE';
-          u.rate = Number(state.settings.speechRate) || 0.92;
+          u.rate = Number(rateOverride) || Number(state.settings.speechRate) || 0.92;
           u.pitch = Number(state.settings.speechPitch) || 1.0;
           window.speechSynthesis.speak(u);
         } catch { showToast('朗读启动失败'); }
@@ -3424,7 +3424,8 @@
           <div style="text-align:center;padding:14px 0;">
             <span class="badge badge-level">🎧 听写 ${ui.study.index+1}/${total}</span>
             <div class="muted" style="font-size:0.8rem;margin:8px 0;">来源：${esc(cur.src || '')} · 先听，再打字输入你听到的德语</div>
-            <button class="btn btn-primary" data-speak="${esc(cur.de)}" style="font-size:1.05rem;padding:12px 28px;">🔊 播放 / 重听</button>
+            <button class="btn btn-primary" id="btn-dict-play" style="font-size:1.05rem;padding:12px 28px;">🔊 播放 / 重听</button>
+            <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;align-items:center;"><span class="muted" style="font-size:0.8rem;">倍速</span>${[0.2,0.5,0.7,0.8,1].map((r) => `<button class="btn btn-sm ${ui.study.dictRate===r?'btn-primary':''}" data-dict-rate="${r}">${r}x</button>`).join('')}</div>
             <div style="max-width:560px;margin:16px auto 0;">
               <textarea class="textarea" id="dict-inp" rows="3" placeholder="在这里输入你听到的句子…" autocomplete="off" style="font-size:1.02rem;"></textarea>
               <div class="de-char-bar" style="justify-content:center;margin-top:8px;"><span class="muted" style="font-size:0.75rem;">德语字符</span>${['ä','ö','ü','ß','Ä','Ö','Ü'].map((ch) => `<button type="button" class="de-char-btn" data-insert-char="${ch}">${ch}</button>`).join('')}</div>
@@ -4041,6 +4042,8 @@
           render();
         }));
       });
+      app.querySelector('#btn-dict-play')?.addEventListener('click', () => { const cur = ui.study.queue[ui.study.index]; if (cur?.type === 'dict') Speech.speak(cur.de, ui.study.dictRate); });
+      app.querySelectorAll('[data-dict-rate]').forEach((b) => b.addEventListener('click', () => { ui.study.dictRate = Number(b.dataset.dictRate); render(); const cur = ui.study.queue[ui.study.index]; if (cur?.type === 'dict') Speech.speak(cur.de, ui.study.dictRate); }));
       app.querySelector('#btn-dict-chk')?.addEventListener('click', () => {
         const cur = ui.study.queue[ui.study.index];
         if (!cur || cur.type !== 'dict') return;
