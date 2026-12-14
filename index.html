@@ -1756,7 +1756,8 @@
         homeModules: state.homeModules,
         navConfig: state.navConfig,
         stuckNav: state.stuckNav,
-        settings: state.settings
+        settings: state.settings,
+        dictImports: (() => { try { return JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch { return []; } })()
       };
     }
 
@@ -1774,6 +1775,14 @@
         showToast('未识别到有效知识卡或词条'); return;
       }
 
+      // 0) 听写导入素材（随百科包同步，按名称合并）
+      if (Array.isArray(json?.dictImports) && json.dictImports.length) {
+        let local = [];
+        try { local = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
+        const byName = new Map(local.map((a) => [a.name, a]));
+        for (const a of json.dictImports) if (a?.name && Array.isArray(a.sentences)) byName.set(a.name, a);
+        localStorage.setItem('dictImports', JSON.stringify(Array.from(byName.values())));
+      }
       // 1) 格子（保留软删除 deletedAt 状态）
       if (mode === 'overwrite') {
         state.allEntriesMap.clear();
