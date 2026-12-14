@@ -3481,9 +3481,9 @@
             </div>
 
             <div class="form-group" style="margin:0;">
-              <label class="form-label">🎙️ Piper 本地语音包（下载一次，之后离线使用；首次下载需联网）</label>
+              <details><summary class="form-label" style="cursor:pointer;">🎙️ Piper 本地语音包（下载一次，之后离线使用；首次下载需联网）▸ 点开展开</summary>
               <div id="piper-voices" style="display:flex;flex-direction:column;gap:6px;">${PIPER_VOICES.map((v)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="flex:1;min-width:160px;">${esc(v.name)} <span class="muted">${esc(v.size)}</span></span><span class="muted" data-piper-state="${esc(v.id)}"></span><button class="btn btn-sm" data-piper-dl="${esc(v.id)}">下载</button><button class="btn btn-sm" data-piper-use="${esc(v.id)}">使用</button><button class="btn btn-sm" data-piper-test="${esc(v.id)}">试听</button><button class="btn btn-sm" data-piper-del="${esc(v.id)}">删除</button></div>`).join('')}</div>
-              <div class="muted" id="piper-progress" style="font-size:0.8rem;margin-top:4px;"></div>
+              <div class="muted" id="piper-progress" style="font-size:0.8rem;margin-top:4px;"></div></details>
             </div>
 
             <div class="form-group" style="margin:0;">
