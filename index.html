@@ -192,21 +192,21 @@
     }
 
     [data-theme="paper"] {
-      --bg: #EFE7D6;
-      --bg-elevated: #F8F3E6;
-      --bg-subtle: #E5DAC4;
-      --bg-hover: #DCD0B7;
-      --border: #CFC2A8;
-      --border-strong: #B5A486;
-      --text: #2A2318;
-      --text-secondary: #5C4F3C;
-      --text-muted: #84745B;
-      --accent: #9E3B16;
-      --accent-soft: #F3DEC9;
-      --accent-hover: #7E2E10;
-      --rule-bg: #F5E8C8;
-      --rule-border: #B87616;
-      --rule-text: #3E2808;
+      --bg: #DCE8D4;
+      --bg-elevated: #EDF3E6;
+      --bg-subtle: #CFDEC2;
+      --bg-hover: #C0D2AE;
+      --border: #AEC49C;
+      --border-strong: #8CA878;
+      --text: #1E2B18;
+      --text-secondary: #3E5234;
+      --text-muted: #63765A;
+      --accent: #2E6B34;
+      --accent-soft: #D3E6C8;
+      --accent-hover: #225528;
+      --rule-bg: #E2EFD2;
+      --rule-border: #5B8C4A;
+      --rule-text: #243A1A;
     }
 
     [data-gender-scheme="editorial"] {
@@ -2675,7 +2675,7 @@
     function renderTopbar() {
       const hb = state.settings.headerBanner || {};
       const fontMap = { serif: 'var(--font-serif)', sans: 'var(--font-sans)', rounded: 'var(--font-rounded)', mono: 'var(--font-mono)' };
-      const themeIcon = { system: '🌓', light: '☀️', paper: '📜', dark: '🌙' }[state.settings.theme] || '☀️';
+      const themeIcon = { system: '🌓', light: '☀️', paper: '🌿', dark: '🌙' }[state.settings.theme] || '☀️';
       return `
         <header class="topbar">
           <div class="topbar-inner">
@@ -3480,7 +3480,7 @@
           <div class="section-head"><h2 class="section-title">⚙️ 外观、FSRS、语音与 备份与基因 <span class="section-count">v${APP_VERSION} · ${storageMode === 'idb' ? 'IndexedDB 四表隔离' : '内存预览'}</span></h2></div>
           <div class="detail-sheet" style="display:flex;flex-direction:column;gap:14px;margin-bottom:16px;">
             <div class="grid-2">
-              <div class="form-group" style="margin:0;"><label class="form-label">主题配色</label><select class="select" id="set-theme"><option value="light" ${s.theme==='light'?'selected':''}>☀️ 暖米白纸质风</option><option value="paper" ${s.theme==='paper'?'selected':''}>📜 护眼仿古纸</option><option value="dark" ${s.theme==='dark'?'selected':''}>🌙 暖炭黑深色</option><option value="system" ${s.theme==='system'?'selected':''}>🌓 跟随系统</option></select></div>
+              <div class="form-group" style="margin:0;"><label class="form-label">主题配色</label><select class="select" id="set-theme"><option value="light" ${s.theme==='light'?'selected':''}>☀️ 暖米白纸质风</option><option value="paper" ${s.theme==='paper'?'selected':''}>🌿 护眼绿</option><option value="dark" ${s.theme==='dark'?'selected':''}>🌙 暖炭黑深色</option><option value="system" ${s.theme==='system'?'selected':''}>🌓 跟随系统</option></select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">字号大小</label><select class="select" id="set-font"><option value="sm" ${s.fontSize==='sm'?'selected':''}>紧凑 (小)</option><option value="md" ${s.fontSize==='md'?'selected':''}>标准 (中)</option><option value="lg" ${s.fontSize==='lg'?'selected':''}>平板舒适 (大)</option></select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">正文行距 (lineHeight)</label><select class="select" id="set-lh"><option value="compact" ${s.lineHeight==='compact'?'selected':''}>紧凑 (1.48)</option><option value="normal" ${s.lineHeight==='normal'?'selected':''}>标准 (1.66)</option><option value="relaxed" ${s.lineHeight==='relaxed'?'selected':''}>宽松护眼 (1.88)</option></select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">三性配色 (<span class="g-der">der</span> / <span class="g-die">die</span> / <span class="g-das">das</span>)</label><select class="select" id="set-gender"><option value="classic" ${s.genderScheme==='classic'?'selected':''}>经典蓝红绿</option><option value="editorial" ${s.genderScheme==='editorial'?'selected':''}>柔和编辑风</option><option value="contrast" ${s.genderScheme==='contrast'?'selected':''}>高对比无障碍</option></select></div>
