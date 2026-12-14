@@ -1176,6 +1176,50 @@
       return hasDe(s) && !/^(A1|A2|B1|B2|C1|C2|DE|AT|CH|Nom\.?|Akk\.?|Dat\.?|Gen\.?|Pl\.?|Sg\.?|FVG|vs\.?)$/i.test(s);
     }
 
+    const PIPER_VOICES = [
+      { id: 'de_DE-thorsten-medium', name: 'Thorsten 男声（标准）', size: '约63MB' },
+      { id: 'de_DE-thorsten-high', name: 'Thorsten 男声（高音质）', size: '约110MB' },
+      { id: 'de_DE-thorsten_emotional-medium', name: 'Thorsten 男声（情感版）', size: '约63MB' },
+      { id: 'de_DE-kerstin-low', name: 'Kerstin 女声', size: '约63MB' },
+      { id: 'de_DE-ramona-low', name: 'Ramona 女声', size: '约63MB' },
+      { id: 'de_DE-eva_k-x_low', name: 'Eva 女声（小体积）', size: '约20MB' },
+      { id: 'de_DE-karlsson-low', name: 'Karlsson 男声', size: '约63MB' },
+      { id: 'de_DE-pavoque-low', name: 'Pavoque 男声', size: '约63MB' },
+      { id: 'de_DE-mls-medium', name: 'MLS 多说话人', size: '约63MB' }
+    ];
+    const PiperTTS = {
+      lib: null, loading: null, audio: null,
+      async load() {
+        if (this.lib) return this.lib;
+        if (!this.loading) {
+          this.loading = import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/dist/piper-tts-web.js')
+            .then((m) => { this.lib = m; return m; })
+            .catch((e) => { this.loading = null; throw e; });
+        }
+        return this.loading;
+      },
+      async stored() {
+        try { const lib = await this.load(); return await lib.stored(); } catch { return []; }
+      },
+      async download(voiceId, onProgress) {
+        const lib = await this.load();
+        await lib.download(voiceId, onProgress);
+      },
+      async remove(voiceId) {
+        const lib = await this.load();
+        await lib.remove(voiceId);
+      },
+      async speak(text, voiceId) {
+        const lib = await this.load();
+        const wav = await lib.predict({ text, voiceId });
+        const url = URL.createObjectURL(wav);
+        if (this.audio) { this.audio.pause(); }
+        this.audio = new Audio(url);
+        this.audio.playbackRate = Number(state.settings.speechRate) || 0.92;
+        await this.audio.play();
+      }
+    };
+
     const Speech = {
       voices() {
         try { return (window.speechSynthesis?.getVoices() || []).filter((v) => /^de\b|^de[-_]/i.test(v.lang)); }
@@ -1184,6 +1228,16 @@
       speak(rawText) {
         const clean = cleanDeSpeech(rawText);
         if (!clean || !hasDe(clean)) { showToast('未检测到可朗读的德语文本'); return; }
+        if (state.settings.speechEngine === 'piper' && state.settings.piperVoice) {
+          PiperTTS.speak(clean, state.settings.piperVoice).catch(() => {
+            showToast('Piper 语音未就绪，已退回设备语音');
+            this.speakDevice(clean);
+          });
+          return;
+        }
+        this.speakDevice(clean);
+      },
+      speakDevice(clean) {
         if (!window.speechSynthesis) { showToast('当前浏览器不支持朗读'); return; }
         try {
           window.speechSynthesis.cancel();
@@ -3422,7 +3476,14 @@
               <div class="form-group" style="margin:0;"><label class="form-label">FSRS 目标保留率 (<span id="lbl-ret">${Math.round(s.requestRetention*100)}%</span>)</label><input type="range" min="0.80" max="0.97" step="0.01" value="${s.requestRetention}" id="set-ret" style="width:100%;" /></div>
               <div class="form-group" style="margin:0;"><label class="form-label">万词仓每日新词上限 (dailyNewCap)</label><select class="select" id="set-cap">${[20,30,50,100,200].map((n)=>`<option value="${n}" ${Number(s.dailyNewCap)===n?'selected':''}>每日 ${n} 新词</option>`).join('')}</select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">🔊 朗读语速 (<span id="lbl-rate">${Number(s.speechRate).toFixed(2)}x</span>)</label><input type="range" min="0.50" max="1.40" step="0.05" value="${s.speechRate}" id="set-rate" style="width:100%;" /></div>
+              <div class="form-group" style="margin:0;"><label class="form-label">🔊 语音引擎</label><select class="select" id="set-engine"><option value="device" ${s.speechEngine!=='piper'?'selected':''}>设备语音（离线）</option><option value="piper" ${s.speechEngine==='piper'?'selected':''}>Piper 本地真人语音（下载后离线）</option></select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">🔊 德语语音包选择 (speechVoiceURI)</label><select class="select" id="set-voice"><option value="">自动优先选择 de-DE 语音</option>${deVoices.map((v)=>`<option value="${esc(v.voiceURI)}" ${s.speechVoiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
+            </div>
+
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">🎙️ Piper 本地语音包（下载一次，之后离线使用；首次下载需联网）</label>
+              <div id="piper-voices" style="display:flex;flex-direction:column;gap:6px;">${PIPER_VOICES.map((v)=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span style="flex:1;min-width:160px;">${esc(v.name)} <span class="muted">${esc(v.size)}</span></span><span class="muted" data-piper-state="${esc(v.id)}"></span><button class="btn btn-sm" data-piper-dl="${esc(v.id)}">下载</button><button class="btn btn-sm" data-piper-use="${esc(v.id)}">使用</button><button class="btn btn-sm" data-piper-test="${esc(v.id)}">试听</button><button class="btn btn-sm" data-piper-del="${esc(v.id)}">删除</button></div>`).join('')}</div>
+              <div class="muted" id="piper-progress" style="font-size:0.8rem;margin-top:4px;"></div>
             </div>
 
             <div class="form-group" style="margin:0;">
@@ -3955,6 +4016,42 @@
       app.querySelector('#set-ret')?.addEventListener('input', async (e) => { state.settings.requestRetention = Number(e.target.value); const lb = document.getElementById('lbl-ret'); if (lb) lb.textContent = `${Math.round(state.settings.requestRetention * 100)}%`; await saveSettings(); });
       app.querySelector('#set-rate')?.addEventListener('input', async (e) => { state.settings.speechRate = Number(e.target.value); const lb = document.getElementById('lbl-rate'); if (lb) lb.textContent = `${state.settings.speechRate.toFixed(2)}x`; await saveSettings(); });
       app.querySelector('#set-voice')?.addEventListener('change', async (e) => { state.settings.speechVoiceURI = e.target.value; await saveSettings(); showToast('已保存德语语音包'); });
+      app.querySelector('#set-engine')?.addEventListener('change', async (e) => { state.settings.speechEngine = e.target.value; await saveSettings(); showToast(e.target.value === 'piper' ? '已切换 Piper 本地语音' : '已切换设备语音'); });
+      const piperProg = app.querySelector('#piper-progress');
+      const refreshPiperStates = async () => {
+        const stored = await PiperTTS.stored();
+        app.querySelectorAll('[data-piper-state]').forEach((el) => {
+          const id = el.dataset.piperState;
+          el.textContent = state.settings.piperVoice === id ? '● 当前使用' : (stored.includes(id) ? '已下载' : '未下载');
+        });
+      };
+      if (app.querySelector('#piper-voices')) refreshPiperStates();
+      app.querySelectorAll('[data-piper-dl]').forEach((b) => b.addEventListener('click', async () => {
+        const id = b.dataset.piperDl;
+        try {
+          if (piperProg) piperProg.textContent = '正在下载语音包…';
+          await PiperTTS.download(id, (p) => { if (piperProg && p && p.total) piperProg.textContent = `下载中 ${Math.round(p.loaded / p.total * 100)}%`; });
+          if (piperProg) piperProg.textContent = '下载完成，之后离线可用';
+          showToast('语音包下载完成');
+        } catch { if (piperProg) piperProg.textContent = '下载失败：请检查网络（可能需要开启节点）后重试'; }
+        refreshPiperStates();
+      }));
+      app.querySelectorAll('[data-piper-use]').forEach((b) => b.addEventListener('click', async () => {
+        state.settings.piperVoice = b.dataset.piperUse;
+        state.settings.speechEngine = 'piper';
+        await saveSettings();
+        const eng = app.querySelector('#set-engine'); if (eng) eng.value = 'piper';
+        showToast('已设为当前语音');
+        refreshPiperStates();
+      }));
+      app.querySelectorAll('[data-piper-test]').forEach((b) => b.addEventListener('click', async () => {
+        try { await PiperTTS.speak('Guten Tag! Ich lerne Deutsch und möchte mich vorstellen.', b.dataset.piperTest); }
+        catch { showToast('试听失败：语音包可能未下载'); }
+      }));
+      app.querySelectorAll('[data-piper-del]').forEach((b) => b.addEventListener('click', async () => {
+        try { await PiperTTS.remove(b.dataset.piperDel); showToast('已删除语音包'); } catch { showToast('删除失败'); }
+        refreshPiperStates();
+      }));
       app.querySelector('#set-ai-tpl')?.addEventListener('change', async (e) => { state.settings.aiPromptTemplate = e.target.value; await saveSettings(); showToast('问 AI 提示词模板已保存'); });
       app.querySelector('#btn-reset-aitpl')?.addEventListener('click', async () => { state.settings.aiPromptTemplate = DEFAULT_AI_PROMPT; await saveSettings(); render(); showToast('已恢复默认提示词模板'); });
       app.querySelector('#btn-set-banner')?.addEventListener('click', openHeaderBannerModal);
