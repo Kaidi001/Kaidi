@@ -1500,36 +1500,6 @@
       render();
     }
 
-    async function generate20kStressVocab() {
-      const seeds = [
-        { word: 'Entscheidung', article: 'die', meaning: '决定，决议', pos: 'Nomen', level: 'B1' },
-        { word: 'Verantwortung', article: 'die', meaning: '责任，担当', pos: 'Nomen', level: 'B2' },
-        { word: 'Bahnhof', article: 'der', meaning: '火车站', pos: 'Nomen', level: 'A1' },
-        { word: 'Gesetz', article: 'das', meaning: '法律，法规', pos: 'Nomen', level: 'B2' },
-        { word: 'Wissenschaft', article: 'die', meaning: '科学，学术', pos: 'Nomen', level: 'C1' },
-        { word: 'vereinbaren', article: '', meaning: '约定，商定', pos: 'Verb', level: 'B1' },
-        { word: 'gewährleisten', article: '', meaning: '保障，确保', pos: 'Verb', level: 'C1' },
-        { word: 'unverzichtbar', article: '', meaning: '不可或缺的', pos: 'Adjektiv', level: 'C2' },
-        { word: 'allerdings', article: '', meaning: '不过，诚然', pos: 'Adverb', level: 'B2' }
-      ];
-      const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-      const list = [];
-      for (let i = 0; i < 20000; i++) {
-        const s = seeds[i % seeds.length];
-        const tier = Math.floor(i / seeds.length);
-        list.push({
-          id: `stress20k_${i + 1}`,
-          word: tier === 0 ? s.word : `${s.word}-${tier}`,
-          article: s.article,
-          meaning: tier === 0 ? s.meaning : `${s.meaning} (#${i + 1})`,
-          pos: s.pos,
-          level: levels[Math.min(5, Math.floor(i / 3334))],
-          freq: i + 1
-        });
-      }
-      await importVocabRecords(list);
-    }
-
     /* =========================================================================
        8. 双轨刷题 & 动态干扰项抽取 & FSRS 复习引擎
        ========================================================================= */
@@ -2413,7 +2383,6 @@
             <input type="file" id="imp-vocab-file" accept=".json,.csv,.tsv,.txt" class="input" style="margin-bottom:10px;" />
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" id="btn-run-imp-vocab">导入词表到万词仓</button>
-              <button class="btn btn-sm" id="btn-run-stress-20k">⚡ 生成 20,000 词性能压测包</button>
             </div>
           </div>`,
         footerHtml: `<button class="btn" data-close-modal>关闭</button>`,
@@ -2435,7 +2404,6 @@
               closeModal(); await importVocabRecords(recs);
             } catch (e) { showToast(`词表解析失败：${e.message}`); }
           });
-          root.querySelector('#btn-run-stress-20k').addEventListener('click', async () => { closeModal(); await generate20kStressVocab(); });
         }
       });
     }
@@ -2910,7 +2878,6 @@
             <p class="muted" style="margin:0 0 12px;">支持平板横竖屏自适应全屏、20,000+ 独立词仓、全套可视化编辑与极致 DIY 支配：</p>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" id="btn-home-import">📥 导入百科 JSON / 词表</button>
-              <button class="btn btn-sm" id="btn-home-stress20k">⚡ 生成 20,000 词压测包</button>
               <button class="btn btn-sm" id="btn-home-sync">☁️ GitHub 双库同步</button>
               <button class="btn btn-sm" id="btn-home-newcard">+ 新建卡片</button>
             </div>
@@ -3789,7 +3756,6 @@
 
       // 首页与 DIY 模块操作
       app.querySelector('#btn-home-import')?.addEventListener('click', openImportModal);
-      app.querySelector('#btn-home-stress20k')?.addEventListener('click', generate20kStressVocab);
       app.querySelector('#btn-home-sync')?.addEventListener('click', openGitHubSyncModal);
       app.querySelector('#btn-home-newcard')?.addEventListener('click', () => openEntryEditorModal());
       app.querySelector('#btn-home-new')?.addEventListener('click', () => openEntryEditorModal());
