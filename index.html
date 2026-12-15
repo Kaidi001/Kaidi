@@ -740,11 +740,24 @@
        10. 底部导航、悬浮快记、德语字符条、编辑器选项卡与模态框
        ========================================================================= */
     .bottom-bar { display: none; flex-shrink: 0; background: var(--bg-elevated); border-top: 1px solid var(--border); padding: 4px calc(6px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(6px + var(--safe-left)); }
-    .bottom-bar-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+    .bottom-bar-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
     .nav-tab { min-height: 48px; border-radius: var(--radius-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.72rem; color: var(--text-muted); }
     .nav-tab .nav-ico { font-size: 1.1rem; line-height: 1; }
     .nav-tab.active { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
 
+    .chunk-group { margin-bottom: 18px; }
+    .chunk-head { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px; font-weight: 800; font-size: 1rem; color: var(--text); }
+    .chunk-skel-block { background: var(--rule-bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-md); padding: 16px; margin-bottom: 10px; }
+    .chunk-skel { display: flex; align-items: flex-start; gap: 10px; font-family: var(--font-serif); font-size: 1.45rem; font-weight: 800; line-height: 1.45; }
+    .chunk-slot { color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
+    .chunk-skel-zh { margin-top: 8px; font-size: 1.02rem; color: var(--text-secondary); }
+    .chunk-lock { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+    .chunk-ex-block { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 16px; }
+    .chunk-ex { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .chunk-ex:last-child { border-bottom: none; }
+    .chunk-ex-de { font-size: 1.08rem; line-height: 1.55; }
+    .chunk-part { color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
+    .chunk-ex-zh { margin-top: 3px; color: var(--muted); font-size: 0.92rem; }
     .fab-quick { position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(18px + var(--safe-bottom)); z-index: 50; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: var(--text-inverse); font-size: 1.6rem; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); }
     @media (max-width: 899px) { .fab-quick { bottom: calc(70px + var(--safe-bottom)); } }
 
@@ -824,6 +837,7 @@
     const DEFAULT_NAV_CONFIG = {
       home: { icon: '🏠', label: '首页 · 攻坚区', short: '首页' },
       vault: { icon: '⚡', label: '万词刷词仓 (2万词)', short: '万词仓' },
+      chunks: { icon: '🧱', label: '语块库', short: '语块' },
       study: { icon: '🎯', label: '刷题 / FSRS', short: '刷题' },
       search: { icon: '🔎', label: '全局搜索', short: '百科' },
       settings: { icon: '⚙️', label: '设置 · 同步 · 基因', short: '设置' }
@@ -1019,6 +1033,9 @@
       searchTpl: '',
       listPage: 1,
       patternInputs: {},
+      chunkOpen: null,
+      chunkCatOpen: null,
+      chunkQuery: '',
       vaultFilter: { query: '', level: 'ALL', pos: 'ALL', freq: 'ALL', page: 1, pageSize: 100 },
       vaultFilteredCache: [],
       study: {
@@ -2616,7 +2633,7 @@
     }
 
     function openNavConfigModal() {
-      const keys = ['home', 'vault', 'study', 'search', 'settings'];
+      const keys = ['home', 'vault', 'chunks', 'study', 'search', 'settings'];
       openModal({
         title: '🎨 自定义侧边栏与底栏名称、图标',
         bodyHtml: keys.map((k) => {
@@ -2720,6 +2737,7 @@
           <div class="sidebar-scroll">
             <button class="side-nav-item ${ui.view==='home'?'active':''}" data-nav="home"><span>${esc(state.navConfig.home.icon)} ${esc(state.navConfig.home.label)}</span><span class="badge">${state.entries.length}</span></button>
             <button class="side-nav-item ${ui.view==='vault'?'active':''}" data-nav="vault"><span>${esc(state.navConfig.vault.icon)} ${esc(state.navConfig.vault.label)}</span><span class="badge">${vBadge}</span></button>
+            <button class="side-nav-item ${ui.view==='chunks'?'active':''}" data-nav="chunks"><span>${esc((state.navConfig.chunks || DEFAULT_NAV_CONFIG.chunks).icon)} ${esc((state.navConfig.chunks || DEFAULT_NAV_CONFIG.chunks).label)}</span><span class="badge">${state.entries.filter((e) => (e.tags || []).includes('type:chunk')).length}</span></button>
             <button class="side-nav-item ${ui.view==='study'?'active':''}" data-nav="study"><span>${esc(state.navConfig.study.icon)} ${esc(state.navConfig.study.label)}</span></button>
             <button class="side-nav-item ${ui.view==='search'?'active':''}" data-nav="search"><span>${esc(state.navConfig.search.icon)} ${esc(state.navConfig.search.label)}</span></button>
             <button class="side-nav-item ${ui.view==='settings'?'active':''}" data-nav="settings"><span>${esc(state.navConfig.settings.icon)} ${esc(state.navConfig.settings.label)}</span></button>
@@ -3503,8 +3521,75 @@
         </div>`;
     }
 
+    function renderChunksView() {
+      const chunks = state.entries.filter((e) => !e.deletedAt && ((e.tags || []).includes('type:chunk') || String(e.cellId || '').startsWith('cell_chunks')));
+      if (!chunks.length) return `<div class="empty-state" style="padding:32px 16px;text-align:center;"><div style="font-size:2rem;">🧱</div><h3>语块库还是空的</h3><p class="muted">拉取最新知识包后，语块会出现在这里。</p></div>`;
+      const skelHtml = (pat) => esc(pat || '').replace(/\{([^}]+)\}/g, '<span class="chunk-slot">{$1}</span>');
+      const skelSpeak = (pat) => String(pat || '').replace(/\{[^}]+\}/g, ' … ');
+      // 例句中把零件（槽位填充项）标出来：按 patternOptions 的 de 原文定位，长零件优先，避免重叠误标
+      const exHtml = (ex, f) => {
+        const text = String((ex && ex.de) || '');
+        const parts = [];
+        const opts = (f && f.patternOptions) || {};
+        Object.values(opts).forEach((arr) => (arr || []).forEach((o) => { if (o && o.de) parts.push(String(o.de)); }));
+        const spans = [];
+        parts.sort((a, b) => b.length - a.length).forEach((p) => {
+          let i = text.indexOf(p);
+          while (i !== -1) {
+            if (!spans.some((s) => i < s[1] && i + p.length > s[0])) spans.push([i, i + p.length]);
+            i = text.indexOf(p, i + p.length);
+          }
+        });
+        if (!spans.length) return esc(text);
+        spans.sort((a, b) => a[0] - b[0]);
+        let html = '', pos = 0;
+        spans.forEach(([a, b]) => { html += esc(text.slice(pos, a)) + '<span class="chunk-part">' + esc(text.slice(a, b)) + '</span>'; pos = b; });
+        return html + esc(text.slice(pos));
+      };
+      const CATS = [
+        ['社交与协商', '跟熟人/朋友打交道：寒暄、约人、提议、赞同/拒绝、敲定时间地点'],
+        ['表达与论证', '输出完整内容：讲经历、举例子、比优缺点、表态、总结'],
+        ['正式与办事', '对外/对机构办正事：正式邮件、请假致歉、改期、咨询、将来的租房/看病/职场沟通'],
+        ['万能逻辑与信号', '跨场景通用粘合剂：因果/让步/目的/条件句法骨架 + 转折/隐性否定/高频功能动词']
+      ];
+      const catOf = (e) => { const t = (e.tags || []).find((x) => String(x).startsWith('cat:')); return t ? String(t).slice(4) : '社交与协商'; };
+      const q = String(ui.chunkQuery || '').trim().toLowerCase();
+      const matchQ = (e) => !q || JSON.stringify([e.title, e.fields && e.fields.pattern, e.fields && e.fields.patternZh, (e.fields && e.fields.examples || []).map((x) => x.de + x.zh).join(' ')]).toLowerCase().includes(q);
+      const groupHtml = (e) => {
+        const f = e.fields || {};
+        const open = q ? true : (ui.chunkOpen === e.id);
+        return `<section class="chunk-group">
+          <button class="chunk-head" data-chunk-toggle="${esc(e.id)}"><span>${esc(e.title)}</span><span>${open ? '▾' : '▸'}</span></button>
+          ${open ? `
+          <div class="chunk-skel-block">
+            <div class="chunk-skel"><span style="flex:1;">${skelHtml(f.pattern)}</span><button class="speak-btn" data-speak="${esc(skelSpeak(f.pattern))}" title="只念骨架">🔊</button></div>
+            ${f.patternZh ? `<div class="chunk-skel-zh">${esc(f.patternZh)}</div>` : ''}
+            ${f.rule ? `<div class="chunk-lock">🔒 锁死点：${renderInlineMd(f.rule, false)}</div>` : ''}
+          </div>
+          <div class="chunk-ex-block">
+            ${(f.examples || []).map((ex) => `<div class="chunk-ex"><div style="flex:1;"><div class="chunk-ex-de">${exHtml(ex, f)}</div>${ex.zh ? `<div class="chunk-ex-zh">${esc(ex.zh)}</div>` : ''}</div><button class="speak-btn" data-speak="${esc(ex.de)}" title="念整句">🔊</button></div>`).join('')}
+          </div>` : ''}
+        </section>`;
+      };
+      const sorted = chunks.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      let body = '';
+      CATS.forEach(([name, desc], ci) => {
+        const list = sorted.filter((e) => catOf(e) === name && matchQ(e));
+        if (!list.length) return;
+        const catOpen = q ? true : (ui.chunkCatOpen === null ? ci === 0 : ui.chunkCatOpen === name);
+        body += `<section style="margin-bottom:22px;">
+          <button class="chunk-head" data-chunk-cat="${esc(name)}" style="font-size:1.15rem;"><span>${ci + 1}. ${esc(name)} <span class="muted" style="font-size:0.85rem;font-weight:600;">${list.length} 组</span></span><span>${catOpen ? '▾' : '▸'}</span></button>
+          <p class="muted" style="margin:0 4px 10px;font-size:0.9rem;">${esc(desc)}</p>
+          ${catOpen ? list.map(groupHtml).join('') : ''}
+        </section>`;
+      });
+      if (!body) body = '<p class="muted" style="padding:16px 4px;">没有匹配的语块。</p>';
+      return `<h2 style="margin:4px 0 4px;">🧱 语块库</h2><p class="muted" style="margin:0 0 10px;">骨架先蹦出来，零部件后填。共 ${chunks.length} 组。</p>
+      <input class="input" id="chunk-search" placeholder="🔍 搜语块（中文或德语）…" value="${esc(ui.chunkQuery || '')}" style="width:100%;margin-bottom:16px;" />` + body;
+    }
+
     function renderBottomBar() {
-      const tabs = ['home', 'vault', 'study', 'settings'].map((id) => ({
+      const tabs = ['home', 'vault', 'chunks', 'study', 'settings'].map((id) => ({
         id, ico: (state.navConfig[id] || DEFAULT_NAV_CONFIG[id]).icon, lb: (state.navConfig[id] || DEFAULT_NAV_CONFIG[id]).short
       }));
       return `<nav class="bottom-bar"><div class="bottom-bar-inner">${tabs.map((t) => `<button class="nav-tab ${ui.view===t.id?'active':''}" data-nav="${t.id}"><span class="nav-ico">${t.ico}</span><span>${t.lb}</span></button>`).join('')}</div></nav>`;
@@ -3603,6 +3688,7 @@
       if (ui.view === 'home') mainHtml = renderHomeView();
       else if (ui.view === 'cell' || ui.view === 'search') mainHtml = renderCellOrSearchList();
       else if (ui.view === 'entry') mainHtml = renderEntryDetail(getEntry(ui.currentEntryId));
+      else if (ui.view === 'chunks') mainHtml = renderChunksView();
       else if (ui.view === 'vault') mainHtml = renderVaultView();
       else if (ui.view === 'study') mainHtml = renderStudyView();
       else if (ui.view === 'settings') mainHtml = renderSettingsView();
@@ -3743,6 +3829,10 @@
         if (ui.view === 'vault') filterVault();
         render();
       }));
+      app.querySelectorAll('[data-chunk-cat]').forEach((b) => b.addEventListener('click', () => { ui.chunkCatOpen = ui.chunkCatOpen === b.dataset.chunkCat ? '' : b.dataset.chunkCat; render(); }));
+      const chunkSearch = app.querySelector('#chunk-search');
+      if (chunkSearch) chunkSearch.addEventListener('input', () => { ui.chunkQuery = chunkSearch.value; const pos = chunkSearch.selectionStart; render(); const el = document.querySelector('#chunk-search'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } });
+      app.querySelectorAll('[data-chunk-toggle]').forEach((b) => b.addEventListener('click', () => { ui.chunkOpen = ui.chunkOpen === b.dataset.chunkToggle ? '' : b.dataset.chunkToggle; render(); }));
       app.querySelectorAll('[data-tree-toggle]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const id = b.dataset.treeToggle; if (ui.expandedTreeIds.has(id)) ui.expandedTreeIds.delete(id); else ui.expandedTreeIds.add(id); render(); }));
       app.querySelectorAll('[data-open-cell]').forEach((b) => b.addEventListener('click', () => {
         ui.currentCellId = b.dataset.openCell; ui.view = 'cell'; ui.listPage = 1; ui.drawerOpen = false;
