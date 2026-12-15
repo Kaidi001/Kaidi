@@ -3575,7 +3575,7 @@
         const f = e.fields || {};
         const open = q ? true : (ui.chunkOpen === e.id);
         const tm = String(e.title || '').match(/^(\d+)\s*(.*)$/);
-        const rowTitle = tm ? `<span class="chunk-row-no">${esc(tm[1])}</span><span>${esc(tm[2])}</span>` : `<span>${esc(e.title)}</span>`;
+        const rowTitle = tm ? `<span class="chunk-row-no">•</span><span>${esc(tm[2])}</span>` : `<span class="chunk-row-no">•</span><span>${esc(e.title)}</span>`;
         return `<section class="chunk-group">
           <button class="chunk-head${open ? ' open' : ''}" data-chunk-toggle="${esc(e.id)}"><span class="chunk-row-title">${rowTitle}</span><span class="chunk-row-arrow">${open ? '▾' : '▸'}</span></button>
           ${open ? `
