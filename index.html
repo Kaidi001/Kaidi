@@ -3759,12 +3759,21 @@
 
     // 滑杆只拖圆点：点轨道不跳值，只有按住圆点（24px 触摸容差）拖动才改值。
     // 全局委托覆盖所有 input[type=range]（设置页保留率/语速及将来新增的）。
-    // 相对位移拖动（按下点为基准），抓圆点边缘也不跳；touch-action:pan-y 保留纵向滚页。
+    // 安卓 Chrome 原生 range 点轨道跳值发生在浏览器手势层，pointerdown preventDefault 拦不住，
+    // 因此三层防御：① pointerdown/touchstart/mousedown 捕获阶段拦截；② 值守卫——
+    // 记录每个滑杆的合法值，非拖动/非键盘引起的 input/change 一律回滚并截断，
+    // 应用层 handler 根本收不到，设置不会被改；③ 相对位移拖动，抓圆点边缘也不跳。
     let __rangeDrag = null;
+    let __rangeApplying = false; // 本代码拖动中主动设值派发 input 时放行
+    let __rangeKeyboard = null;  // {el, until} 键盘方向键调整放行窗口
+    const __rangeLegit = new WeakMap(); // el -> 合法值
+    const __rangeTainted = new WeakSet(); // 刚回滚过非法 input 的滑杆，其随后 change 一并吞掉
+    const __rangeSnapshot = (el) => { if (!__rangeLegit.has(el)) __rangeLegit.set(el, Number(el.value)); };
     const __rangeThumbHit = (el, clientX) => {
       const rect = el.getBoundingClientRect();
       if (!rect.width) return false;
-      const min = Number(el.min || 0), max = Number(el.max || 100), val = Number(el.value);
+      const min = Number(el.min || 0), max = Number(el.max || 100);
+      const val = __rangeLegit.has(el) ? __rangeLegit.get(el) : Number(el.value);
       const ratio = max > min ? Math.min(1, Math.max(0, (val - min) / (max - min))) : 0;
       const thumbR = 12; // 原生圆点半径近似值
       const center = rect.left + thumbR + ratio * Math.max(0, rect.width - thumbR * 2);
@@ -3773,17 +3782,53 @@
     const __rangeDragStart = (e) => {
       const el = e.target.closest?.('input[type="range"]');
       if (!el) return;
+      __rangeSnapshot(el); // 原生跳值前先记下合法值
+      const x = e.clientX ?? e.touches?.[0]?.clientX ?? e.changedTouches?.[0]?.clientX;
       // 拦下原生行为：点轨道不跳值，按圆点改走下面的相对拖动
       e.preventDefault();
       e.stopPropagation();
-      if (__rangeDrag || !__rangeThumbHit(el, e.clientX)) return;
+      e.stopImmediatePropagation?.();
+      if (__rangeDrag || x === undefined || !__rangeThumbHit(el, x)) return;
       const rect = el.getBoundingClientRect();
-      __rangeDrag = { el, pointerId: e.pointerId ?? 'mouse', startX: e.clientX, startVal: Number(el.value), trackW: Math.max(1, rect.width - 24) };
+      __rangeDrag = { el, pointerId: e.pointerId ?? 'mouse', startX: x, startVal: __rangeLegit.get(el), trackW: Math.max(1, rect.width - 24) };
       try { el.focus({ preventScroll: true }); } catch { try { el.focus(); } catch {} }
-      try { el.setPointerCapture?.(e.pointerId); } catch {}
+      if (e.pointerId !== undefined) { try { el.setPointerCapture?.(e.pointerId); } catch {} }
     };
     document.addEventListener('pointerdown', __rangeDragStart, true);
-    if (!window.PointerEvent) document.addEventListener('mousedown', __rangeDragStart, true);
+    document.addEventListener('touchstart', __rangeDragStart, { capture: true, passive: false });
+    document.addEventListener('mousedown', __rangeDragStart, true);
+    document.addEventListener('focusin', (e) => {
+      const el = e.target.closest?.('input[type="range"]');
+      if (el) __rangeSnapshot(el);
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      const el = e.target.closest?.('input[type="range"]');
+      if (!el) return;
+      __rangeSnapshot(el);
+      if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key)) {
+        __rangeKeyboard = { el, until: Date.now() + 1000 };
+      }
+    }, true);
+    // 值守卫：合法来源只有本代码拖动（__rangeApplying）和键盘调整窗口内；
+    // 其余（点轨道、轨道拖动、原生手势跳值）一律回滚到合法值并截断事件。
+    const __rangeGuard = (e) => {
+      const el = e.target.closest?.('input[type="range"]');
+      if (!el) return;
+      if (__rangeApplying) { __rangeLegit.set(el, Number(el.value)); return; }
+      if (__rangeKeyboard && __rangeKeyboard.el === el && Date.now() <= __rangeKeyboard.until) {
+        __rangeLegit.set(el, Number(el.value)); return;
+      }
+      const legit = __rangeLegit.has(el) ? __rangeLegit.get(el) : Number(el.defaultValue || el.value);
+      if (Number(el.value) !== legit || (e.type === 'change' && __rangeTainted.has(el))) {
+        el.value = legit;
+        if (e.type === 'input') __rangeTainted.add(el); else __rangeTainted.delete(el);
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation?.();
+      }
+    };
+    document.addEventListener('input', __rangeGuard, true);
+    document.addEventListener('change', __rangeGuard, true);
     document.addEventListener('pointermove', (e) => {
       const d = __rangeDrag;
       if (!d || (d.pointerId !== 'mouse' && e.pointerId !== d.pointerId)) return;
@@ -3797,17 +3842,24 @@
       val = Math.min(max, Math.max(min, val));
       if (val !== Number(el.value)) {
         el.value = val;
-        el.dispatchEvent(new Event('input', { bubbles: true }));
+        __rangeApplying = true;
+        try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { __rangeApplying = false; }
       }
     }, true);
     const __rangeDragEnd = (e) => {
       const d = __rangeDrag;
       if (!d || (d.pointerId !== 'mouse' && e.pointerId !== undefined && e.pointerId !== d.pointerId)) return;
       __rangeDrag = null;
-      if (Number(d.el.value) !== d.startVal) d.el.dispatchEvent(new Event('change', { bubbles: true }));
+      __rangeLegit.set(d.el, Number(d.el.value));
+      if (Number(d.el.value) !== d.startVal) {
+        __rangeApplying = true;
+        try { d.el.dispatchEvent(new Event('change', { bubbles: true })); } finally { __rangeApplying = false; }
+      }
     };
     document.addEventListener('pointerup', __rangeDragEnd, true);
     document.addEventListener('pointercancel', __rangeDragEnd, true);
+    document.addEventListener('touchend', __rangeDragEnd, true);
+    document.addEventListener('touchcancel', __rangeDragEnd, true);
     document.addEventListener('click', (e) => {
       const btn = e.target.closest?.('[data-insert-char]');
       if (!btn) return;
