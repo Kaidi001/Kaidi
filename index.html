@@ -3596,7 +3596,7 @@
         if (!list.length) return;
         const catOpen = q ? true : (ui.chunkCatOpen === name);
         body += `<section class="chunk-cat">
-          <button class="chunk-cat-head" data-chunk-cat="${esc(name)}"><span class="chunk-cat-title"><span class="chunk-cat-no">${ci + 1}</span>${esc(name)}<span class="chunk-cat-count">${list.length} 组</span></span><span class="chunk-cat-arrow">${catOpen ? '▾' : '▸'}</span></button>
+          <button class="chunk-cat-head" data-chunk-cat="${esc(name)}"><span class="chunk-cat-title">${esc(name)}<span class="chunk-cat-count">${list.length} 组</span></span><span class="chunk-cat-arrow">${catOpen ? '▾' : '▸'}</span></button>
           <p class="chunk-cat-desc">${esc(desc)}</p>
           ${catOpen ? `<div class="chunk-list">${list.map(groupHtml).join('')}</div>` : ''}
         </section>`;
