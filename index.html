@@ -782,6 +782,8 @@
     .input, .select, .textarea { width: 100%; min-height: 36px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--bg); color: var(--text); font-size: 0.91rem; }
     .textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
     .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="range"] { touch-action: pan-y; cursor: grab; }
+    input[type="range"]:active { cursor: grabbing; }
 
     .editor-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .sub-box { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); margin-bottom: 8px; }
@@ -3754,6 +3756,58 @@
       if (e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && ['text','search',''].includes(e.target.type)))) lastFocusedInput = e.target;
     });
     document.addEventListener('mousedown', (e) => { if (e.target.closest?.('[data-insert-char]')) e.preventDefault(); });
+
+    // 滑杆只拖圆点：点轨道不跳值，只有按住圆点（24px 触摸容差）拖动才改值。
+    // 全局委托覆盖所有 input[type=range]（设置页保留率/语速及将来新增的）。
+    // 相对位移拖动（按下点为基准），抓圆点边缘也不跳；touch-action:pan-y 保留纵向滚页。
+    let __rangeDrag = null;
+    const __rangeThumbHit = (el, clientX) => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width) return false;
+      const min = Number(el.min || 0), max = Number(el.max || 100), val = Number(el.value);
+      const ratio = max > min ? Math.min(1, Math.max(0, (val - min) / (max - min))) : 0;
+      const thumbR = 12; // 原生圆点半径近似值
+      const center = rect.left + thumbR + ratio * Math.max(0, rect.width - thumbR * 2);
+      return Math.abs(clientX - center) <= 24;
+    };
+    const __rangeDragStart = (e) => {
+      const el = e.target.closest?.('input[type="range"]');
+      if (!el) return;
+      // 拦下原生行为：点轨道不跳值，按圆点改走下面的相对拖动
+      e.preventDefault();
+      e.stopPropagation();
+      if (__rangeDrag || !__rangeThumbHit(el, e.clientX)) return;
+      const rect = el.getBoundingClientRect();
+      __rangeDrag = { el, pointerId: e.pointerId ?? 'mouse', startX: e.clientX, startVal: Number(el.value), trackW: Math.max(1, rect.width - 24) };
+      try { el.focus({ preventScroll: true }); } catch { try { el.focus(); } catch {} }
+      try { el.setPointerCapture?.(e.pointerId); } catch {}
+    };
+    document.addEventListener('pointerdown', __rangeDragStart, true);
+    if (!window.PointerEvent) document.addEventListener('mousedown', __rangeDragStart, true);
+    document.addEventListener('pointermove', (e) => {
+      const d = __rangeDrag;
+      if (!d || (d.pointerId !== 'mouse' && e.pointerId !== d.pointerId)) return;
+      const el = d.el;
+      const min = Number(el.min || 0), max = Number(el.max || 100);
+      const step = Number(el.step) > 0 ? Number(el.step) : 1;
+      let raw = d.startVal + ((e.clientX - d.startX) / d.trackW) * (max - min);
+      raw = Math.min(max, Math.max(min, raw));
+      let val = min + Math.round((raw - min) / step) * step;
+      val = Number(val.toFixed(Math.max(0, (String(step).split('.')[1] || '').length)));
+      val = Math.min(max, Math.max(min, val));
+      if (val !== Number(el.value)) {
+        el.value = val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }, true);
+    const __rangeDragEnd = (e) => {
+      const d = __rangeDrag;
+      if (!d || (d.pointerId !== 'mouse' && e.pointerId !== undefined && e.pointerId !== d.pointerId)) return;
+      __rangeDrag = null;
+      if (Number(d.el.value) !== d.startVal) d.el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    document.addEventListener('pointerup', __rangeDragEnd, true);
+    document.addEventListener('pointercancel', __rangeDragEnd, true);
     document.addEventListener('click', (e) => {
       const btn = e.target.closest?.('[data-insert-char]');
       if (!btn) return;
