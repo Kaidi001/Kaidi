@@ -762,6 +762,7 @@
     .chunk-row-no { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: var(--accent); flex: none; }
     .chunk-row-arrow { color: var(--text-muted); font-size: 0.82rem; flex: none; }
     .chunk-orig-title { margin-bottom: 8px; color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; }
+    .chunk-title-slot { color: var(--text-muted); opacity: 0.72; font-weight: 400; font-size: 0.92em; }
     .chunk-group .chunk-skel-block, .chunk-group .chunk-ex-block { margin: 10px 12px 10px 14px; }
     .chunk-skel-block { background: var(--rule-bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-md); padding: 16px; margin-bottom: 10px; }
     .chunk-skel { display: flex; align-items: flex-start; gap: 10px; font-family: var(--font-serif); font-size: 1.45rem; font-weight: 800; line-height: 1.45; }
@@ -3577,15 +3578,16 @@
         const open = q ? true : (ui.chunkOpen === e.id);
         const tm = String(e.title || '').match(/^(\d+)\s*(.*)$/);
         const origTitle = tm ? tm[2] : String(e.title || '');
-        // 行标题用骨架中文意思：槽位统一收成省略号；清理后只剩标点/省略号时回退原功能标题
-        const zhTitle = String(f.patternZh || '')
-          .replace(/\{[^}]+\}/g, '…')
-          .replace(/…(?:\s*…)+/g, '…')
-          .replace(/…。/g, '…')
-          .replace(/，。/g, '。')
-          .trim();
-        const displayTitle = /[\u3400-\u9fffA-Za-z0-9]/.test(zhTitle) ? zhTitle : origTitle;
-        const rowTitle = `<span class="chunk-row-no">•</span><span>${esc(displayTitle)}</span>`;
+        // 行标题用骨架中文意思：可替换槽位以 [槽位] 浅色显示，与骨架文字区分；
+        // 骨架本身没有实义文字（只剩槽位/标点）时回退原功能标题
+        const rawZh = String(f.patternZh || '').trim();
+        const skeletonCore = rawZh.replace(/\{[^}]+\}/g, '');
+        const useZh = /[\u3400-\u9fffA-Za-z0-9]/.test(skeletonCore);
+        const displayTitle = useZh ? rawZh.replace(/\{([^}]+)\}/g, '[$1]') : origTitle;
+        const titleHtml = useZh
+          ? esc(rawZh).replace(/\{([^}]+)\}/g, (m, slot) => `<span class="chunk-title-slot">[${slot.replace(/�+/g, '')}]</span>`)
+          : esc(origTitle);
+        const rowTitle = `<span class="chunk-row-no">•</span><span>${titleHtml}</span>`;
         return `<section class="chunk-group">
           <button class="chunk-head${open ? ' open' : ''}" data-chunk-toggle="${esc(e.id)}" title="${esc(origTitle)}"><span class="chunk-row-title">${rowTitle}</span><span class="chunk-row-arrow">${open ? '▾' : '▸'}</span></button>
           ${open ? `
