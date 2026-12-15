@@ -3577,7 +3577,7 @@
       CATS.forEach(([name, desc], ci) => {
         const list = sorted.filter((e) => catOf(e) === name && matchQ(e));
         if (!list.length) return;
-        const catOpen = q ? true : (ui.chunkCatOpen === null ? ci === 0 : ui.chunkCatOpen === name);
+        const catOpen = q ? true : (ui.chunkCatOpen === name);
         body += `<section style="margin-bottom:22px;">
           <button class="chunk-head" data-chunk-cat="${esc(name)}" style="font-size:1.15rem;"><span>${ci + 1}. ${esc(name)} <span class="muted" style="font-size:0.85rem;font-weight:600;">${list.length} 组</span></span><span>${catOpen ? '▾' : '▸'}</span></button>
           <p class="muted" style="margin:0 4px 10px;font-size:0.9rem;">${esc(desc)}</p>
