@@ -76,7 +76,7 @@
   发现明显错误先报告、等用户决定。这一条是数据完整性要求，不是偏好。
 ================================================================================
 -->
-<html lang="zh-CN" data-theme="light" data-font-size="md" data-line-height="normal" data-gender-scheme="classic">
+<html lang="zh-CN" data-theme="light" data-font-size="md" data-line-height="normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -212,19 +212,7 @@
       --rule-text: #243A1A;
     }
 
-    [data-gender-scheme="editorial"] {
-      --gender-der: #335C81;
-      --gender-die: #B54848;
-      --gender-das: #3B7A57;
-      --gender-pl: #A87628;
-    }
 
-    [data-gender-scheme="contrast"] {
-      --gender-der: #1D4ED8;
-      --gender-die: #D97706;
-      --gender-das: #0F766E;
-      --gender-pl: #7C3AED;
-    }
 
     [data-font-size="sm"] { --font-scale: 0.92; }
     [data-font-size="md"] { --font-scale: 1; }
@@ -1011,8 +999,7 @@
         theme: 'light',
         fontSize: 'md',
         lineHeight: 'normal',
-        genderScheme: 'classic',
-        genderCustom: null, // {der,die,das,pl} 自定义三性颜色, null=用预设方案
+        genderCustom: null, // {der,die,das,pl} 自定义三性颜色, null=默认色
         speechRate: 0.92,
         speechPitch: 1.0,
         speechVoiceURI: '',
@@ -2682,7 +2669,6 @@
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', __tc);
       document.documentElement.setAttribute('data-font-size', state.settings.fontSize || 'md');
       document.documentElement.setAttribute('data-line-height', state.settings.lineHeight || 'normal');
-      document.documentElement.setAttribute('data-gender-scheme', state.settings.genderScheme || 'classic');
       const __gc = state.settings.genderCustom;
       for (const __k of ['der','die','das','pl']) {
         if (__gc && __gc[__k]) document.documentElement.style.setProperty('--gender-' + __k, __gc[__k]);
@@ -3504,8 +3490,7 @@
               <div class="form-group" style="margin:0;"><label class="form-label">主题配色</label><select class="select" id="set-theme"><option value="light" ${s.theme==='light'?'selected':''}>☀️ 暖米白纸质风</option><option value="paper" ${s.theme==='paper'?'selected':''}>🌿 护眼绿</option><option value="dark" ${s.theme==='dark'?'selected':''}>🌙 暖炭黑深色</option><option value="system" ${s.theme==='system'?'selected':''}>🌓 跟随系统</option></select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">字号大小</label><select class="select" id="set-font"><option value="sm" ${s.fontSize==='sm'?'selected':''}>紧凑 (小)</option><option value="md" ${s.fontSize==='md'?'selected':''}>标准 (中)</option><option value="lg" ${s.fontSize==='lg'?'selected':''}>平板舒适 (大)</option></select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">正文行距 (lineHeight)</label><select class="select" id="set-lh"><option value="compact" ${s.lineHeight==='compact'?'selected':''}>紧凑 (1.48)</option><option value="normal" ${s.lineHeight==='normal'?'selected':''}>标准 (1.66)</option><option value="relaxed" ${s.lineHeight==='relaxed'?'selected':''}>宽松护眼 (1.88)</option></select></div>
-              <div class="form-group" style="margin:0;"><label class="form-label">三性配色 (<span class="g-der">der</span> / <span class="g-die">die</span> / <span class="g-das">das</span>)</label><select class="select" id="set-gender"><option value="classic" ${s.genderScheme==='classic'?'selected':''}>经典蓝红绿</option><option value="editorial" ${s.genderScheme==='editorial'?'selected':''}>柔和编辑风</option><option value="contrast" ${s.genderScheme==='contrast'?'selected':''}>高对比无障碍</option></select></div>
-              <div class="form-group" style="margin:0;"><label class="form-label">🎨 自定义三性颜色（选了就覆盖预设）</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">${[['der','der 阳性'],['die','die 阴性'],['das','das 中性'],['pl','复数']].map(([k,lb])=>`<label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><span class="g-${k}">${lb}</span><input type="color" id="set-gc-${k}" value="${(s.genderCustom&&s.genderCustom[k])||{der:'#2457C5',die:'#C52B36',das:'#A67C00',pl:'#7C3AED'}[k]}" style="width:30px;height:26px;border:none;background:none;cursor:pointer;padding:0;" /></label>`).join('')}<button class="mini-btn" id="btn-reset-gender-custom">恢复预设配色</button></div></div>
+              <div class="form-group" style="margin:0;"><label class="form-label">🎨 三性颜色（<span class="g-der">der</span> / <span class="g-die">die</span> / <span class="g-das">das</span> / <span class="g-pl">复数</span>，点色块自己选）</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">${[['der','der 阳性'],['die','die 阴性'],['das','das 中性'],['pl','复数']].map(([k,lb])=>`<label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><span class="g-${k}">${lb}</span><input type="color" id="set-gc-${k}" value="${(s.genderCustom&&s.genderCustom[k])||{der:'#2457C5',die:'#C52B36',das:'#A67C00',pl:'#7C3AED'}[k]}" style="width:30px;height:26px;border:none;background:none;cursor:pointer;padding:0;" /></label>`).join('')}<button class="mini-btn" id="btn-reset-gender-custom">恢复默认颜色</button></div></div>
               <div class="form-group" style="margin:0;"><label class="form-label">FSRS 目标保留率 (<span id="lbl-ret">${Math.round(s.requestRetention*100)}%</span>)</label><input type="range" min="0.80" max="0.97" step="0.01" value="${s.requestRetention}" id="set-ret" style="width:100%;" /></div>
               <div class="form-group" style="margin:0;"><label class="form-label">万词仓每日新词上限 (dailyNewCap)</label><select class="select" id="set-cap">${[20,30,50,100,200].map((n)=>`<option value="${n}" ${Number(s.dailyNewCap)===n?'selected':''}>每日 ${n} 新词</option>`).join('')}</select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">🔊 朗读语速 (<span id="lbl-rate">${Number(s.speechRate).toFixed(2)}x</span>)</label><input type="range" min="0.50" max="1.40" step="0.05" value="${s.speechRate}" id="set-rate" style="width:100%;" /></div>
@@ -4193,9 +4178,8 @@
       app.querySelector('#set-theme')?.addEventListener('change', async (e) => { state.settings.theme = e.target.value; await saveSettings(); render(); });
       app.querySelector('#set-font')?.addEventListener('change', async (e) => { state.settings.fontSize = e.target.value; await saveSettings(); render(); });
       app.querySelector('#set-lh')?.addEventListener('change', async (e) => { state.settings.lineHeight = e.target.value; await saveSettings(); render(); });
-      app.querySelector('#set-gender')?.addEventListener('change', async (e) => { state.settings.genderScheme = e.target.value; await saveSettings(); render(); });
       for (const __k of ['der','die','das','pl']) app.querySelector('#set-gc-' + __k)?.addEventListener('input', async (e) => { state.settings.genderCustom = { ...(state.settings.genderCustom || {}), [__k]: e.target.value }; await saveSettings(); applyThemeAttributes(); });
-      app.querySelector('#btn-reset-gender-custom')?.addEventListener('click', async () => { state.settings.genderCustom = null; await saveSettings(); render(); showToast('已恢复预设三性配色'); });
+      app.querySelector('#btn-reset-gender-custom')?.addEventListener('click', async () => { state.settings.genderCustom = null; await saveSettings(); render(); showToast('已恢复默认三性颜色'); });
       app.querySelector('#set-cap')?.addEventListener('change', async (e) => { state.settings.dailyNewCap = Number(e.target.value) || 50; await saveSettings(); showToast(`每日新词上限已设为 ${state.settings.dailyNewCap}`); });
       app.querySelector('#set-ret')?.addEventListener('input', async (e) => { state.settings.requestRetention = Number(e.target.value); const lb = document.getElementById('lbl-ret'); if (lb) lb.textContent = `${Math.round(state.settings.requestRetention * 100)}%`; await saveSettings(); });
       app.querySelector('#set-rate')?.addEventListener('input', async (e) => { state.settings.speechRate = Number(e.target.value); const lb = document.getElementById('lbl-rate'); if (lb) lb.textContent = `${state.settings.speechRate.toFixed(2)}x`; await saveSettings(); });
