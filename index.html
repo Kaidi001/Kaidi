@@ -761,6 +761,7 @@
     .chunk-row-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
     .chunk-row-no { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: var(--accent); flex: none; }
     .chunk-row-arrow { color: var(--text-muted); font-size: 0.82rem; flex: none; }
+    .chunk-orig-title { margin-bottom: 8px; color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; }
     .chunk-group .chunk-skel-block, .chunk-group .chunk-ex-block { margin: 10px 12px 10px 14px; }
     .chunk-skel-block { background: var(--rule-bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius-md); padding: 16px; margin-bottom: 10px; }
     .chunk-skel { display: flex; align-items: flex-start; gap: 10px; font-family: var(--font-serif); font-size: 1.45rem; font-weight: 800; line-height: 1.45; }
@@ -3575,11 +3576,21 @@
         const f = e.fields || {};
         const open = q ? true : (ui.chunkOpen === e.id);
         const tm = String(e.title || '').match(/^(\d+)\s*(.*)$/);
-        const rowTitle = tm ? `<span class="chunk-row-no">•</span><span>${esc(tm[2])}</span>` : `<span class="chunk-row-no">•</span><span>${esc(e.title)}</span>`;
+        const origTitle = tm ? tm[2] : String(e.title || '');
+        // 行标题用骨架中文意思：槽位统一收成省略号；清理后只剩标点/省略号时回退原功能标题
+        const zhTitle = String(f.patternZh || '')
+          .replace(/\{[^}]+\}/g, '…')
+          .replace(/…(?:\s*…)+/g, '…')
+          .replace(/…。/g, '…')
+          .replace(/，。/g, '。')
+          .trim();
+        const displayTitle = /[\u3400-\u9fffA-Za-z0-9]/.test(zhTitle) ? zhTitle : origTitle;
+        const rowTitle = `<span class="chunk-row-no">•</span><span>${esc(displayTitle)}</span>`;
         return `<section class="chunk-group">
-          <button class="chunk-head${open ? ' open' : ''}" data-chunk-toggle="${esc(e.id)}"><span class="chunk-row-title">${rowTitle}</span><span class="chunk-row-arrow">${open ? '▾' : '▸'}</span></button>
+          <button class="chunk-head${open ? ' open' : ''}" data-chunk-toggle="${esc(e.id)}" title="${esc(origTitle)}"><span class="chunk-row-title">${rowTitle}</span><span class="chunk-row-arrow">${open ? '▾' : '▸'}</span></button>
           ${open ? `
           <div class="chunk-skel-block">
+            ${origTitle && origTitle !== displayTitle ? `<div class="chunk-orig-title">${esc(origTitle)}</div>` : ''}
             <div class="chunk-skel"><span style="flex:1;">${skelHtml(f.pattern)}</span><button class="speak-btn" data-speak="${esc(skelSpeak(f.pattern))}" title="只念骨架">🔊</button></div>
             ${f.patternZh ? `<div class="chunk-skel-zh">${esc(f.patternZh)}</div>` : ''}
             ${f.rule ? `<div class="chunk-lock">🔒 锁死点：${renderInlineMd(f.rule, false)}</div>` : ''}
