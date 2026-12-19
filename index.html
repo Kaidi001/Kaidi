@@ -1629,13 +1629,41 @@
     }
 
 
+    // 听写拆句：一律一句一条。素材里不少例句/骨架是多句整块，入池前先拆开，
+    // 再用长度上限兜底（超长单句也不进池），避免随机到整段听写。
+    function splitDictSentences(text) {
+      let t = String(text || '').replace(/\*\*/g, '').replace(/[【】]/g, '').replace(/\s+/g, ' ').trim();
+      const PH = '\u0001';
+      t = t.replace(/(\d)\.(\d)/g, '$1' + PH + '$2'); // 小数/日期 31.08.2026、2.000
+      t = t.replace(/(\d)\.(?=\s*(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b)/g, '$1' + PH); // 14. Mai
+      t = t.replace(/\b(?:z\.\s*B|d\.\s*h|u\.\s*a|u\.\s*ä|v\.\s*a|i\.\s*d\.\s*R|Dr|Prof|Nr|St|Hr|Fr)\./g, (m) => m.replace(/\./g, PH));
+      t = t.replace(/\b(?:bzw|ca|evtl|inkl|max|min|Mio|Mrd|Jh|Bd|Abs|Art|Tel|usw|etc|ggf|vgl|sog)\.(?=\s*[a-zäöüß0-9,;:)\]])/g, (m) => m.replace(/\./g, PH));
+      t = t.replace(/\b([A-ZÄÖÜ])\.(?=\s*[A-ZÄÖÜ][a-zäöüß])/g, '$1' + PH); // 姓名首字母缩写
+      const parts = t.match(/[^.!?…]+(?:[.!?…]+["”»'’)]*)?/g) || [];
+      return parts.map((p) => p.split(PH).join('.').trim()).filter(Boolean);
+    }
     function buildDictationPool(source) {
       const pool = [];
+      const seen = new Set();
       const clean = (t) => String(t || '').replace(/\*\*/g, '').trim();
+      const add = (de, zh, src) => {
+        const sents = splitDictSentences(de);
+        for (const s of sents) {
+          if (s.length < 15 || s.length > 140) continue;
+          const words = s.split(/\s+/).length;
+          if (words < 3 || words > 22) continue;
+          if (/\d{6,}|@|\{/.test(s)) continue;
+          const key = s.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          // 拆成多句时整块译文对不上单句，不带译文，避免对答案时误导
+          pool.push({ type: 'dict', de: s, zh: sents.length === 1 ? clean(zh) : '', src });
+        }
+      };
       if (source === 'import') {
         try {
           const arts = JSON.parse(localStorage.getItem('dictImports') || '[]');
-          for (const a of arts) for (const sent of a.sentences) pool.push({ type: 'dict', de: sent, zh: '', src: a.name });
+          for (const a of arts) for (const sent of a.sentences) add(sent, '', a.name);
         } catch {}
         return pool;
       }
@@ -1649,19 +1677,19 @@
             de = de.split('{' + slot + '}').join(pick.de);
             zh = zh.split('{' + slot + '}').join(pick.zh || pick.de);
           }
-          pool.push({ type: 'dict', de: clean(de), zh: clean(zh), src: e.title });
+          add(de, zh, e.title);
         }
         for (const ex of (f.examples || [])) {
-          if (ex.de && ex.de.length > 12) pool.push({ type: 'dict', de: clean(ex.de), zh: clean(ex.zh || ''), src: e.title });
+          if (ex.de && ex.de.length > 12) add(ex.de, ex.zh || '', e.title);
         }
         if (e.cellId === 'cell_usage_scenes' && Array.isArray(f.table)) {
           for (const row of f.table.slice(1)) for (const cell of row.slice(1)) {
             const seg = String(cell || '').split('\n');
-            if (seg[0] && seg[0].length > 12) pool.push({ type: 'dict', de: clean(seg[0]), zh: clean(seg[1] || ''), src: e.title });
+            if (seg[0] && seg[0].length > 12) add(seg[0], seg[1] || '', e.title);
           }
         }
       }
-      return pool.filter((x) => x.de && !/\d{6,}/.test(x.de) && !/@/.test(x.de));
+      return pool;
     }
     function normDict(t) {
       return String(t || '').toLowerCase().replace(/[.,;:!?„“”"«»()\[\]–—-]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3475,8 +3503,9 @@
           footerHtml = `<div style="display:flex;gap:8px;"><button class="btn" id="btn-st-stop">结束</button><button class="btn btn-primary" style="flex:1;" id="btn-st-reveal">显示答案 (Space)</button></div>`;
         } else {
           const prev = [1, 2, 3, 4].map((r) => FSRS.fmt(FSRS.schedule(it.srs, r, state.settings.requestRetention).intervalDays));
+          const vocabEx = isV ? splitExample(it.example || '') : { de: '', zh: '' };
           bodyHtml = isV
-            ? `<div style="text-align:center;padding:12px 0;"><h2 style="font-family:var(--font-serif);margin:0 0 8px;">${colorizeGenderHtml(esc(it.article ? `${it.article} ${it.word}` : it.word))}</h2><div style="font-size:1.18rem;font-weight:700;color:var(--accent);margin-bottom:8px;">${esc(it.meaning)}</div>${it.example ? `<div class="muted" style="margin-bottom:8px;">${esc(it.example)}</div>` : ''}<button class="btn btn-sm" data-speak="${esc(it.word)}">🔊 朗读</button></div>`
+            ? `<div style="text-align:center;padding:12px 0;"><h2 style="font-family:var(--font-serif);margin:0 0 8px;">${colorizeGenderHtml(esc(it.article ? `${it.article} ${it.word}` : it.word))}</h2><div style="font-size:1.18rem;font-weight:700;color:var(--accent);margin-bottom:8px;">${esc(it.meaning)}</div><button class="btn btn-sm" data-speak="${esc(it.word)}" title="朗读单词">🔊 朗读单词</button>${it.example ? `<div class="example-item" style="text-align:left;margin-top:12px;"><div style="flex:1;"><div class="example-de">${esc(vocabEx.de || it.example)}</div>${vocabEx.zh ? `<div class="example-zh">${esc(vocabEx.zh)}</div>` : ''}</div>${vocabEx.de ? `<div class="ex-actions"><button class="speak-btn" data-speak="${esc(vocabEx.de)}" title="朗读例句" aria-label="朗读例句">🔊</button></div>` : ''}</div>` : ''}</div>`
             : `<div><h3 style="font-family:var(--font-serif);margin:0 0 10px;">${esc(it.title)}</h3><div class="core-rule-card"><div class="core-rule-body">${renderSimpleMd(it.fields?.rule || '')}</div></div>${it.fields?.examples?.[0] ? `<div class="example-item"><div><div class="example-de">${esc(it.fields.examples[0].de)}</div><div class="example-zh">${esc(it.fields.examples[0].zh)}</div></div><div class="ex-actions">${copyBtnHtml(it.fields.examples[0].de)}<button class="speak-btn" data-speak="${esc(it.fields.examples[0].de)}">🔊</button></div></div>` : ''}</div>`;
           footerHtml = `
             <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button></div>
@@ -4227,7 +4256,7 @@
           ${arts.length ? `<div class="muted" style="font-size:0.85rem;">已导入 ${arts.length} 篇：${arts.map((a, i) => `${esc(a.name)}（${a.sentences.length}句）<button class="mini-btn" data-dict-del="${i}">删除</button>`).join(' · ')}</div>` : '<div class="muted" style="font-size:0.85rem;">还没有导入的文章</div>'}
         </div>`;
         const saveImp = (name, text) => {
-          const sentences = String(text || '').replace(/\s+/g, ' ').match(/[^.!?]+[.!?]+/g)?.map((x) => x.trim()).filter((x) => x.length > 8) || [];
+          const sentences = splitDictSentences(text).filter((x) => x.length > 8);
           if (!sentences.length) { showToast('没拆出句子，检查一下文本'); return; }
           let list = [];
           try { list = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
