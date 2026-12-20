@@ -80,7 +80,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1C1A17" />
+  <meta name="theme-color" content="#FFFDFA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="德语宝典 v4" />
@@ -151,14 +151,6 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
-    }
-
-    @media (display-mode: fullscreen) {
-      :root { --safe-top: 0px; --safe-bottom: 0px; }
-    }
-    html:fullscreen {
-      --safe-top: 0px;
-      --safe-bottom: 0px;
     }
 
     [data-theme="dark"] {
@@ -235,7 +227,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: var(--app-h, 100dvh);
+      height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
       background: var(--bg);
@@ -781,7 +773,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.2.2';
+    const APP_VERSION = '4.2.3';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -2872,9 +2864,9 @@
       let t = state.settings.theme;
       if (t === 'system') t = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
-      const __tc = { light: '#F6F2EA', paper: '#DCE8D4', dark: '#1C1A17' }[t] || '#F6F2EA';
-      const __metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (__metaTheme && __metaTheme.getAttribute('content') !== __tc) __metaTheme.setAttribute('content', __tc);
+      const __tc = { light: '#FFFDFA', paper: '#EDF3E6', dark: '#211E1A' }[t] || '#FFFDFA';
+      const __meta = document.querySelector('meta[name="theme-color"]');
+      if (__meta && __meta.getAttribute('content') !== __tc) __meta.setAttribute('content', __tc);
       document.documentElement.setAttribute('data-font-size', state.settings.fontSize || 'md');
       document.documentElement.setAttribute('data-line-height', state.settings.lineHeight || 'normal');
       const __gc = state.settings.genderCustom;
@@ -4165,11 +4157,6 @@
       window.addEventListener('resize', syncViewport);
       window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120));
       document.addEventListener('focusout', () => setTimeout(syncViewport, 80));
-      document.addEventListener('click', (e) => {
-        if (window.matchMedia('(display-mode: fullscreen)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement && !e.target.closest('input, textarea, select')) {
-          document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-        }
-      });
     }
 
     function openEntry(id) {
