@@ -153,6 +153,14 @@
       --safe-right: env(safe-area-inset-right, 0px);
     }
 
+    @media (display-mode: fullscreen) {
+      :root { --safe-top: 0px; --safe-bottom: 0px; }
+    }
+    html:fullscreen {
+      --safe-top: 0px;
+      --safe-bottom: 0px;
+    }
+
     [data-theme="dark"] {
       --bg: #161412;
       --bg-elevated: #211E1A;
@@ -248,7 +256,7 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: var(--app-h, 100dvh);
+      height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
       background: var(--bg);
@@ -262,7 +270,7 @@
       z-index: 40;
       background: var(--bg-elevated);
       border-bottom: 1px solid var(--border);
-      padding: calc(6px + var(--safe-top)) calc(12px + var(--safe-right)) 6px calc(12px + var(--safe-left));
+      padding: calc(4px + var(--safe-top)) calc(12px + var(--safe-right)) 4px calc(12px + var(--safe-left));
     }
 
     .topbar-inner {
@@ -584,7 +592,8 @@
     @media (max-width: 720px) { .vault-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .stat-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; }
     .stat-card-num { font-family: var(--font-serif); font-size: 1.32rem; font-weight: 700; color: var(--text); }
-    .vault-toolbar { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex-shrink: 0; }
+    .vault-toolbar { position: relative; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 104px 8px 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex-shrink: 0; }
+    #btn-vault-fs { position: absolute; right: 10px; top: 8px; white-space: nowrap; }
     .vault-table-box { flex: 1; min-height: 240px; display: flex; flex-direction: column; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
     /* 词表全屏：铺满整个视口（手机竖屏/横屏都适配），表头翻页贴底 */
     .vault-table-box.vault-fullscreen { position: fixed; inset: 0; z-index: 1000; background: var(--bg); border: none; border-radius: 0; padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(12px + var(--safe-left)); }
@@ -765,7 +774,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.2.0';
+    const APP_VERSION = '4.2.1';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -2873,7 +2882,8 @@
       if (t === 'system') t = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
       const __tc = { light: '#F6F2EA', paper: '#DCE8D4', dark: '#1C1A17' }[t] || '#F6F2EA';
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', __tc);
+      const __metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (__metaTheme && __metaTheme.getAttribute('content') !== __tc) __metaTheme.setAttribute('content', __tc);
       document.documentElement.setAttribute('data-font-size', state.settings.fontSize || 'md');
       document.documentElement.setAttribute('data-line-height', state.settings.lineHeight || 'normal');
       const __gc = state.settings.genderCustom;
@@ -3545,7 +3555,7 @@
             <div class="progress-track"><div id="vault-progress-fill" class="progress-fill"></div></div>
           </div>
           <div class="vault-toolbar">
-            <span style="position:relative;flex:1;min-width:170px;display:inline-flex;"><input class="input" id="vault-search" style="flex:1;min-width:0;padding-right:34px;" value="${esc(ui.vaultFilter.query)}" placeholder="秒搜 20,000+ 词表（拼音输入不跳光标）…" /><button id="vault-search-clear" title="清除搜索" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:none;border-radius:50%;background:var(--bg-elevated);color:var(--text-muted);cursor:pointer;font-size:14px;line-height:1;display:${ui.vaultFilter.query ? 'flex' : 'none'};align-items:center;justify-content:center;padding:0;">✕</button></span>
+            <span style="position:relative;flex:1;min-width:130px;display:inline-flex;"><input class="input" id="vault-search" style="flex:1;min-width:0;padding-right:34px;" value="${esc(ui.vaultFilter.query)}" placeholder="秒搜 20,000+ 词表（拼音输入不跳光标）…" /><button id="vault-search-clear" title="清除搜索" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:none;border-radius:50%;background:var(--bg-elevated);color:var(--text-muted);cursor:pointer;font-size:14px;line-height:1;display:${ui.vaultFilter.query ? 'flex' : 'none'};align-items:center;justify-content:center;padding:0;">✕</button></span>
             <select class="select" id="vault-lv" style="width:auto;"><option value="ALL">全部等级</option>${['A1','A2','B1','B2','C1','C2'].map((l)=>`<option ${ui.vaultFilter.level===l?'selected':''}>${l}</option>`).join('')}</select>
             <select class="select" id="vault-pos" style="width:auto;"><option value="ALL">全部词性</option>${[['Nomen','名词'],['Verb','动词'],['Adjektiv','形容词'],['Adverb','副词'],['Sonstige','其他']].map(([p,zh])=>`<option value="${p}" ${ui.vaultFilter.pos===p?'selected':''}>${zh}</option>`).join('')}</select>
             <select class="select" id="vault-freq" style="width:auto;"><option value="ALL">全部词频</option><option value="1000" ${ui.vaultFilter.freq==='1000'?'selected':''}>Top 1k</option><option value="5000" ${ui.vaultFilter.freq==='5000'?'selected':''}>1k–5k</option><option value="10000" ${ui.vaultFilter.freq==='10000'?'selected':''}>5k–10k</option><option value="20000" ${ui.vaultFilter.freq==='20000'?'selected':''}>10k–20k+</option></select>
@@ -4147,10 +4157,15 @@
     document.addEventListener('touchend', () => scheduleSelCheck(180));
     document.addEventListener('selectionchange', () => scheduleSelCheck(260));
 
-    // v4.2.0 视口铁锚：visualViewport 实时贴合 --app-h 并归零窗口滚动，根治跳白边。
+    // v4.2.1：仅软键盘弹出时介入，平时保持 inset:0 满屏拉伸。
     function syncViewport() {
-      const h = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
-      if (h > 0) document.documentElement.style.setProperty('--app-h', `${h}px`);
+      const vv = window.visualViewport;
+      const app = document.getElementById('app');
+      if (vv && app && window.innerHeight - vv.height > 120) {
+        app.style.height = Math.round(vv.height) + 'px';
+      } else if (app) {
+        app.style.removeProperty('height');
+      }
       if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
     }
     function initViewportAnchor() {
@@ -4160,6 +4175,11 @@
       window.addEventListener('resize', syncViewport);
       window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120));
       document.addEventListener('focusout', () => setTimeout(syncViewport, 80));
+      document.addEventListener('click', (e) => {
+        if (window.matchMedia('(display-mode: fullscreen)').matches && document.documentElement.requestFullscreen && !document.fullscreenElement && !e.target.closest('input, textarea, select')) {
+          document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+        }
+      });
     }
 
     function openEntry(id) {
