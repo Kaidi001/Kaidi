@@ -82,7 +82,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1C1A17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="德语宝典 v4" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
@@ -146,16 +146,11 @@
       --line-height: 1.65;
       --topbar-h: 56px;
       --bottombar-h: 58px;
-      --sidebar-w: 256px;
-      --list-w: 356px;
 
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
-    }
-    @media (display-mode: fullscreen) {
-      :root { --safe-top: 0px; --safe-bottom: 0px; }
     }
 
     [data-theme="dark"] {
@@ -227,12 +222,14 @@
     *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
+      position: fixed;
+      inset: 0;
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      height: 100dvh;
+      height: var(--app-h, 100dvh);
       overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
@@ -246,12 +243,14 @@
     button { cursor: pointer; border: none; background: none; padding: 0; touch-action: manipulation; }
 
     .app-shell {
+      position: fixed;
+      inset: 0;
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: 100%;
-      height: 100dvh;
+      height: var(--app-h, 100dvh);
       overflow: hidden;
+      overscroll-behavior: none;
       background: var(--bg);
     }
 
@@ -357,145 +356,41 @@
       position: relative;
     }
 
-    .sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
-      background: var(--bg-elevated);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-      transition: width 0.2s ease, transform 0.2s ease;
-      z-index: 30;
-    }
 
-    .sidebar-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 10px 10px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
 
-    .workspace.sidebar-collapsed .sidebar { width: 0; border-right: none; }
 
     .pane-main {
       flex: 1;
       min-width: 0;
       min-height: 0;
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      padding: 18px calc(18px + var(--safe-right)) 84px calc(18px + var(--safe-left));
+      padding: 14px calc(14px + var(--safe-right)) 84px calc(14px + var(--safe-left));
     }
-
-    .pane-detail {
-      display: none;
-      flex: 1.25;
-      min-width: 0;
-      min-height: 0;
-      flex-direction: column;
-      border-left: 1px solid var(--border);
-      background: var(--bg-elevated);
-      overflow: hidden;
+    @media (min-width: 768px) {
+      .pane-main { padding: 18px calc(24px + var(--safe-right)) 84px calc(24px + var(--safe-left)); }
     }
+    .page-fluid { width: 100%; max-width: 1440px; margin: 0 auto; }
+    .page-fluid-vault { height: 100%; }
 
-    .pane-detail-toolbar {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-elevated);
-    }
 
-    .pane-detail-scroll {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 18px 24px 84px;
-    }
 
-    .workspace.split-mode .pane-main { flex: 0 0 var(--list-w); padding-right: 14px; padding-left: 14px; }
-    .workspace.split-mode .pane-detail { display: flex; }
 
-    .workspace.reader-fullscreen .sidebar,
-    .workspace.reader-fullscreen .pane-main { display: none !important; }
-    .workspace.reader-fullscreen .pane-detail { display: flex !important; flex: 1; border-left: none; }
 
-    .reading-measure { max-width: 960px; margin: 0 auto; width: 100%; }
-    .workspace.split-mode:not(.reader-fullscreen) .reading-measure { max-width: 100%; }
 
-    @media (max-width: 1279px) {
-      :root { --list-w: 316px; }
-      .sidebar {
-        position: fixed;
-        top: calc(var(--topbar-h) + var(--safe-top));
-        bottom: var(--safe-bottom);
-        left: var(--safe-left);
-        width: 280px !important;
-        border-right: 1px solid var(--border);
-        box-shadow: var(--shadow-lg);
-        transform: translateX(-105%);
-        z-index: 60;
-      }
-      .sidebar.drawer-open { transform: translateX(0); }
-      .hide-tablet-label { display: none; }
-    }
+    .reading-measure { max-width: 1120px; margin: 0 auto; width: 100%; }
 
-    @media (max-width: 899px) {
-      .hide-mobile { display: none !important; }
-      .workspace.split-mode .pane-main { flex: 1; padding: 14px calc(14px + var(--safe-right)) 84px calc(14px + var(--safe-left)); }
-      .workspace.split-mode .pane-detail { display: none; }
-      .sidebar { bottom: calc(var(--bottombar-h) + var(--safe-bottom)); }
-      .bottom-bar { display: block !important; }
-      .pane-main { padding: 14px calc(14px + var(--safe-right)) 84px calc(14px + var(--safe-left)); }
-    }
+
 
     body.is-edit-mode .pane-main { outline: 2px dashed var(--rule-border); outline-offset: -6px; }
 
-    .drawer-backdrop { position: fixed; inset: 0; z-index: 55; background: var(--overlay); display: none; }
-    .drawer-backdrop.open { display: block; }
 
     /* =========================================================================
        5. 侧边栏、通用按钮、卡片、DIY 条
        ========================================================================= */
-    .side-nav-item {
-      width: 100%;
-      min-height: 40px;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      text-align: left;
-    }
-    .side-nav-item:hover { background: var(--bg-subtle); color: var(--text); }
-    .side-nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 
-    .side-section-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.06em;
-      padding: 10px 10px 4px;
-      text-transform: uppercase;
-    }
 
-    .tree-row { display: flex; align-items: center; gap: 4px; min-height: 36px; border-radius: 6px; padding-right: 6px; }
-    .tree-row:hover { background: var(--bg-subtle); }
-    .tree-row.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-    .tree-toggle { width: 22px; height: 32px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.74rem; flex-shrink: 0; }
-    .tree-btn { flex: 1; min-width: 0; min-height: 34px; text-align: left; display: flex; align-items: center; gap: 6px; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .btn {
       min-height: 38px;
@@ -616,15 +511,13 @@
     .core-rule-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; color: var(--rule-border); }
     .core-rule-body { color: var(--rule-text); font-size: 0.95rem; line-height: var(--line-height); margin-top: 4px; overflow-wrap: anywhere; }
 
-    .entry-list { display: flex; flex-direction: column; gap: 10px; }
+    .entry-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .entry-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; box-shadow: var(--shadow-sm); cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
     .entry-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
-    .entry-card.selected-entry { border-color: var(--accent); background: var(--accent-soft); }
     .entry-card-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.01rem; line-height: 1.35; margin: 0; }
     .entry-rule-preview { background: var(--rule-bg); border-left: 3px solid var(--rule-border); color: var(--rule-text); padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; line-height: 1.46; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
     .detail-sheet { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); }
-    .pane-detail .detail-sheet { border: none; box-shadow: none; padding: 0; background: transparent; }
     .detail-title { font-family: var(--font-serif); font-size: 1.44rem; font-weight: 700; margin: 0; line-height: 1.28; }
 
     .collapsible-field { border-top: 1px solid var(--border); padding: 11px 0; }
@@ -642,6 +535,7 @@
     .table-lead { font-weight: 700; font-size: 1rem; line-height: 1.55; margin: 2px 0 8px; color: var(--text); overflow-wrap: anywhere; }
 
     .example-list { display: flex; flex-direction: column; gap: 8px; }
+    .example-group-head { grid-column: 1 / -1; }
     .example-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .example-de { font-weight: 600; font-size: 0.96rem; line-height: 1.58; }
     .example-zh { font-size: 0.85rem; color: var(--text-secondary); margin-top: 3px; }
@@ -696,7 +590,7 @@
     .vault-table-box.vault-fullscreen { position: fixed; inset: 0; z-index: 1000; background: var(--bg); border: none; border-radius: 0; padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(12px + var(--safe-left)); }
     .vault-fs-bar { display: none; flex-shrink: 0; padding: 0 2px 8px; text-align: right; }
     .vault-table-box.vault-fullscreen .vault-fs-bar { display: block; }
-    .vault-table-scroll { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+    .vault-table-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .vault-pager { flex-shrink: 0; padding: 3px 12px; flex-wrap: nowrap; white-space: nowrap; border-top: 1px solid var(--border); background: var(--bg-subtle); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.84rem; }
     .progress-track { width: 100%; height: 8px; background: var(--bg-subtle); border-radius: var(--radius-pill); overflow: hidden; }
     .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.15s; }
@@ -704,11 +598,11 @@
     /* =========================================================================
        9. 刷题与 FSRS 闪卡（严格 4 按钮单行对齐）
        ========================================================================= */
-    .study-stage { max-width: 740px; margin: 0 auto; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: flex; flex-direction: column; max-height: calc(100dvh - var(--topbar-h) - 96px); overflow: hidden; }
-    .study-stage-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 20px; }
+    .study-stage { max-width: 860px; margin: 0 auto; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); display: flex; flex-direction: column; max-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottombar-h) - 36px); overflow: hidden; }
+    .study-stage-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 18px 20px; }
     .study-stage-footer { flex-shrink: 0; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
     /* 拼写检验全屏：占满主区域高度，题面在正中垂直居中，底部按钮贴底 */
-    .study-stage-spell { height: calc(100dvh - var(--topbar-h) - 96px); }
+    .study-stage-spell { height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottombar-h) - 36px); }
     .study-stage-spell .study-stage-body { display: flex; flex-direction: column; }
     .study-stage-spell .study-stage-body > div { margin: auto 0; }
 
@@ -731,8 +625,8 @@
     /* =========================================================================
        10. 底部导航、悬浮快记、德语字符条、编辑器选项卡与模态框
        ========================================================================= */
-    .bottom-bar { display: none; flex-shrink: 0; background: var(--bg-elevated); border-top: 1px solid var(--border); padding: 4px calc(6px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(6px + var(--safe-left)); }
-    .bottom-bar-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+    .bottom-bar { display: block; width: 100%; flex-shrink: 0; background: var(--bg-elevated); border-top: 1px solid var(--border); padding: 4px calc(6px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(6px + var(--safe-left)); }
+    .bottom-bar-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 720px; margin: 0 auto; }
     .nav-tab { min-height: 48px; border-radius: var(--radius-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.72rem; color: var(--text-muted); }
     .nav-tab .nav-ico { font-size: 1.1rem; line-height: 1; }
     .nav-tab.active { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
@@ -767,11 +661,9 @@
     .chunk-ex-de { font-size: 1.08rem; line-height: 1.55; }
     .chunk-part { color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
     .chunk-ex-zh { margin-top: 3px; color: var(--muted); font-size: 0.92rem; }
-    .fab-quick { position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(18px + var(--safe-bottom)); z-index: 50; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: var(--text-inverse); font-size: 1.6rem; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); }
-    @media (max-width: 899px) { .fab-quick { bottom: calc(70px + var(--safe-bottom)); } }
+    .fab-quick { position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(var(--bottombar-h) + 14px + var(--safe-bottom)); z-index: 50; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: var(--text-inverse); font-size: 1.6rem; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); }
 
-    .quick-bar-popover { position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(78px + var(--safe-bottom)); z-index: 55; width: min(92vw, 430px); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 11px 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 8px; }
-    @media (max-width: 899px) { .quick-bar-popover { bottom: calc(130px + var(--safe-bottom)); } }
+    .quick-bar-popover { position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(var(--bottombar-h) + 74px + var(--safe-bottom)); z-index: 55; width: min(92vw, 430px); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 11px 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 8px; }
 
     .de-char-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 5px 8px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .de-char-btn { min-width: 28px; min-height: 28px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg-elevated); font-weight: 600; font-size: 0.88rem; }
@@ -792,12 +684,11 @@
     .modal { width: 100%; max-width: 720px; max-height: calc(100dvh - 24px); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
     .modal-head { flex-shrink: 0; padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .modal-title { font-family: var(--font-serif); font-size: 1.06rem; font-weight: 700; margin: 0; }
-    .modal-body { flex: 1; min-height: 0; padding: 14px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .modal-body { flex: 1; min-height: 0; padding: 14px 16px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .modal-foot { flex-shrink: 0; padding: 10px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: var(--bg-subtle); }
 
     .sel-speak-pop { position: fixed; z-index: 95; background: var(--text); color: var(--bg); border-radius: var(--radius-pill); padding: 6px 13px; font-size: 0.83rem; font-weight: 600; box-shadow: var(--shadow-lg); transform: translate(-50%, -100%); }
-    .toast-stack { position: fixed; bottom: calc(20px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); z-index: 100; width: min(92vw, 440px); pointer-events: none; }
-    @media (max-width: 899px) { .toast-stack { bottom: calc(74px + var(--safe-bottom)); } }
+    .toast-stack { position: fixed; bottom: calc(var(--bottombar-h) + 16px + var(--safe-bottom)); left: 50%; transform: translateX(-50%); z-index: 100; width: min(92vw, 440px); pointer-events: none; }
     .toast { pointer-events: auto; background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.86rem; }
     .empty-state { text-align: center; padding: 30px 16px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--radius-md); background: var(--bg-elevated); }
 
@@ -831,6 +722,33 @@
     .study-stage-body,.study-answer{animation:anim-tab 140ms cubic-bezier(.22,1,.36,1)}
     .nav-tab:active:not(:disabled),.train-card:active:not(:disabled),.quiz-opt:active:not(:disabled),.fsrs-rate-btn:active:not(:disabled){transform:scale(.97)}
     @media (prefers-reduced-motion: reduce){.anim-tab,.anim-push,.anim-pop,.modal-backdrop,.modal,.study-stage-body,.study-answer{animation:none!important}.nav-tab,.train-card,.quiz-opt,.fsrs-rate-btn{transition:none!important}}
+
+    /* v4.2.0 全端同构 + 宽屏舒展 + 横屏紧凑 */
+    .topbar-label { display: none; }
+    @media (max-width: 639px) {
+      .topbar-actions .icon-btn { min-width: 36px; height: 36px; padding: 0 7px; }
+      .topbar-actions { gap: 4px; }
+    }
+    @media (min-width: 640px) { .topbar-label { display: inline; } }
+    @media (min-width: 768px) { .entry-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    @media (min-width: 1280px) { .entry-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 900px) {
+      .example-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .chunk-ex-block { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+      .chunk-ex { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--bg); }
+      .chunk-ex:last-child { border-bottom: 1px solid var(--border); }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      :root { --topbar-h: 44px; --bottombar-h: 42px; }
+      .topbar { padding-top: calc(3px + var(--safe-top)); padding-bottom: 3px; }
+      .topbar-inner { min-height: 36px; }
+      .bottom-bar { padding-top: 2px; padding-bottom: calc(2px + var(--safe-bottom)); }
+      .nav-tab { flex-direction: row; gap: 5px; min-height: 36px; font-size: 0.78rem; }
+      .nav-tab .nav-ico { font-size: 0.96rem; }
+      .pane-main { padding-top: 10px; padding-bottom: 64px; }
+      .study-stage, .study-stage-spell { max-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottombar-h) - 20px); }
+      .study-stage-spell { height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottombar-h) - 20px); }
+    }
   </style>
 </head>
 <body>
@@ -847,7 +765,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.1.0';
+    const APP_VERSION = '4.2.0';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -1063,15 +981,11 @@
       currentCellId: null,
       currentEntryId: null,
       editMode: false,
-      sidebarCollapsed: false,
-      drawerOpen: false,
-      readerFullscreen: false,
       vaultFullscreen: false,
       quickBarOpen: false,
       dashboardOpen: false,
       focusOpen: false,
       focusActiveGroup: 'all',
-      expandedTreeIds: new Set(['cell_words', 'cell_rules', 'cell_usage', 'cell_sos']),
       searchQuery: '',
       searchLevel: '',
       searchTpl: '',
@@ -1978,13 +1892,13 @@
       const ok = idx === cur.q.answer;
       if (ok) ui.study.score++;
       // 冠词专项 trackWrong:false 且无 subMode，绝不污染 wrongQuizIds / wrongBook。
+      autoSpeakStudy(cur, 'submit');
       if (cur.subMode === 'de2zh' && cur.item?.id) {
         const meta = { key:`vocab:${cur.item.id}:de2zh`, category:'vocab', refId:cur.item.id, subMode:'de2zh' };
         const r = await recordWrongBook(meta, ok ? -1 : 1);
         cur.debtDelta = ok ? -1 : 1; cur.debtCleared = r.cleared; cur.wrongDebt = r.debt; cur.debtFeedback = r.feedback;
       }
       render();
-      autoSpeakStudy(cur, 'submit');
     }
     function resetStudyAnswerState() {
       ui.study.answered = false; ui.study.revealed = false; ui.study.selectedOpt = null; ui.study.spellChecked = false; ui.study.dictChecked = false;
@@ -2001,7 +1915,9 @@
     async function handleFsrsRate(rating) {
       const cur = ui.study.queue[ui.study.index];
       if (!cur || !['vocab','chunk'].includes(cur.type) || !ui.study.revealed) return;
+      const nextItem = ui.study.queue[ui.study.index + 1] || null;
       stopStudySpeech();
+      if (nextItem) autoSpeakStudy(nextItem, 'enter');
       cur.item.srs = FSRS.schedule(cur.item.srs, rating, state.settings.requestRetention);
       if (cur.type === 'vocab') await idbPut('vocabVault', cur.item);
       else {
@@ -2017,7 +1933,6 @@
       resetStudyAnswerState();
       if (ui.study.index >= ui.study.queue.length) { endStudySession(true); return; }
       render();
-      autoSpeakStudy(ui.study.queue[ui.study.index], 'enter');
     }
     function endStudySession(completed = false) {
       stopStudySpeech();
@@ -2159,7 +2074,11 @@
         else for (const wid of json.wrongQuizIds) state.wrongQuizIds.add(wid);
         await saveWrongQuiz();
       }
-      if (json?.wrongBook && mergeWrongBook(json.wrongBook)) await saveWrongBook();
+      if (mode === 'overwrite') {
+        state.wrongBook = {};
+        if (json?.wrongBook) mergeWrongBook(json.wrongBook);
+        await saveWrongBook();
+      } else if (json?.wrongBook && mergeWrongBook(json.wrongBook)) await saveWrongBook();
       if (Array.isArray(json?.homeModules) && json.homeModules.length) state.homeModules = json.homeModules;
       if (json?.navConfig && typeof json.navConfig === 'object') state.navConfig = { ...DEFAULT_NAV_CONFIG, ...json.navConfig };
       if (Array.isArray(json?.stuckNav) && json.stuckNav.length) state.stuckNav = json.stuckNav;
@@ -2498,7 +2417,7 @@
               rebuildActiveEntries();
               ui.currentCellId = draft.cellId;
               ui.currentEntryId = draft.id;
-              ui.view = isSplitCapable() ? 'cell' : 'entry';
+              ui.view = 'entry';
               closeModal(); render(); showToast('知识卡已保存');
             });
           }
@@ -2640,7 +2559,7 @@
       openModal({
         title: '☁️ GitHub 私有仓库大文件双库同步',
         bodyHtml: `
-          <p class="muted" style="margin-top:0;">百科同步自动包含 <code>userNotes</code>（个人批注）、<code>focusArea</code>、<code>focusHistory</code>、<code>wrongQuizIds</code>、DIY 布局与软删除状态；支持拉取时选择「智能合并」或「完全覆盖」。</p>
+          <p class="muted" style="margin-top:0;">百科同步自动包含 <code>userNotes</code>（个人批注）、<code>focusArea</code>、<code>focusHistory</code>、<code>wrongQuizIds</code>、<code>wrongBook</code>（错题集）、DIY 布局与软删除状态；支持拉取时选择「智能合并」或「完全覆盖」。</p>
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Owner 用户名</label><input class="input" id="gh-owner" value="${esc(cfg.owner)}" placeholder="your-name" /></div>
             <div class="form-group"><label class="form-label">私有仓库名</label><input class="input" id="gh-repo" value="${esc(cfg.repo)}" placeholder="deutsch-sync" /></div>
@@ -2677,7 +2596,7 @@
           const setLog = (msg, err = false) => { const el = root.querySelector('#gh-log'); if (el) { el.style.color = err ? 'var(--danger)' : 'var(--success)'; el.textContent = msg; } };
           root.querySelector('#btn-gh-save').addEventListener('click', async () => { await syncCfg(); setLog('✓ 配置已保存到本机'); });
           root.querySelector('#btn-gh-pull-e').addEventListener('click', async () => { await syncCfg(); await ghPull('ency', setLog, 'merge'); });
-          root.querySelector('#btn-gh-pull-e-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端百科完全覆盖本机百科吗？\n\n将被云端覆盖：知识卡与格子、本机独有卡片和本地修改、攻坚区与攻坚历史、错题本、设置、DIY 布局（主页模块/导航配置）；同名听写导入素材也会以云端为准。\n\n不会丢失：词表不受影响；个人批注做并集合并，本机已有批注优先保留，云端只补本机没有的。\n\n此操作不可撤销。')) await ghPull('ency', setLog, 'overwrite'); });
+          root.querySelector('#btn-gh-pull-e-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端百科完全覆盖本机百科吗？\n\n将被云端覆盖：知识卡与格子、本机独有卡片和本地修改、攻坚区与攻坚历史、错题本、错题集（wrongBook）、设置、DIY 布局（主页模块/导航配置）。\n\n不会丢失：词表不受影响；个人批注做并集合并，本机已有批注优先保留，云端只补本机没有的。\n\n此操作不可撤销。')) await ghPull('ency', setLog, 'overwrite'); });
           root.querySelector('#btn-gh-push-e').addEventListener('click', async () => { await syncCfg(); await ghPush('ency', setLog); });
           root.querySelector('#btn-gh-pull-v').addEventListener('click', async () => { await syncCfg(); await ghPull('vocab', setLog, 'merge'); });
           root.querySelector('#btn-gh-pull-v-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端词表完全覆盖本机词仓吗？本机独有的单词和本地修改将会丢失（百科不受影响）。此操作不可撤销。')) await ghPull('vocab', setLog, 'overwrite'); });
@@ -2949,8 +2868,6 @@
     /* =========================================================================
        11. 视图渲染（含局部刷新搜索区、可折叠详情字段、子格子 DIY、全量设置页）
        ========================================================================= */
-    const isSplitCapable = () => window.innerWidth >= 900;
-
     function applyThemeAttributes() {
       let t = state.settings.theme;
       if (t === 'system') t = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -2982,7 +2899,6 @@
         <header class="topbar">
           <div class="topbar-inner">
             <div class="topbar-left">
-              <button class="icon-btn" id="btn-toggle-sidebar" title="展开/收起侧栏目录">☰</button>
               ${ui.view !== 'home' ? `<button class="icon-btn" id="btn-top-back" title="返回">←</button>` : ''}
               <button class="custom-banner-btn" id="btn-edit-banner" title="自定义顶部文字与图标">
                 ${hb.icon ? `<span style="font-size:1.2rem;">${esc(hb.icon)}</span>` : ''}
@@ -2990,14 +2906,11 @@
               </button>
             </div>
             <div class="topbar-actions">
-              <button class="icon-btn ${ui.view==='search'?'active':''}" id="btn-top-search" title="全局搜索 (Ctrl+K)">🔎 <span class="hide-tablet-label">搜索</span><span class="hide-tablet-label kbd-hint">Ctrl+K</span></button>
-              <button class="icon-btn ${ui.view==='vault'?'active':''}" id="btn-top-vault" title="2万词独立刷词仓">⚡ <span class="hide-tablet-label">万词仓</span></button>
-              <button class="icon-btn ${ui.readerFullscreen?'active':''} hide-mobile" id="btn-top-fullscreen" title="平板/桌面沉浸全屏阅读">${ui.readerFullscreen ? '退出全屏' : '全屏'}</button>
-              <button class="icon-btn hide-mobile" id="btn-top-sync" title="GitHub 双库同步">☁️ <span class="hide-tablet-label">同步</span></button>
-              <button class="icon-btn ${ui.editMode?'active':''}" id="btn-toggle-diy" title="DIY 模式 (E)">✏️ <span class="hide-tablet-label">${ui.editMode ? '完成 DIY' : 'DIY'}</span></button>
-              <button class="icon-btn hide-mobile" id="btn-top-hts" title="我想说…">💡</button>
+              <button class="icon-btn ${ui.view==='search'?'active':''}" id="btn-top-search" title="全局搜索 (Ctrl+K)">🔎 <span class="topbar-label">搜索</span></button>
+              <button class="icon-btn" id="btn-top-sync" title="GitHub 双库同步">☁️ <span class="topbar-label">同步</span></button>
+              <button class="icon-btn" id="btn-top-hts" title="我想说…">💡 <span class="topbar-label">想说</span></button>
+              <button class="icon-btn ${ui.editMode?'active':''}" id="btn-toggle-diy" title="DIY 模式 (E)">✏️ <span class="topbar-label">${ui.editMode ? '完成' : 'DIY'}</span></button>
               <button class="icon-btn" id="btn-cycle-theme" title="切换主题">${themeIcon}</button>
-              <button class="icon-btn ${ui.view==='settings'?'active':''} hide-mobile" id="btn-top-settings" title="设置与备份">⚙️</button>
             </div>
           </div>
         </header>
@@ -3011,39 +2924,6 @@
               <button class="mini-btn" id="btn-diy-exit">退出 DIY</button>
             </div>
           </div>` : ''}`;
-    }
-
-    function renderSidebarTree(pid = null, depth = 0) {
-      return getChildCells(pid).map((c) => {
-        const children = getChildCells(c.id);
-        const exp = ui.expandedTreeIds.has(c.id);
-        const active = ui.view === 'cell' && ui.currentCellId === c.id;
-        return `
-          <div>
-            <div class="tree-row ${active ? 'active' : ''}" style="padding-left:${depth * 14 + 4}px;">
-              ${children.length ? `<button class="tree-toggle" data-tree-toggle="${c.id}">${exp ? '▾' : '▸'}</button>` : '<span class="tree-toggle"></span>'}
-              <button class="tree-btn" data-open-cell="${c.id}"><span>${esc(c.icon || '📁')}</span><span style="overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</span></button>
-            </div>
-            ${children.length && exp ? renderSidebarTree(c.id, depth + 1) : ''}
-          </div>`;
-      }).join('');
-    }
-
-    function renderSidebarHtml() {
-      const vBadge = state.vocab.length >= 1000 ? `${(state.vocab.length / 1000).toFixed(1)}k` : String(state.vocab.length);
-      return `
-        <aside class="sidebar ${ui.drawerOpen ? 'drawer-open' : ''}" id="app-sidebar">
-          <div class="sidebar-scroll">
-            <button class="side-nav-item ${ui.view==='home'?'active':''}" data-nav="home"><span>${esc(state.navConfig.home.icon)} ${esc(state.navConfig.home.label)}</span><span class="badge">${state.entries.length}</span></button>
-            <button class="side-nav-item ${ui.view==='chunks'?'active':''}" data-nav="chunks"><span>${esc((state.navConfig.chunks || DEFAULT_NAV_CONFIG.chunks).icon)} ${esc((state.navConfig.chunks || DEFAULT_NAV_CONFIG.chunks).label)}</span><span class="badge">${state.entries.filter((e) => (e.tags || []).includes('type:chunk')).length}</span></button>
-            <button class="side-nav-item ${ui.view==='vault'?'active':''}" data-nav="vault"><span>${esc(state.navConfig.vault.icon)} ${esc(state.navConfig.vault.label)}</span><span class="badge">${vBadge}</span></button>
-            <button class="side-nav-item ${ui.view==='study'?'active':''}" data-nav="study"><span>${esc(state.navConfig.study.icon)} ${esc(state.navConfig.study.label)}</span></button>
-            <button class="side-nav-item ${ui.view==='search'?'active':''}" data-nav="search"><span>${esc(state.navConfig.search.icon)} ${esc(state.navConfig.search.label)}</span></button>
-            <button class="side-nav-item ${ui.view==='settings'?'active':''}" data-nav="settings"><span>${esc(state.navConfig.settings.icon)} ${esc(state.navConfig.settings.label)}</span></button>
-            <div class="side-section-label">知识格子树</div>
-            <div>${renderSidebarTree(null, 0)}</div>
-          </div>
-        </aside>`;
     }
 
     function renderCellCardGrid(cells, parentId = null) {
@@ -3197,7 +3077,7 @@
           <div class="empty-pack-banner">
             <div style="font-size:1.75rem;margin-bottom:6px;">🦉</div>
             <div style="font-family:var(--font-serif);font-weight:700;font-size:1.14rem;margin-bottom:6px;">德语宝典 v${APP_VERSION} · 纸质编辑风纯净空壳</div>
-            <p class="muted" style="margin:0 0 12px;">支持平板横竖屏自适应全屏、20,000+ 独立词仓、全套可视化编辑与极致 DIY 支配：</p>
+            <p class="muted" style="margin:0 0 12px;">支持全端同构、20,000+ 独立词仓、全套可视化编辑与极致 DIY 支配：</p>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" id="btn-home-import">📥 导入百科 JSON / 词表</button>
               <button class="btn btn-sm" id="btn-home-sync">☁️ GitHub 双库同步</button>
@@ -3209,10 +3089,9 @@
     }
 
     function renderEntrySummaryCard(ent) {
-      const sel = ent.id === ui.currentEntryId && isSplitCapable();
       const inFoc = state.focusArea.items.some((i) => i.entryId === ent.id);
       return `
-        <article class="entry-card ${sel ? 'selected-entry' : ''}" data-open-entry="${ent.id}">
+        <article class="entry-card" data-open-entry="${ent.id}">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
             <h3 class="entry-card-title">${esc(ent.title)}</h3>
             <div class="badge-row" style="flex-shrink:0;">
@@ -3347,7 +3226,7 @@
     }
 
     function renderEntryDetail(ent) {
-      if (!ent) return `<div class="empty-state" style="margin-top:32px;">在左侧选择任意知识卡，即可在此处无断层深度阅读。</div>`;
+      if (!ent) return `<div class="empty-state" style="margin-top:32px;">未找到该知识卡。</div>`;
       const f = ent.fields || {};
       const inFocus = state.focusArea.items.some((i) => i.entryId === ent.id);
       const related = getRelatedEntries(ent);
@@ -3405,7 +3284,7 @@
             ${f.pattern ? renderCollapsible(ent.id, 'pattern', '🦴 交互式句型骨架', patternBody) : ''}
             ${detailTxt ? renderCollapsible(ent.id, 'detail', '🧠 底层逻辑与决策拆解', renderSimpleMd(detailTxt, true)) : ''}
             ${renderEntryTables(ent, f)}
-            ${Array.isArray(f.examples) && f.examples.length ? renderCollapsible(ent.id, 'examples', `💬 真实语境套用示范 (${f.examples.length} 句 · 点词可收入单词仓)`, `<div class="example-list">${f.examples.map((ex, exIdx, exArr) => { let zh = ex.zh || '', exNote = ex.note || ex.breakdown || ''; if (!exNote && zh.includes('｜')) { const sp = zh.split('｜'); zh = sp[0]; exNote = sp.slice(1).join('｜'); } const exGroup = (n) => (n || '').startsWith('骨架·') ? '📄 骨架文章' : (n || '').startsWith('替换零件·') ? '🧩 替换模块' : ''; const grp = exGroup(exNote); const prevGrp = exIdx > 0 ? exGroup(exArr[exIdx - 1].note || exArr[exIdx - 1].breakdown || '') : ''; const divider = grp && grp !== prevGrp ? `<div style="font-weight:800;font-size:0.98rem;color:var(--accent);margin:${exIdx === 0 ? '2px' : '14px'} 0 2px;${exIdx === 0 ? '' : 'padding-top:10px;border-top:1px dashed var(--border);'}">${grp}</div>` : ''; return divider + `<div class="example-item"><div><div class="example-de">${renderInteractiveSentence(ex.de)}</div>${zh ? `<div class="example-zh">${renderInlineMd(zh, false)}</div>` : ''}${exNote ? `<div class="example-note">${renderInlineMd(exNote, false)}</div>` : ''}</div><div class="ex-actions">${copyBtnHtml(ex.de)}<button class="speak-btn" data-speak="${esc(ex.de)}">🔊</button></div></div>`; }).join('')}</div>`) : ''}
+            ${Array.isArray(f.examples) && f.examples.length ? renderCollapsible(ent.id, 'examples', `💬 真实语境套用示范 (${f.examples.length} 句 · 点词可收入单词仓)`, `<div class="example-list">${f.examples.map((ex, exIdx, exArr) => { let zh = ex.zh || '', exNote = ex.note || ex.breakdown || ''; if (!exNote && zh.includes('｜')) { const sp = zh.split('｜'); zh = sp[0]; exNote = sp.slice(1).join('｜'); } const exGroup = (n) => (n || '').startsWith('骨架·') ? '📄 骨架文章' : (n || '').startsWith('替换零件·') ? '🧩 替换模块' : ''; const grp = exGroup(exNote); const prevGrp = exIdx > 0 ? exGroup(exArr[exIdx - 1].note || exArr[exIdx - 1].breakdown || '') : ''; const divider = grp && grp !== prevGrp ? `<div class="example-group-head" style="font-weight:800;font-size:0.98rem;color:var(--accent);margin:${exIdx === 0 ? '2px' : '14px'} 0 2px;${exIdx === 0 ? '' : 'padding-top:10px;border-top:1px dashed var(--border);'}">${grp}</div>` : ''; return divider + `<div class="example-item"><div><div class="example-de">${renderInteractiveSentence(ex.de)}</div>${zh ? `<div class="example-zh">${renderInlineMd(zh, false)}</div>` : ''}${exNote ? `<div class="example-note">${renderInlineMd(exNote, false)}</div>` : ''}</div><div class="ex-actions">${copyBtnHtml(ex.de)}<button class="speak-btn" data-speak="${esc(ex.de)}">🔊</button></div></div>`; }).join('')}</div>`) : ''}
             ${f.pitfalls ? renderCollapsible(ent.id, 'pitfalls', '<span style="color:var(--warn);">⚠️ 高频避坑排雷</span>', renderSimpleMd(f.pitfalls, true)) : ''}
             ${(related.manual.length || related.incoming.length) ? renderCollapsible(ent.id, 'links', '🕸️ 知识图谱双向关联', `<div class="chip-list">${related.manual.map((m) => `<button class="chip" data-open-entry="${m.id}">🔗 ${esc(m.title)}</button>`).join('')}${related.incoming.map((m) => `<button class="chip" data-open-entry="${m.id}">⬅️ ${esc(m.title)}</button>`).join('')}</div>`) : ''}
             ${Array.isArray(ent.quiz) && ent.quiz.length ? renderCollapsible(ent.id, 'quiz', `✅ 随看随测（本卡 ${ent.quiz.length} 题）`, `<div style="display:flex;flex-direction:column;gap:16px;">${ent.quiz.map((q,qi)=>{
@@ -4018,7 +3897,7 @@
       try { history.pushState(__navStack[__navIndex], ''); } catch {}
     }
     function navigateTab(target) {
-      ui.drawerOpen = false; ui.readerFullscreen = false;
+      
       const rootIndex = target === 'home' ? 0 : 1;
       const atRoot = __navIndex <= rootIndex && MAIN_TABS.includes(ui.view) && !ui.study.active;
       if (ui.view === target && !atRoot) {
@@ -4048,7 +3927,7 @@
       ui.searchQuery = src.q || ''; ui.searchLevel = src.lv || '';
       if (src.studyTab) ui.study.tab = normalizeStudyTab(src.studyTab);
       ui.study.active = !!src.studyActive && ui.study.queue.length > 0 && ui.study.index < ui.study.queue.length;
-      ui.listPage = 1; ui.drawerOpen = false; ui.readerFullscreen = false;
+      ui.listPage = 1; 
     }
     window.addEventListener('popstate', (e) => {
       stopStudySpeech();
@@ -4082,7 +3961,6 @@
       const __pm = document.getElementById('pane-main');
       if (__pm && __lastScrollKey) __scrollPos[__lastScrollKey] = __pm.scrollTop;
       applyThemeAttributes();
-      const splitMode = isSplitCapable() && (ui.view === 'cell' || ui.view === 'search');
       let mainHtml = '';
       if (ui.view === 'home') mainHtml = renderHomeView();
       else if (ui.view === 'cell' || ui.view === 'search') mainHtml = renderCellOrSearchList();
@@ -4095,17 +3973,16 @@
       const __viewKey = ui.view + ':' + (ui.currentCellId || '') + ':' + (ui.currentEntryId || '') + ':' + (ui.study.tab || '') + ':' + (ui.study.active ? '1' : '0');
       const __animClass = (__lastViewKey !== null && __viewKey !== __lastViewKey) ? ('anim-' + (__navDir || 'tab')) : '';
       __lastViewKey = __viewKey;
-      const wsClasses = ['workspace', splitMode ? 'split-mode' : '', ui.sidebarCollapsed ? 'sidebar-collapsed' : '', (ui.readerFullscreen && splitMode) ? 'reader-fullscreen' : ''].filter(Boolean).join(' ');
-
+      const __fluidViews = ['home', 'cell', 'search', 'chunks', 'vault'];
+      const __wrappedMain = __fluidViews.includes(ui.view)
+        ? `<div class="page-fluid${ui.view === 'vault' ? ' page-fluid-vault' : ''}">${mainHtml}</div>` : mainHtml;
       document.getElementById('app').innerHTML = `
         ${renderTopbar()}
-        <div class="drawer-backdrop ${ui.drawerOpen ? 'open' : ''}" id="drawer-backdrop"></div>
-        <div class="${wsClasses}">
-          ${renderSidebarHtml()}
-          <main class="pane-main ${__animClass}" id="pane-main" ${ui.view === 'vault' ? 'style="padding-bottom:14px;overflow:hidden;"' : ''}>${mainHtml}</main>
-          ${splitMode ? `<section class="pane-detail"><div class="pane-detail-toolbar"><span class="muted">${esc(getEntry(ui.currentEntryId)?.title || '详情阅读区')}</span><button class="mini-btn ${ui.readerFullscreen?'active':''}" id="btn-pane-full">${ui.readerFullscreen ? '退出沉浸全屏' : '⤢ 沉浸全屏'}</button></div><div class="pane-detail-scroll">${renderEntryDetail(getEntry(ui.currentEntryId))}</div></section>` : ''}
+        <div class="workspace">
+          <main class="pane-main ${__animClass}" id="pane-main" ${ui.view === 'vault' ? 'style="padding-bottom:14px;overflow:hidden;"' : ''}>${__wrappedMain}</main>
         </div>
         ${renderBottomBar()}`;
+      if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
 
       renderQuickFab();
       bindEvents();
@@ -4196,13 +4073,13 @@
     };
     document.addEventListener('input', __rangeGuard, true);
     document.addEventListener('change', __rangeGuard, true);
-    document.addEventListener('pointermove', (e) => {
+    const __rangeDragMove = (clientX, pointerId) => {
       const d = __rangeDrag;
-      if (!d || (d.pointerId !== 'mouse' && e.pointerId !== d.pointerId)) return;
+      if (!d || (d.pointerId !== 'mouse' && pointerId !== undefined && pointerId !== d.pointerId)) return;
       const el = d.el;
       const min = Number(el.min || 0), max = Number(el.max || 100);
       const step = Number(el.step) > 0 ? Number(el.step) : 1;
-      let raw = d.startVal + ((e.clientX - d.startX) / d.trackW) * (max - min);
+      let raw = d.startVal + ((clientX - d.startX) / d.trackW) * (max - min);
       raw = Math.min(max, Math.max(min, raw));
       let val = min + Math.round((raw - min) / step) * step;
       val = Number(val.toFixed(Math.max(0, (String(step).split('.')[1] || '').length)));
@@ -4212,7 +4089,13 @@
         __rangeApplying = true;
         try { el.dispatchEvent(new Event('input', { bubbles: true })); } finally { __rangeApplying = false; }
       }
-    }, true);
+    };
+    document.addEventListener('pointermove', (e) => __rangeDragMove(e.clientX, e.pointerId), true);
+    document.addEventListener('touchmove', (e) => {
+      if (!__rangeDrag || !e.touches?.[0]) return;
+      e.preventDefault();
+      __rangeDragMove(e.touches[0].clientX);
+    }, { capture: true, passive: false });
     const __rangeDragEnd = (e) => {
       const d = __rangeDrag;
       if (!d || (d.pointerId !== 'mouse' && e.pointerId !== undefined && e.pointerId !== d.pointerId)) return;
@@ -4252,8 +4135,10 @@
       const rect = sel.rangeCount ? sel.getRangeAt(0).getBoundingClientRect() : null;
       if (!rect || (!rect.width && !rect.height)) { root.innerHTML = ''; return; }
       const x = Math.max(84, Math.min(window.innerWidth - 84, rect.left + rect.width / 2));
-      const y = Math.max(54, rect.top - 8);
-      root.innerHTML = `<button class="sel-speak-pop" id="btn-sel-sp" style="left:${x}px;top:${y}px;">🔊 朗读选中德语</button>`;
+      const isCoarse = window.matchMedia?.('(pointer: coarse)').matches;
+      const below = isCoarse && !(rect.bottom + 56 > window.innerHeight - 64);
+      const y = below ? rect.bottom + 12 : Math.max(54, rect.top - 8);
+      root.innerHTML = `<button class="sel-speak-pop" id="btn-sel-sp" style="left:${x}px;top:${y}px;${below ? 'transform:translate(-50%, 0);' : ''}">🔊 朗读选中德语</button>`;
       root.querySelector('#btn-sel-sp').addEventListener('mousedown', (ev) => ev.preventDefault());
       root.querySelector('#btn-sel-sp').addEventListener('click', (ev) => { ev.stopPropagation(); Speech.speak(txt); root.innerHTML = ''; });
     }
@@ -4262,46 +4147,35 @@
     document.addEventListener('touchend', () => scheduleSelCheck(180));
     document.addEventListener('selectionchange', () => scheduleSelCheck(260));
 
-    // 平板横竖屏 / 窗口尺寸变化自动平滑切换（双栏 ↔ 单栏）
-    let resizeTimer = null;
-    let lastSplitState = isSplitCapable();
-    function handleViewportChange() {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        const nowSplit = isSplitCapable();
-        if (window.innerWidth >= 1280 && ui.drawerOpen) ui.drawerOpen = false;
-        if (nowSplit !== lastSplitState) {
-          lastSplitState = nowSplit;
-          if (nowSplit && ui.view === 'entry') {
-            ui.view = 'cell';
-          } else if (!nowSplit && ui.view === 'cell' && ui.currentEntryId && ui.readerFullscreen) {
-            ui.readerFullscreen = false;
-            ui.view = 'entry';
-          }
-          __suppressNavPush = true;
-          render();
-        }
-      }, 150);
+    // v4.2.0 视口铁锚：visualViewport 实时贴合 --app-h 并归零窗口滚动，根治跳白边。
+    function syncViewport() {
+      const h = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+      if (h > 0) document.documentElement.style.setProperty('--app-h', `${h}px`);
+      if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
     }
-    window.addEventListener('resize', handleViewportChange);
-    window.addEventListener('orientationchange', handleViewportChange);
+    function initViewportAnchor() {
+      syncViewport();
+      window.visualViewport?.addEventListener('resize', syncViewport);
+      window.visualViewport?.addEventListener('scroll', syncViewport);
+      window.addEventListener('resize', syncViewport);
+      window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120));
+      document.addEventListener('focusout', () => setTimeout(syncViewport, 80));
+    }
 
     function openEntry(id) {
       const ent = getEntry(id);
       if (!ent) { showToast(`未找到卡片：${id}`); return; }
       ui.currentEntryId = id;
       ui.currentCellId = ent.cellId;
-      ui.drawerOpen = false;
-      ui.view = isSplitCapable() ? (ui.view === 'search' ? 'search' : 'cell') : 'entry';
+      
+      ui.view = 'entry';
       __navDir = 'push'; render();
     }
 
     function bindEvents() {
       const app = document.getElementById('app');
 
-      // 顶栏与侧栏
-      app.querySelector('#btn-toggle-sidebar')?.addEventListener('click', () => { if (window.innerWidth < 1280) ui.drawerOpen = !ui.drawerOpen; else ui.sidebarCollapsed = !ui.sidebarCollapsed; render(); });
-      app.querySelector('#drawer-backdrop')?.addEventListener('click', () => { ui.drawerOpen = false; render(); });
+      // 顶栏
       app.querySelector('#btn-top-back')?.addEventListener('click', () => { __navDir='pop'; history.back(); });
       app.querySelector('#btn-entry-back')?.addEventListener('click', () => { __navDir='pop'; history.back(); });
       app.querySelectorAll('[data-entry-quiz]').forEach((b) => b.addEventListener('click', () => {
@@ -4316,13 +4190,9 @@
         render();
       });
       app.querySelector('#btn-edit-banner')?.addEventListener('click', openHeaderBannerModal);
-      app.querySelector('#btn-top-search')?.addEventListener('click', () => { ui.view = 'search'; ui.drawerOpen = false; __navDir='push'; render(); document.getElementById('search-input')?.focus(); });
-      app.querySelector('#btn-top-vault')?.addEventListener('click', () => navigateTab('vault'));
-      app.querySelector('#btn-top-fullscreen')?.addEventListener('click', () => { ui.readerFullscreen = !ui.readerFullscreen; render(); });
-      app.querySelector('#btn-pane-full')?.addEventListener('click', () => { ui.readerFullscreen = !ui.readerFullscreen; render(); });
+      app.querySelector('#btn-top-search')?.addEventListener('click', () => { ui.view = 'search'; __navDir='push'; render(); document.getElementById('search-input')?.focus(); });
       app.querySelector('#btn-top-sync')?.addEventListener('click', openGitHubSyncModal);
       app.querySelector('#btn-top-hts')?.addEventListener('click', openHowToSayModal);
-      app.querySelector('#btn-top-settings')?.addEventListener('click', () => navigateTab('settings'));
       app.querySelector('#btn-cycle-theme')?.addEventListener('click', async () => { const ord = ['light','paper','dark','system']; state.settings.theme = ord[(ord.indexOf(state.settings.theme) + 1) % 4]; await saveSettings(); render(); });
       app.querySelector('#btn-toggle-diy')?.addEventListener('click', () => { ui.editMode = !ui.editMode; render(); });
       app.querySelector('#btn-diy-exit')?.addEventListener('click', () => { ui.editMode = false; render(); });
@@ -4334,21 +4204,18 @@
       app.querySelector('#btn-diy-fg')?.addEventListener('click', openFocusGroupsModal);
       app.querySelector('#btn-diy-add-stuck')?.addEventListener('click', () => openStuckNavModal(null));
 
-      // 导航项 & 格子树
+      // 导航项
       app.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
         const target = b.dataset.nav;
         if (MAIN_TABS.includes(target)) navigateTab(target);
-        else { ui.view = target; ui.drawerOpen = false; __navDir = 'push'; render(); }
+        else { ui.view = target;  __navDir = 'push'; render(); }
       }));
       app.querySelectorAll('[data-chunk-cat]').forEach((b) => b.addEventListener('click', () => { ui.chunkCatOpen = ui.chunkCatOpen === b.dataset.chunkCat ? '' : b.dataset.chunkCat; render(); }));
       const chunkSearch = app.querySelector('#chunk-search');
       if (chunkSearch) chunkSearch.addEventListener('input', () => { ui.chunkQuery = chunkSearch.value; const pos = chunkSearch.selectionStart; render(); const el = document.querySelector('#chunk-search'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } });
       app.querySelectorAll('[data-chunk-toggle]').forEach((b) => b.addEventListener('click', () => { ui.chunkOpen = ui.chunkOpen === b.dataset.chunkToggle ? '' : b.dataset.chunkToggle; render(); }));
-      app.querySelectorAll('[data-tree-toggle]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const id = b.dataset.treeToggle; if (ui.expandedTreeIds.has(id)) ui.expandedTreeIds.delete(id); else ui.expandedTreeIds.add(id); render(); }));
       app.querySelectorAll('[data-open-cell]').forEach((b) => b.addEventListener('click', () => {
-        ui.currentCellId = b.dataset.openCell; ui.view = 'cell'; ui.listPage = 1; ui.drawerOpen = false;
-        const first = state.entries.find((e) => getDescendantCellIds(ui.currentCellId).includes(e.cellId));
-        if (isSplitCapable() && first) ui.currentEntryId = first.id;
+        ui.currentCellId = b.dataset.openCell; ui.view = 'cell'; ui.listPage = 1;
         __navDir = 'push'; render();
       }));
       app.querySelectorAll('[data-open-entry]').forEach((b) => b.addEventListener('click', () => openEntry(b.dataset.openEntry)));
@@ -4605,12 +4472,12 @@
         }).join(' ');
         const pct = target.length ? Math.round(right / target.length * 100) : 0;
         const meta = { key:'dict:' + normDict(cur.de), category:'dict', refId:'', subMode:'', payload:{ de:cur.de, zh:cur.zh || '', src:cur.src || '' } };
+        autoSpeakStudy(cur, 'submit');
         const r = await recordWrongBook(meta, pct < 100 ? 1 : -1);
         cur.debtDelta = pct < 100 ? 1 : -1; cur.debtCleared = r.cleared; cur.wrongDebt = r.debt; cur.debtFeedback = r.feedback;
         if (!cur.wrongKey && pct < 100) cur.wrongKey = meta.key;
         const el = document.getElementById('dict-res');
         if (el) el.innerHTML = `<div style="font-weight:800;margin-bottom:6px;">${pct === 100 ? '✓ 完全正确！' : `听对 ${right}/${target.length} 词（${pct}%）`}</div><div style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.7;">${esc(cur.de)}</div><div style="line-height:1.9;margin-top:4px;">${marked}</div>${cur.zh ? `<div class="muted" style="margin-top:6px;">${esc(cur.zh)}</div>` : ''}${r.feedback ? `<div style="margin-top:6px;font-weight:800;color:var(--accent);">${esc(r.feedback)}</div>` : ''}`;
-        autoSpeakStudy(cur, 'submit');
       });
       app.querySelector('#btn-st-stop')?.addEventListener('click', () => endStudySession(false));
       app.querySelector('#btn-st-reveal')?.addEventListener('click', revealStudyCard);
@@ -4633,6 +4500,7 @@
         const val = document.getElementById('spell-inp')?.value.trim() || '';
         const ok = normDe(val) === normDe(cur.word) || normDe(val) === normDe(`${cur.article} ${cur.word}`);
         const sub = item.sub || ui.study.vocabDrillSub;
+        autoSpeakStudy(item, 'submit');
         const r = await recordWrongBook({ key:`vocab:${cur.id}:${sub}`, category:'vocab', refId:cur.id, subMode:sub }, ok ? -1 : 1);
         item.debtDelta = ok ? -1 : 1; item.debtCleared = r.cleared; item.wrongDebt = r.debt; item.debtFeedback = r.feedback;
         if (!item.wrongKey && !ok) item.wrongKey = `vocab:${cur.id}:${sub}`;
@@ -4641,7 +4509,6 @@
           el.innerHTML = vocabAnalysisHtml(cur, ok, r.feedback) + '<div class="muted" style="margin-top:6px;font-weight:400;">再按回车切下一词</div>';
           bindSpeakButtons(el);
         }
-        autoSpeakStudy(item, 'submit');
       };
       app.querySelector('#btn-spell-chk')?.addEventListener('click', checkSpellNow);
       app.querySelector('#spell-inp')?.addEventListener('keydown', (e) => {
@@ -4708,7 +4575,6 @@
       if (e.key === 'Escape') {
         if (document.getElementById('modal-root').innerHTML) closeModal();
         else if (ui.quickBarOpen) { ui.quickBarOpen = false; renderQuickFab(); }
-        else if (ui.readerFullscreen) { ui.readerFullscreen = false; render(); }
         return;
       }
       const tag = (document.activeElement?.tagName || '').toLowerCase();
@@ -4741,7 +4607,7 @@
        13. 启动引导
        ========================================================================= */
     // 下拉刷新：在主内容区顶部下拉，松开后重新加载外壳（等同于关掉重开 App，但不用退出）。
-    // 只在 .pane-main / .pane-detail-scroll 顶部生效；弹窗、词仓、侧栏里不触发。
+    // 只在 .pane-main 顶部生效；弹窗、词仓里不触发。
     function initPullToRefresh() {
       document.querySelectorAll('#ptr-indicator').forEach((old) => old.remove());
       const THRESHOLD = 70;
@@ -4759,8 +4625,8 @@
       const nearestMainScroller = (target) => {
         let n = target;
         while (n && n !== document.body) {
-          if (n.classList && (n.classList.contains('pane-main') || n.classList.contains('pane-detail-scroll'))) return n;
-          if (n.classList && (n.classList.contains('modal-body') || n.classList.contains('vault-table-scroll') || n.classList.contains('study-stage-body') || n.classList.contains('sidebar-scroll'))) return null;
+          if (n.classList && n.classList.contains('pane-main')) return n;
+          if (n.classList && (n.classList.contains('modal-body') || n.classList.contains('vault-table-scroll') || n.classList.contains('study-stage-body'))) return null;
           n = n.parentElement;
         }
         return null;
@@ -4833,6 +4699,8 @@
       filterVault();
       render();
       initPullToRefresh();
+      initViewportAnchor();
+      navigator.storage?.persist?.().catch(() => {});
     }
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
