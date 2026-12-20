@@ -1031,6 +1031,7 @@
       },
       focusHistory: [],
       wrongQuizIds: new Set(),
+      wrongBook: {}, // key -> {key,category,refId,subMode,payload,debt,lastWrongAt}
       collapsedFields: {}, // entryId -> { [fieldKey]: true/false }
       settings: {
         theme: 'light',
@@ -1042,6 +1043,7 @@
         speechVoiceURI: '',
         requestRetention: 0.90,
         dailyNewCap: 50,
+        autoPlayStudyAudio: true,
         focusLimit: 10,
         defaultExpandFields: 'all',
         aiPromptTemplate: DEFAULT_AI_PROMPT,
@@ -1078,12 +1080,13 @@
       chunkOpen: null,
       chunkCatOpen: null,
       chunkQuery: '',
+      entryQuizAnswers: {},
       vaultFilter: { query: '', level: 'ALL', pos: 'ALL', freq: 'ALL', starredOnly: false, page: 1, pageSize: 100 },
       vaultFilteredCache: [],
       study: {
-        active: false, mode: 'quiz_dual', level: 'ALL', tab: 'memory', vocabDrillSub: 'zh2de', chunkBlind: false,
+        active: false, mode: 'fsrs_chunks', level: 'ALL', tab: 'chunks', vocabDrillSub: 'zh2de', chunkBlind: false, wrongCat: 'all',
         queue: [], index: 0, score: 0, answered: false, revealed: false, selectedOpt: null, spellChecked: false, dictChecked: false,
-        dictSource: 'all', dictImportName: '', dictOrder: 'sequential', dictRate: 1
+        dictSource: 'all', dictRate: 1
       }
     };
 
@@ -1100,6 +1103,72 @@
         if (!validIds.has(id)) { state.wrongQuizIds.delete(id); changed = true; }
       }
       if (changed) await saveWrongQuiz();
+      return changed;
+    }
+
+    const saveWrongBook = () => saveMetaKey('wrongBook', state.wrongBook);
+    const normalizeStudyTab = (t) => ['chunks','vocab','dictation','wrong'].includes(t) ? t : 'chunks';
+    const normalizeDictSource = (src) => src === 'chunks' ? 'chunks' : 'all';
+    function wrongBookList(cat = 'all') {
+      return Object.values(state.wrongBook || {})
+        .filter((x) => x && x.debt > 0 && (cat === 'all' || x.category === cat))
+        .sort((a,b)=>((b.debt||0)-(a.debt||0)) || ((b.lastWrongAt||0)-(a.lastWrongAt||0)));
+    }
+    function wrongBookCounts() {
+      const c = { all:0, chunk:0, vocab:0, dict:0 };
+      for (const x of wrongBookList('all')) { c.all++; if (c[x.category] !== undefined) c[x.category]++; }
+      return c;
+    }
+    // delta: +1 记欠账 / -1 还账（仅已入集）/ 0 不变。返回反馈供页面展示。
+    async function recordWrongBook(meta, delta) {
+      if (!meta?.key || !delta) return { debt: state.wrongBook[meta?.key]?.debt || 0, cleared:false, feedback:'' };
+      const now = Date.now();
+      let rec = state.wrongBook[meta.key];
+      if (delta > 0) {
+        if (!rec) rec = state.wrongBook[meta.key] = { key:meta.key, category:meta.category, refId:meta.refId || '', subMode:meta.subMode || '', payload:meta.payload || null, debt:0, lastWrongAt:now };
+        rec.category = meta.category; rec.refId = meta.refId || rec.refId || ''; rec.subMode = meta.subMode || rec.subMode || '';
+        if (meta.payload) rec.payload = meta.payload;
+        rec.debt = (Number(rec.debt)||0) + 1; rec.lastWrongAt = now;
+        await saveWrongBook();
+        return { debt:rec.debt, cleared:false, feedback:`欠账 ×${rec.debt}` };
+      }
+      if (!rec) return { debt:0, cleared:false, feedback:'' };
+      rec.debt = (Number(rec.debt)||0) - 1;
+      if (rec.debt <= 0) {
+        delete state.wrongBook[meta.key];
+        await saveWrongBook();
+        showToast('已清零移出错题库');
+        return { debt:0, cleared:true, feedback:'欠账 -1（已清零移出错题库）' };
+      }
+      await saveWrongBook();
+      return { debt:rec.debt, cleared:false, feedback:`欠账 -1（还剩 ${rec.debt} 次）` };
+    }
+    function mergeWrongBook(incoming) {
+      if (!incoming) return false;
+      const list = Array.isArray(incoming) ? incoming : Object.values(incoming);
+      let changed = false;
+      for (const raw of list) {
+        if (!raw?.key || !(Number(raw.debt) > 0)) continue;
+        const inc = { key:String(raw.key), category:raw.category || '', refId:raw.refId || '', subMode:raw.subMode || '', payload:raw.payload || null, debt:Number(raw.debt)||0, lastWrongAt:Number(raw.lastWrongAt)||0 };
+        const cur = state.wrongBook[inc.key];
+        if (!cur) { state.wrongBook[inc.key] = inc; changed = true; continue; }
+        const winner = inc.debt > cur.debt ? inc : (inc.debt === cur.debt && inc.lastWrongAt > (cur.lastWrongAt||0) ? inc : cur);
+        const merged = { ...cur, ...winner, debt:Math.max(cur.debt||0, inc.debt), lastWrongAt:Math.max(cur.lastWrongAt||0, inc.lastWrongAt) };
+        if (JSON.stringify(merged) !== JSON.stringify(cur)) { state.wrongBook[inc.key] = merged; changed = true; }
+      }
+      return changed;
+    }
+    // 旧 wrongQuizIds 向下兼容：其中语块条目迁入 wrongBook（欠账 1），其余保留旧集不丢。
+    async function migrateLegacyWrongQuizIds() {
+      let changed = false;
+      for (const id of Array.from(state.wrongQuizIds)) {
+        const e = state.entries.find((x)=>x.id===id);
+        if (e && ((e.tags||[]).includes('type:chunk') || String(e.cellId||'').startsWith('cell_chunks'))) {
+          const key = 'chunk:' + id;
+          if (!state.wrongBook[key]) { state.wrongBook[key] = { key, category:'chunk', refId:id, subMode:'', payload:null, debt:1, lastWrongAt:Date.now() }; changed = true; }
+        }
+      }
+      if (changed) await saveWrongBook();
       return changed;
     }
     const saveCollapsed = () => saveMetaKey('collapsedFields', state.collapsedFields);
@@ -1725,14 +1794,7 @@
           pool.push({ type: 'dict', de: sent, zh: sents.length === 1 ? clean(zh) : '', src });
         }
       };
-      if (source === 'import') {
-        try {
-          const arts = JSON.parse(localStorage.getItem('dictImports') || '[]');
-          const chosen = ui.study.dictImportName ? arts.filter((a) => a.name === ui.study.dictImportName) : arts;
-          for (const a of chosen) for (const sent of (a.sentences || [])) add(sent, '', a.name);
-        } catch {}
-        return pool;
-      }
+      source = normalizeDictSource(source);
       const entries = source === 'chunks' ? chunkEntries(level) : state.entries.filter((e) => levelMatches(e.level, level));
       for (const e of entries) {
         const f = e.fields || {};
@@ -1755,6 +1817,19 @@
           }
         }
       }
+      if (source === 'all') {
+        for (const v of state.vocab) {
+          if (level !== 'ALL' && v.level !== level) continue;
+          const ex = splitExample(v.example || '');
+          if (ex.de) add(ex.de, ex.zh, '词表例句');
+        }
+        for (const note of state.userNotes.values()) {
+          const t = String(note || '');
+          const deLetters = (t.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
+          const zhChars = (t.match(/[\u4e00-\u9fff]/g) || []).length;
+          if (deLetters >= 12 && zhChars * 2 < deLetters) add(t, '', '个人笔记');
+        }
+      }
       return pool;
     }
     function normDict(t) {
@@ -1773,25 +1848,97 @@
       }
       if (distract.length < 3) return null;
       const opts = shuffleArr([{ t: correct, ok: true }, ...distract.map((t) => ({ t, ok: false }))]);
-      return { type: 'quiz', item: v, source, trackWrong: false,
+      return { type: 'quiz', item: v, source, trackWrong: false, subMode: 'de2zh',
         q: { track: '词汇实战 · 看词选义', q: v.article ? `${v.article} ${v.word}` : v.word, options: opts.map((x) => x.t), answer: opts.findIndex((x) => x.ok),
           explain: `${v.article ? v.article + ' ' : ''}${v.word}：${v.meaning}`, speak: v.article ? `${v.article} ${v.word}` : v.word } };
+    }
+
+    function stopStudySpeech() { try { window.speechSynthesis?.cancel(); } catch {} }
+    function vocabFull(v) { return v?.article ? `${v.article} ${v.word}` : (v?.word || ''); }
+    function vocabExampleFor(v) {
+      const own = splitExample(v?.example || '');
+      if (own.de) return own;
+      const word = String(v?.word || '').trim();
+      if (!word) return { de:'', zh:'' };
+      const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp('(^|[^A-Za-zÄÖÜäöüß])' + escRe(word) + '([^A-Za-zÄÖÜäöüß]|$)', 'i');
+      for (const e of state.entries) for (const ex of (e.fields?.examples || [])) {
+        if (ex?.de && re.test(ex.de)) return { de: ex.de, zh: ex.zh || '' };
+      }
+      return { de:'', zh:'' };
+    }
+    function vocabAnalysisHtml(v, ok, feedback = '') {
+      if (!v) return '';
+      const full = vocabFull(v);
+      const pl = v.pos === 'Nomen' ? derivePlural(v.word, v.meaning) : null;
+      const ex = vocabExampleFor(v);
+      return `<div style="text-align:left;">
+        <div style="font-weight:800;color:${ok ? 'var(--success)' : 'var(--danger)'};">${ok ? '✓ 回答正确' : '✗ 正确答案'}：${colorizeGenderHtml(esc(full))}${pl?.form ? ` · <span class="g-pl">die ${esc(pl.form)}</span>` : pl?.pattern ? ` · 复数 ${esc(pl.pattern)}` : ''}</div>
+        <div class="muted" style="margin-top:4px;">${esc(POS_ZH[v.pos] || v.pos || '')} · ${esc(v.meaning || '')}</div>
+        ${feedback ? `<div style="margin-top:6px;font-weight:800;color:var(--accent);">${esc(feedback)}</div>` : ''}
+        <div style="margin-top:8px;"><button class="btn btn-sm" data-speak="${esc(full)}" title="朗读单词">🔊 朗读单词</button></div>
+        ${ex.de ? `<div class="example-item" style="margin-top:10px;"><div style="flex:1;"><div class="example-de">${esc(ex.de)}</div>${ex.zh ? `<div class="example-zh">${esc(ex.zh)}</div>` : ''}</div><div class="ex-actions"><button class="speak-btn" data-speak="${esc(ex.de)}" title="朗读例句" aria-label="朗读例句">🔊</button></div></div>` : ''}
+      </div>`;
+    }
+    function bindSpeakButtons(root) {
+      root?.querySelectorAll?.('[data-speak]').forEach((b) => {
+        if (b.__speakBound) return; b.__speakBound = true;
+        b.addEventListener('click', (e) => { e.stopPropagation(); Speech.speak(b.dataset.speak); });
+      });
+    }
+    function autoSpeakStudy(cur, phase) {
+      if (!cur || state.settings.autoPlayStudyAudio === false) return;
+      if (cur.type === 'dict') { Speech.speak(cur.de, ui.study.dictRate); return; }
+      if (cur.type === 'spell') {
+        if (cur.sub === 'audio2de' || phase === 'submit') Speech.speak(vocabFull(cur.item));
+        return;
+      }
+      if (cur.type === 'quiz' && cur.subMode === 'de2zh') { Speech.speak(vocabFull(cur.item)); return; }
+      if (cur.type === 'vocab') {
+        if (phase === 'enter') Speech.speak(vocabFull(cur.item));
+        else if (phase === 'reveal') { const ex = vocabExampleFor(cur.item); if (ex.de) Speech.speak(ex.de); }
+        return;
+      }
+      if (cur.type === 'chunk') {
+        if (phase === 'reveal' || ui.study.chunkBlind) Speech.speak(chunkSpeakText(cur.item));
+      }
+    }
+    function revealStudyCard() {
+      const cur = ui.study.queue[ui.study.index];
+      if (!cur || ui.study.revealed) return;
+      ui.study.revealed = true;
+      render();
+      autoSpeakStudy(cur, 'reveal');
+    }
+    function buildWrongQueue(cat = ui.study.wrongCat) {
+      const queue = [];
+      for (const rec of wrongBookList(cat)) {
+        let item = null;
+        if (rec.category === 'chunk') {
+          const e = state.entries.find((x)=>x.id===rec.refId);
+          if (e) item = { type:'chunk', item:e };
+        } else if (rec.category === 'vocab') {
+          const v = state.vocab.find((x)=>x.id===rec.refId);
+          if (v) {
+            const sub = ['zh2de','audio2de','de2zh'].includes(rec.subMode) ? rec.subMode : 'zh2de';
+            item = sub === 'de2zh' ? makeVocabMeaningQuestion(v, '错题集') : { type:'spell', item:v, source:'错题集', sub };
+          }
+        } else if (rec.category === 'dict' && rec.payload?.de) {
+          item = { type:'dict', de:rec.payload.de, zh:rec.payload.zh || '', src:rec.payload.src || '错题集' };
+        }
+        if (item) queue.push({ ...item, wrongKey:rec.key, wrongDebt:rec.debt, debtDelta:0, debtCleared:false, debtFeedback:'' });
+      }
+      return queue;
     }
     function startStudySession(forcedMode = null, forcedSub = null) {
       if (forcedMode) ui.study.mode = forcedMode;
       if (forcedSub && ['zh2de','audio2de','de2zh'].includes(forcedSub)) ui.study.vocabDrillSub = forcedSub;
+      ui.study.tab = normalizeStudyTab(ui.study.tab);
+      ui.study.dictSource = normalizeDictSource(ui.study.dictSource);
       const { mode, level } = ui.study;
-      const focusIds = new Set(state.focusArea.items.map((i) => i.entryId));
       let queue = [];
       if (mode === 'fsrs_chunks') {
         queue = chunkEntries(level).slice().sort((a,b)=>FSRS.normalize(a.srs).due-FSRS.normalize(b.srs).due).map((e)=>({type:'chunk',item:e}));
-      } else if (mode === 'quiz_dual' || mode === 'quiz_wrong') {
-        const pool = state.entries.filter((e) => levelMatches(e.level, level) && (mode !== 'quiz_wrong' || state.wrongQuizIds.has(e.id)));
-        for (const e of shuffleArr(pool)) { const q = buildQuestion(e); if (q) queue.push({ type:'quiz', item:e, q, trackWrong:true }); }
-      } else if (mode === 'fsrs_ency') {
-        const focus = state.entries.filter((e)=>focusIds.has(e.id)).sort((a,b)=>FSRS.normalize(a.srs).due-FSRS.normalize(b.srs).due);
-        const pool = focus.length ? focus : state.entries.filter((e)=>levelMatches(e.level,level)).sort((a,b)=>FSRS.normalize(a.srs).due-FSRS.normalize(b.srs).due);
-        queue = pool.map((e)=>({type:'ency',item:e,source:focus.length?'攻坚区':'CEFR 百科'}));
       } else if (mode === 'fsrs_vocab') {
         queue = vocabFsrsQueue().queue;
       } else if (mode === 'drill_article') {
@@ -1799,24 +1946,25 @@
         queue = shuffleArr(list).map((n)=>({type:'quiz',item:n,source,trackWrong:false,
           q:{track:'冠词专项 der/die/das',q:`请为名词「${n.word}」（${n.meaning}）选择定冠词：`,options:['der','die','das'],answer:['der','die','das'].indexOf(n.article.toLowerCase()),explain:`${n.article} ${n.word}（${n.meaning}）`,speak:`${n.article} ${n.word}`}}));
       } else if (mode === 'dictation') {
-        const pool = buildDictationPool(ui.study.dictSource, level);
-        queue = (ui.study.dictSource === 'import' && ui.study.dictOrder === 'sequential') ? pool : shuffleArr(pool);
+        queue = shuffleArr(buildDictationPool(ui.study.dictSource, level));
+      } else if (mode === 'wrong_book') {
+        queue = buildWrongQueue(ui.study.wrongCat);
       } else if (mode === 'drill_spell' || mode === 'vocab_drill') {
         const { list, source } = vocabPriorityPool();
         const sub = ui.study.vocabDrillSub;
         if (sub === 'de2zh') queue = shuffleArr(list).map((v)=>makeVocabMeaningQuestion(v,source)).filter(Boolean);
         else queue = shuffleArr(list).map((v)=>({type:'spell',item:v,source,sub}));
       }
-      if (!queue.length) { showToast('当前筛选下暂无可刷内容，请先导入百科或词表'); ui.study.active = false; render(); return; }
+      if (!queue.length) { showToast(mode === 'wrong_book' ? '错题集当前分类已清零' : '当前筛选下暂无可刷内容，请先导入百科或词表'); ui.study.active = false; render(); return; }
       ui.study.queue = queue;
       ui.study.index = 0; ui.study.score = 0; ui.study.answered = false; ui.study.revealed = false; ui.study.selectedOpt = null; ui.study.spellChecked = false; ui.study.dictChecked = false;
       ui.study.active = true; ui.view = 'study';
       __navDir = 'push';
       render();
       const cur = ui.study.queue[0];
-      if (cur?.type === 'spell' && cur.sub === 'audio2de') setTimeout(()=>Speech.speak(cur.item.article?`${cur.item.article} ${cur.item.word}`:cur.item.word),60);
-      if (cur?.type === 'chunk' && ui.study.chunkBlind) setTimeout(()=>Speech.speak(chunkSpeakText(cur.item)),60);
-      if (cur?.type === 'spell') setTimeout(()=>document.getElementById('spell-inp')?.focus(),60);
+      autoSpeakStudy(cur, 'enter');
+      if (cur?.type === 'spell') setTimeout(()=>document.getElementById('spell-inp')?.focus(),40);
+      if (cur?.type === 'dict') setTimeout(()=>document.getElementById('dict-inp')?.focus(),40);
     }
     function chunkSpeakText(e) {
       const f=e.fields||{};
@@ -1827,25 +1975,52 @@
       const cur = ui.study.queue[ui.study.index];
       if (!cur || cur.type !== 'quiz' || idx < 0 || idx >= cur.q.options.length) return;
       ui.study.answered = true; ui.study.selectedOpt = idx;
-      if (idx === cur.q.answer) {
-        ui.study.score++;
-        if (cur.trackWrong && state.wrongQuizIds.has(cur.item.id)) { state.wrongQuizIds.delete(cur.item.id); await saveWrongQuiz(); }
-      } else if (cur.trackWrong) { state.wrongQuizIds.add(cur.item.id); await saveWrongQuiz(); }
+      const ok = idx === cur.q.answer;
+      if (ok) ui.study.score++;
+      // 冠词专项 trackWrong:false 且无 subMode，绝不污染 wrongQuizIds / wrongBook。
+      if (cur.subMode === 'de2zh' && cur.item?.id) {
+        const meta = { key:`vocab:${cur.item.id}:de2zh`, category:'vocab', refId:cur.item.id, subMode:'de2zh' };
+        const r = await recordWrongBook(meta, ok ? -1 : 1);
+        cur.debtDelta = ok ? -1 : 1; cur.debtCleared = r.cleared; cur.wrongDebt = r.debt; cur.debtFeedback = r.feedback;
+      }
       render();
+      autoSpeakStudy(cur, 'submit');
+    }
+    function resetStudyAnswerState() {
+      ui.study.answered = false; ui.study.revealed = false; ui.study.selectedOpt = null; ui.study.spellChecked = false; ui.study.dictChecked = false;
+    }
+    // 错题答对还账后移至队尾，避免原地连刷；已清零或答错则正常前进。
+    function moveWrongToTailIfNeeded(cur) {
+      if (!cur?.wrongKey || cur.debtDelta !== -1 || cur.debtCleared) return false;
+      if (ui.study.index >= ui.study.queue.length - 1) return false;
+      const [it] = ui.study.queue.splice(ui.study.index, 1);
+      it.debtDelta = 0; it.debtFeedback = '';
+      ui.study.queue.push(it);
+      return true;
     }
     async function handleFsrsRate(rating) {
       const cur = ui.study.queue[ui.study.index];
-      if (!cur || !['ency','vocab','chunk'].includes(cur.type) || !ui.study.revealed) return;
+      if (!cur || !['vocab','chunk'].includes(cur.type) || !ui.study.revealed) return;
+      stopStudySpeech();
       cur.item.srs = FSRS.schedule(cur.item.srs, rating, state.settings.requestRetention);
       if (cur.type === 'vocab') await idbPut('vocabVault', cur.item);
-      else { cur.item.updatedAt = Date.now(); await idbPut('encyclopedia', cur.item); }
-      ui.study.index++; ui.study.revealed = false;
+      else {
+        cur.item.updatedAt = Date.now(); await idbPut('encyclopedia', cur.item);
+        const delta = rating === 1 ? 1 : (rating >= 3 ? -1 : 0);
+        if (delta) {
+          const r = await recordWrongBook({ key:'chunk:' + cur.item.id, category:'chunk', refId:cur.item.id }, delta);
+          cur.debtDelta = delta; cur.debtCleared = r.cleared; cur.wrongDebt = r.debt; cur.debtFeedback = r.feedback;
+          if (r.feedback && !r.cleared) showToast(r.feedback);
+        }
+      }
+      if (!moveWrongToTailIfNeeded(cur)) ui.study.index++;
+      resetStudyAnswerState();
       if (ui.study.index >= ui.study.queue.length) { endStudySession(true); return; }
       render();
-      const next = ui.study.queue[ui.study.index];
-      if (next?.type === 'chunk' && ui.study.chunkBlind) setTimeout(()=>Speech.speak(chunkSpeakText(next.item)),60);
+      autoSpeakStudy(ui.study.queue[ui.study.index], 'enter');
     }
     function endStudySession(completed = false) {
+      stopStudySpeech();
       if (completed) showToast('🎉 本轮完成，当前池子已刷完');
       ui.study.active = false;
       __navDir = 'pop';
@@ -1853,15 +2028,16 @@
       render();
     }
     function advanceStudyNext() {
-      ui.study.index++;
-      ui.study.answered = false; ui.study.revealed = false; ui.study.selectedOpt = null; ui.study.spellChecked = false; ui.study.dictChecked = false;
+      stopStudySpeech();
+      const cur = ui.study.queue[ui.study.index];
+      if (!moveWrongToTailIfNeeded(cur)) ui.study.index++;
+      resetStudyAnswerState();
       if (ui.study.index >= ui.study.queue.length) { endStudySession(true); return; }
       render();
-      const cur = ui.study.queue[ui.study.index];
-      if (cur?.type === 'spell') {
-        setTimeout(()=>document.getElementById('spell-inp')?.focus(),40);
-        if (cur.sub === 'audio2de') setTimeout(()=>Speech.speak(cur.item.article?`${cur.item.article} ${cur.item.word}`:cur.item.word),60);
-      }
+      const next = ui.study.queue[ui.study.index];
+      autoSpeakStudy(next, 'enter');
+      if (next?.type === 'spell') setTimeout(()=>document.getElementById('spell-inp')?.focus(),40);
+      if (next?.type === 'dict') setTimeout(()=>document.getElementById('dict-inp')?.focus(),40);
     }
 
     /* =========================================================================
@@ -1879,11 +2055,11 @@
         focusArea: state.focusArea,
         focusHistory: state.focusHistory,
         wrongQuizIds: Array.from(state.wrongQuizIds),
+        wrongBook: state.wrongBook,
         homeModules: state.homeModules,
         navConfig: state.navConfig,
         stuckNav: state.stuckNav,
-        settings: state.settings,
-        dictImports: (() => { try { return JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch { return []; } })()
+        settings: state.settings
       };
     }
 
@@ -1901,14 +2077,7 @@
         showToast('未识别到有效知识卡或词条'); return;
       }
 
-      // 0) 听写导入素材（随百科包同步，按名称合并）
-      if (Array.isArray(json?.dictImports) && json.dictImports.length) {
-        let local = [];
-        try { local = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
-        const byName = new Map(local.map((a) => [a.name, a]));
-        for (const a of json.dictImports) if (a?.name && Array.isArray(a.sentences)) byName.set(a.name, a);
-        localStorage.setItem('dictImports', JSON.stringify(Array.from(byName.values())));
-      }
+      // 旧备份 dictImports 直接忽略（外部文章导入已移除）。
       // 1) 格子（保留软删除 deletedAt 状态）
       if (mode === 'overwrite') {
         state.allEntriesMap.clear();
@@ -1990,6 +2159,7 @@
         else for (const wid of json.wrongQuizIds) state.wrongQuizIds.add(wid);
         await saveWrongQuiz();
       }
+      if (json?.wrongBook && mergeWrongBook(json.wrongBook)) await saveWrongBook();
       if (Array.isArray(json?.homeModules) && json.homeModules.length) state.homeModules = json.homeModules;
       if (json?.navConfig && typeof json.navConfig === 'object') state.navConfig = { ...DEFAULT_NAV_CONFIG, ...json.navConfig };
       if (Array.isArray(json?.stuckNav) && json.stuckNav.length) state.stuckNav = json.stuckNav;
@@ -2003,6 +2173,7 @@
       await saveCells();
       rebuildActiveEntries();
       await pruneWrongQuizIds();
+      await migrateLegacyWrongQuizIds();
       if (incomingVocab.length) await importVocabRecords(incomingVocab);
       showToast(`📦 百科导入完成：更新 ${updated} 条（活跃 ${state.entries.length} 条）`);
       render();
@@ -3237,6 +3408,15 @@
             ${Array.isArray(f.examples) && f.examples.length ? renderCollapsible(ent.id, 'examples', `💬 真实语境套用示范 (${f.examples.length} 句 · 点词可收入单词仓)`, `<div class="example-list">${f.examples.map((ex, exIdx, exArr) => { let zh = ex.zh || '', exNote = ex.note || ex.breakdown || ''; if (!exNote && zh.includes('｜')) { const sp = zh.split('｜'); zh = sp[0]; exNote = sp.slice(1).join('｜'); } const exGroup = (n) => (n || '').startsWith('骨架·') ? '📄 骨架文章' : (n || '').startsWith('替换零件·') ? '🧩 替换模块' : ''; const grp = exGroup(exNote); const prevGrp = exIdx > 0 ? exGroup(exArr[exIdx - 1].note || exArr[exIdx - 1].breakdown || '') : ''; const divider = grp && grp !== prevGrp ? `<div style="font-weight:800;font-size:0.98rem;color:var(--accent);margin:${exIdx === 0 ? '2px' : '14px'} 0 2px;${exIdx === 0 ? '' : 'padding-top:10px;border-top:1px dashed var(--border);'}">${grp}</div>` : ''; return divider + `<div class="example-item"><div><div class="example-de">${renderInteractiveSentence(ex.de)}</div>${zh ? `<div class="example-zh">${renderInlineMd(zh, false)}</div>` : ''}${exNote ? `<div class="example-note">${renderInlineMd(exNote, false)}</div>` : ''}</div><div class="ex-actions">${copyBtnHtml(ex.de)}<button class="speak-btn" data-speak="${esc(ex.de)}">🔊</button></div></div>`; }).join('')}</div>`) : ''}
             ${f.pitfalls ? renderCollapsible(ent.id, 'pitfalls', '<span style="color:var(--warn);">⚠️ 高频避坑排雷</span>', renderSimpleMd(f.pitfalls, true)) : ''}
             ${(related.manual.length || related.incoming.length) ? renderCollapsible(ent.id, 'links', '🕸️ 知识图谱双向关联', `<div class="chip-list">${related.manual.map((m) => `<button class="chip" data-open-entry="${m.id}">🔗 ${esc(m.title)}</button>`).join('')}${related.incoming.map((m) => `<button class="chip" data-open-entry="${m.id}">⬅️ ${esc(m.title)}</button>`).join('')}</div>`) : ''}
+            ${Array.isArray(ent.quiz) && ent.quiz.length ? renderCollapsible(ent.id, 'quiz', `✅ 随看随测（本卡 ${ent.quiz.length} 题）`, `<div style="display:flex;flex-direction:column;gap:16px;">${ent.quiz.map((q,qi)=>{
+              const picked = ui.entryQuizAnswers[ent.id + ':' + qi];
+              const answered = picked !== undefined;
+              return `<div><div style="font-weight:700;line-height:1.55;margin-bottom:8px;">${qi+1}. ${esc(q.q || '')}</div>${(q.options || []).map((opt,oi)=>{
+                let cls='quiz-opt';
+                if (answered) { if (oi === q.answer) cls += ' is-correct'; else if (oi === picked) cls += ' is-wrong'; else cls += ' is-dimmed'; }
+                return `<button class="${cls}" data-entry-quiz="${qi}:${oi}" ${answered?'disabled':''}><span class="quiz-opt-key">${'ABCD'[oi] || oi+1}</span><span>${esc(opt)}</span></button>`;
+              }).join('')}${answered ? `<div class="core-rule-card" style="margin-top:8px;"><div class="core-rule-label">${picked === q.answer ? '✓ 回答正确' : '✗ 回答错误'}</div><div class="core-rule-body">${renderInlineMd(q.explain || '')}</div></div>` : ''}</div>`;
+            }).join('')}<div><button class="btn btn-sm" id="btn-entry-quiz-reset">重做本卡题目</button></div></div>`) : ''}
             ${renderCollapsible(ent.id, 'notes', '📝 我的个人批注（独立存储在 userNotes）', `<textarea id="reader-note-ta" class="textarea" placeholder="记录你的造句、错题反思或考试备忘…">${esc(note)}</textarea><div style="display:flex;justify-content:flex-end;margin-top:6px;"><button class="btn btn-primary btn-sm" id="btn-save-note">保存批注</button></div>`)}
           </div>
         </div>`;
@@ -3500,49 +3680,47 @@
     }
 
     function renderStudyView() {
+      ui.study.tab = normalizeStudyTab(ui.study.tab);
+      ui.study.dictSource = normalizeDictSource(ui.study.dictSource);
       const levelBar = `<div class="study-cefr-bar"><span class="muted" style="font-weight:700;">CEFR</span>${['ALL','A1','A2','B1','B2','C1','C2'].map((l)=>`<button class="cefr-pill ${ui.study.level===l?'active':''}" data-study-level="${l}">${l==='ALL'?'全部':l}</button>`).join('')}<span class="muted" style="font-size:.82rem;">无限流 · 每题实时落盘 · 随时结束本轮</span></div>`;
-      const tabs = `<div class="study-tabs">${[['memory','🔥 记忆'],['quiz','🎯 刷题'],['dictation','🎧 听写']].map(([id,lb])=>`<button class="study-tab ${ui.study.tab===id?'active':''}" data-study-tab="${id}">${lb}</button>`).join('')}</div>`;
+      const wbCounts = wrongBookCounts();
+      const tabs = `<div class="study-tabs">${[['chunks','🧱 语块'],['vocab','⚡ 单词'],['dictation','🎧 听写'],['wrong',`📕 错题集${wbCounts.all ? ' (' + wbCounts.all + ')' : ''}`]].map(([id,lb])=>`<button class="study-tab ${ui.study.tab===id?'active':''}" data-study-tab="${id}">${lb}</button>`).join('')}</div>`;
       if (!ui.study.active) {
         let panel = '';
-        if (ui.study.tab === 'memory') {
+        if (ui.study.tab === 'chunks') {
           const chunks = chunkEntries(), chunkDue = dueEntryCount(chunks);
-          const focusIds = new Set(state.focusArea.items.map((i)=>i.entryId));
-          const focus = state.entries.filter((e)=>focusIds.has(e.id));
-          const encyPool = focus.length ? focus : state.entries.filter((e)=>levelMatches(e.level,ui.study.level));
-          const vq = vocabFsrsQueue();
           panel = `<div class="train-grid">
-            <div class="train-card" data-start-mode="fsrs_chunks" role="button" tabindex="0"><h3>🧱 语块骨架主动回忆</h3><p>看中文意图与场景，主动召回德语骨架和锁点，再翻面评分。</p><span class="train-count">今日待刷 ${chunkDue} / 共 ${chunks.length}</span><div style="margin-top:11px;"><label style="display:flex;gap:7px;align-items:center;cursor:pointer;"><input type="checkbox" id="chunk-blind-toggle" ${ui.study.chunkBlind?'checked':''} /> 🎧 盲听模式（只播音不看字）</label></div></div>
-            <button class="train-card" data-start-mode="fsrs_ency"><h3>📌 攻坚区百科闪卡</h3><p>${focus.length?'优先刷攻坚区卡片，按到期时间连续回忆。':'攻坚区为空，自动回退当前 CEFR 百科卡片。'}</p><span class="train-count">今日待刷 ${dueEntryCount(encyPool)} / 共 ${encyPool.length}</span></button>
-            <button class="train-card" data-start-mode="fsrs_vocab"><h3>⭐ 星标生词 FSRS 速刷</h3><p>来源：${vq.source}。到期词优先，新词遵循每日配额 ${Number(state.settings.dailyNewCap)||50}。</p><span class="train-count">到期 ${vq.due} + 新词 ${vq.fresh}</span></button>
+            <div class="train-card" data-start-mode="fsrs_chunks" role="button" tabindex="0"><h3>🧱 语块骨架主动回忆</h3><p>看中文意图与场景，主动召回德语骨架和锁点，再翻面评分。评「忘了」记欠账，评「记得/秒懂」还账。</p><span class="train-count">今日待刷 ${chunkDue} / 共 ${chunks.length}</span><div style="margin-top:11px;"><label style="display:flex;gap:7px;align-items:center;cursor:pointer;"><input type="checkbox" id="chunk-blind-toggle" ${ui.study.chunkBlind?'checked':''} /> 🎧 盲听模式（只播音不看字）</label></div></div>
           </div>`;
-        } else if (ui.study.tab === 'quiz') {
+        } else if (ui.study.tab === 'vocab') {
+          const vq = vocabFsrsQueue();
           const articlePool = vocabPriorityPool((v)=>['der','die','das'].includes((v.article||'').toLowerCase()));
           const drillPool = vocabPriorityPool();
-          const quizCount = state.entries.filter((e)=>levelMatches(e.level,ui.study.level)).length;
           panel = `<div class="train-grid">
-            <button class="train-card" data-start-mode="quiz_dual"><h3>百科双轨选择题</h3><p>精编题 + 错句诊断/智能完形，全池打乱连续刷。</p><span class="train-count">题池 ${quizCount} 张卡</span></button>
-            <button class="train-card" data-start-mode="quiz_wrong"><h3>错题本复刷</h3><p>只刷真实百科错题，答对自动移出并落盘。</p><span class="train-count">错题 ${state.entries.filter((e)=>levelMatches(e.level,ui.study.level)&&state.wrongQuizIds.has(e.id)).length}</span></button>
-            <button class="train-card" data-start-mode="drill_article"><h3>名词 der/die/das 专项</h3><p>来源：${articlePool.source}，连续判断名词冠词。</p><span class="train-count">名词 ${articlePool.list.length}</span></button>
-            <div class="train-card" data-start-mode="vocab_drill" role="button" tabindex="0"><h3>✍️ 词汇实战练</h3><p>来源：${drillPool.source}。先选练法，再点卡片开刷。</p><div class="pill-row">${[['zh2de','中→德拼写'],['audio2de','听音拼写'],['de2zh','看词选义']].map(([id,lb])=>`<button class="pill-btn ${ui.study.vocabDrillSub===id?'active':''}" data-vocab-sub="${id}">${lb}</button>`).join('')}</div><span class="train-count">词池 ${drillPool.list.length}</span></div>
+            <button class="train-card" data-start-mode="fsrs_vocab"><h3>⭐ 星标生词 FSRS 速刷</h3><p>来源：${vq.source}。到期词优先，新词遵循每日配额 ${Number(state.settings.dailyNewCap)||50}。</p><span class="train-count">到期 ${vq.due} + 新词 ${vq.fresh}</span></button>
+            <div class="train-card" data-start-mode="vocab_drill" role="button" tabindex="0"><h3>✍️ 单词实战练</h3><p>来源：${drillPool.source}。先选练法，再点卡片开刷；答错记欠账，答对还账。</p><div class="pill-row">${[['zh2de','中→德拼写'],['audio2de','听音拼写'],['de2zh','看词选义']].map(([id,lb])=>`<button class="pill-btn ${ui.study.vocabDrillSub===id?'active':''}" data-vocab-sub="${id}">${lb}</button>`).join('')}</div><span class="train-count">词池 ${drillPool.list.length}</span></div>
+            <button class="train-card" data-start-mode="drill_article"><h3>名词 der/die/das 专项</h3><p>来源：${articlePool.source}，连续判断名词冠词（不记错题欠账）。</p><span class="train-count">名词 ${articlePool.list.length}</span></button>
           </div>`;
-        } else {
-          let arts = []; try { arts = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
-          if (ui.study.dictImportName && !arts.some((a)=>a.name===ui.study.dictImportName)) ui.study.dictImportName = arts[0]?.name || '';
+        } else if (ui.study.tab === 'dictation') {
           const poolCount = buildDictationPool(ui.study.dictSource, ui.study.level).length;
           panel = `<div class="detail-sheet" style="display:flex;flex-direction:column;gap:14px;">
-            <div><h3 style="margin:0 0 8px;font-family:var(--font-serif);">🎧 听写工作台</h3><p class="muted" style="margin:0;">单句听写，3–22 词 / 15–140 字符；先听再打，校验后看逐词结果与译文。</p></div>
-            <div class="dict-source-row">${[['all','全库单句'],['chunks','仅语块句'],['import','我的导入']].map(([id,lb])=>`<button class="pill-btn ${ui.study.dictSource===id?'active':''}" data-dict-source="${id}">${lb}</button>`).join('')}<span class="train-count" style="margin:0;">当前素材 ${poolCount} 句</span></div>
-            ${ui.study.dictSource==='import' ? `<div style="display:flex;flex-direction:column;gap:8px;">
-              ${arts.length ? arts.map((a,i)=>`<label class="dict-import-row"><span style="display:flex;gap:8px;align-items:center;"><input type="radio" name="dict-import-pick" data-dict-import-pick="${esc(a.name)}" ${ui.study.dictImportName===a.name?'checked':''} /><strong>${esc(a.name)}</strong><span class="muted">${(a.sentences||[]).length} 句</span></span><button class="mini-btn danger" data-dict-del="${i}">删除</button></label>`).join('') : '<div class="empty-state">还没有导入文章，先在下方导入。</div>'}
-              <div class="pill-row"><span class="muted">顺序：</span><button class="pill-btn ${ui.study.dictOrder==='sequential'?'active':''}" data-dict-order="sequential">按原文顺序逐句（默认）</button><button class="pill-btn ${ui.study.dictOrder==='random'?'active':''}" data-dict-order="random">随机抽句</button></div>
-            </div>` : ''}
-            <div style="border-top:1px dashed var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
-              <strong>＋ 导入文章（粘贴文本 / .txt）</strong>
-              <input class="input" id="dict-imp-name" placeholder="文章名称（如：模块5 文章1）" />
-              <textarea class="textarea" id="dict-imp-text" rows="5" placeholder="把德语文章粘贴到这里，自动按句拆分…"></textarea>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm" id="btn-dict-imp-save">保存导入</button><label class="btn btn-sm" style="cursor:pointer;">📄 选择 .txt 文件<input type="file" id="dict-imp-file" accept=".txt,text/plain" style="display:none;" /></label></div>
-            </div>
+            <div><h3 style="margin:0 0 8px;font-family:var(--font-serif);">🎧 听写工作台</h3><p class="muted" style="margin:0;">纯本地数据库单句听写，3–22 词 / 15–140 字符；进题自动播，校验后自动重播。校验有错记欠账，全对还账。</p></div>
+            <div class="dict-source-row">${[['all','全库单句'],['chunks','仅语块句']].map(([id,lb])=>`<button class="pill-btn ${ui.study.dictSource===id?'active':''}" data-dict-source="${id}">${lb}</button>`).join('')}<span class="train-count" style="margin:0;">当前素材 ${poolCount} 句</span></div>
             <button class="btn btn-primary" data-start-mode="dictation">开始听写（无限流）</button>
+          </div>`;
+        } else {
+          const cats = [['all','全部混合',wbCounts.all],['chunk','仅语块',wbCounts.chunk],['vocab','仅单词',wbCounts.vocab],['dict','仅听写',wbCounts.dict]];
+          const list = wrongBookList(ui.study.wrongCat);
+          const labelOf = (r) => r.category === 'chunk'
+            ? (state.entries.find((e)=>e.id===r.refId)?.title || r.refId)
+            : r.category === 'vocab'
+              ? (() => { const v = state.vocab.find((x)=>x.id===r.refId); return v ? `${vocabFull(v)}（${{zh2de:'中→德',audio2de:'听音',de2zh:'看词选义'}[r.subMode] || r.subMode}）` : r.refId; })()
+              : (r.payload?.de || r.key);
+          panel = `<div class="detail-sheet" style="display:flex;flex-direction:column;gap:14px;">
+            <div><h3 style="margin:0 0 8px;font-family:var(--font-serif);">📕 错题集 · 欠账清零制</h3><p class="muted" style="margin:0;">按欠账从高到低推送；答对还账 1 次并移至队尾，欠账清零自动移出。</p></div>
+            <div class="pill-row">${cats.map(([id,lb,n])=>`<button class="pill-btn ${ui.study.wrongCat===id?'active':''}" data-wrong-cat="${id}">${lb}（${n}）</button>`).join('')}</div>
+            ${list.length ? `<div style="display:flex;flex-direction:column;gap:6px;">${list.slice(0,20).map((r)=>`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(labelOf(r))}</span><span class="badge" style="flex-shrink:0;">欠账 ×${r.debt}</span></div>`).join('')}${list.length > 20 ? `<div class="muted" style="font-size:.82rem;">…另有 ${list.length - 20} 条未清零</div>` : ''}</div>
+            <button class="btn btn-primary" data-start-mode="wrong_book">开始复刷（无限流）</button>` : '<div class="empty-state">当前分类欠账已清零 🎉</div>'}
           </div>`;
         }
         return `<div class="reading-measure"><div class="section-head"><h2 class="section-title">🎯 训练中心 <span class="section-count">保留率 ${Math.round(state.settings.requestRetention*100)}%</span></h2></div>${levelBar}${tabs}${panel}<div class="muted" style="font-size:.8rem;margin-top:12px;">⌨️ 快捷键：Space 翻面/下一题 · 数字键 1–4 选选项或评 FSRS · 拼写框回车校验/再按回车切下一词</div></div>`;
@@ -3558,7 +3736,7 @@
         bodyHtml = `<div class="badge-row" style="margin-bottom:10px;"><span class="badge badge-level">${esc(q.track)}</span>${sourceBadge}<span class="badge">${ui.study.index+1} / ${total}</span>${q.speak?`<button class="mini-btn" data-speak="${esc(q.speak)}">🔊 朗读</button>`:''}</div>
           <div style="font-size:1.06rem;font-weight:700;line-height:1.58;margin-bottom:14px;white-space:pre-line;">${esc(q.q)}</div>
           ${q.options.map((opt,idx)=>{let cls='quiz-opt';if(ui.study.answered){if(idx===q.answer)cls+=' is-correct';else if(idx===ui.study.selectedOpt)cls+=' is-wrong';else cls+=' is-dimmed';}return `<button class="${cls}" data-q-opt="${idx}" ${ui.study.answered?'disabled':''}><span class="quiz-opt-key">${letters[idx]}</span><span>${esc(opt)}</span></button>`;}).join('')}
-          ${ui.study.answered?`<div class="core-rule-card study-answer" style="margin-top:12px;"><div class="core-rule-label">${ui.study.selectedOpt===q.answer?'✓ 回答正确':'✗ 正确答案：'+letters[q.answer]}</div><div class="core-rule-body">${renderInlineMd(q.explain||'')}</div></div>`:''}`;
+          ${ui.study.answered?(cur.subMode==='de2zh'?`<div class="core-rule-card study-answer" style="margin-top:12px;"><div class="core-rule-body">${vocabAnalysisHtml(cur.item, ui.study.selectedOpt===q.answer, cur.debtFeedback || '')}</div></div>`:`<div class="core-rule-card study-answer" style="margin-top:12px;"><div class="core-rule-label">${ui.study.selectedOpt===q.answer?'✓ 回答正确':'✗ 正确答案：'+letters[q.answer]}</div><div class="core-rule-body">${renderInlineMd(q.explain||'')}</div></div>`):''}`;
         footerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" id="btn-st-next" ${ui.study.answered?'':'disabled'}>${ui.study.index+1>=total?'完成 ✓':'下一题 (Space) →'}</button></div>`;
       } else if (cur.type === 'dict') {
         bodyHtml = `<div style="text-align:center;padding:14px 0;"><span class="badge badge-level">🎧 听写 ${ui.study.index+1}/${total}</span>
@@ -3601,13 +3779,14 @@
           footerHtml=`<div style="display:flex;gap:8px;"><button class="btn" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" style="flex:1;" id="btn-st-reveal">显示答案 (Space)</button></div>`;
         } else {
           const prev=[1,2,3,4].map((r)=>FSRS.fmt(FSRS.schedule(it.srs,r,state.settings.requestRetention).intervalDays));
-          const vocabEx=isV?splitExample(it.example||''):{de:'',zh:''};
-          bodyHtml=isV?`<div style="text-align:center;padding:12px 0;"><h2 style="font-family:var(--font-serif);margin:0 0 8px;">${colorizeGenderHtml(esc(it.article?`${it.article} ${it.word}`:it.word))}</h2><div style="font-size:1.18rem;font-weight:700;color:var(--accent);margin-bottom:8px;">${esc(it.meaning)}</div><button class="btn btn-sm" data-speak="${esc(it.word)}" title="朗读单词">🔊 朗读单词</button>${it.example?`<div class="example-item" style="text-align:left;margin-top:12px;"><div style="flex:1;"><div class="example-de">${esc(vocabEx.de||it.example)}</div>${vocabEx.zh?`<div class="example-zh">${esc(vocabEx.zh)}</div>`:''}</div>${vocabEx.de?`<div class="ex-actions"><button class="speak-btn" data-speak="${esc(vocabEx.de)}" title="朗读例句" aria-label="朗读例句">🔊</button></div>`:''}</div>`:''}</div>`
+          const vocabEx=isV?vocabExampleFor(it):{de:'',zh:''};
+          bodyHtml=isV?`<div style="text-align:center;padding:12px 0;"><h2 style="font-family:var(--font-serif);margin:0 0 8px;">${colorizeGenderHtml(esc(it.article?`${it.article} ${it.word}`:it.word))}</h2><div style="font-size:1.18rem;font-weight:700;color:var(--accent);margin-bottom:8px;">${esc(it.meaning)}</div><button class="btn btn-sm" data-speak="${esc(it.article?`${it.article} ${it.word}`:it.word)}" title="朗读单词">🔊 朗读单词</button>${vocabEx.de?`<div class="example-item" style="text-align:left;margin-top:12px;"><div style="flex:1;"><div class="example-de">${esc(vocabEx.de)}</div>${vocabEx.zh?`<div class="example-zh">${esc(vocabEx.zh)}</div>`:''}</div>${vocabEx.de?`<div class="ex-actions"><button class="speak-btn" data-speak="${esc(vocabEx.de)}" title="朗读例句" aria-label="朗读例句">🔊</button></div>`:''}</div>`:''}</div>`
           :`<div><h3 style="font-family:var(--font-serif);margin:0 0 10px;">${esc(it.title)}</h3><div class="core-rule-card"><div class="core-rule-body">${renderSimpleMd(it.fields?.rule||'')}</div></div>${it.fields?.examples?.[0]?`<div class="example-item"><div><div class="example-de">${esc(it.fields.examples[0].de)}</div><div class="example-zh">${esc(it.fields.examples[0].zh)}</div></div><div class="ex-actions">${copyBtnHtml(it.fields.examples[0].de)}<button class="speak-btn" data-speak="${esc(it.fields.examples[0].de)}">🔊</button></div></div>`:''}</div>`;
           footerHtml=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button></div><div class="flashcard-actions">${[['1','忘了'],['2','模糊'],['3','记得'],['4','秒懂']].map(([r,lb],i)=>`<button class="fsrs-rate-btn r${r}" data-rate="${r}"><span>${r} ${lb}</span><small>${prev[i]}</small></button>`).join('')}</div>`;
         }
       }
-      return `<div class="study-stage${cur?.type==='spell'?' study-stage-spell':''}"><div class="study-stage-body">${bodyHtml}</div><div class="study-stage-footer">${footerHtml}</div></div>`;
+      const debtBadge = cur.wrongKey ? `<span class="badge" style="font-weight:800;color:var(--accent);">欠账 ×${state.wrongBook[cur.wrongKey]?.debt ?? cur.wrongDebt ?? 0}</span>` : '';
+      return `<div class="study-stage${cur?.type==='spell'?' study-stage-spell':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">${debtBadge}<span style="flex:1;"></span><button class="btn btn-sm" id="btn-autoplay-toggle" title="训练自动播音开关">${state.settings.autoPlayStudyAudio === false ? '🔇 自动播已关' : '🔊 自动播'}</button></div><div class="study-stage-body">${bodyHtml}</div><div class="study-stage-footer">${footerHtml}</div></div>`;
     }
 
     function renderSettingsView() {
@@ -3732,8 +3911,7 @@
         if (!list.length) return;
         const catOpen = q ? true : (ui.chunkCatOpen === name);
         body += `<section class="chunk-cat">
-          <button class="chunk-cat-head" data-chunk-cat="${esc(name)}"><span class="chunk-cat-title">${esc(name)}<span class="chunk-cat-count">${list.length} 组</span></span><span class="chunk-cat-arrow">${catOpen ? '▾' : '▸'}</span></button>
-          <p class="chunk-cat-desc">${esc(desc)}</p>
+          <button class="chunk-cat-head" data-chunk-cat="${esc(name)}"><span style="flex:1;min-width:0;"><span class="chunk-cat-title">${esc(name)}<span class="chunk-cat-count">${list.length} 组</span></span><span class="chunk-cat-desc" style="display:block;padding:4px 0 0;border-left:none;background:none;">${esc(desc)}</span></span><span class="chunk-cat-arrow">${catOpen ? '▾' : '▸'}</span></button>
           ${catOpen ? `<div class="chunk-list">${list.map(groupHtml).join('')}</div>` : ''}
         </section>`;
       });
@@ -3852,6 +4030,7 @@
         __pendingNavTarget = target; __navDir = 'tab';
         try { history.go(-(__navIndex - rootIndex)); return; } catch {}
       }
+      if (target !== 'study') stopStudySpeech();
       ui.view = target;
       if (target !== 'study') ui.study.active = false;
       if (target === 'vault') filterVault();
@@ -3867,11 +4046,12 @@
       if (view === 'cell' && !cellId) view = 'home';
       ui.view = view; ui.currentCellId = cellId; ui.currentEntryId = entryId;
       ui.searchQuery = src.q || ''; ui.searchLevel = src.lv || '';
-      if (src.studyTab) ui.study.tab = src.studyTab;
+      if (src.studyTab) ui.study.tab = normalizeStudyTab(src.studyTab);
       ui.study.active = !!src.studyActive && ui.study.queue.length > 0 && ui.study.index < ui.study.queue.length;
       ui.listPage = 1; ui.drawerOpen = false; ui.readerFullscreen = false;
     }
     window.addEventListener('popstate', (e) => {
+      stopStudySpeech();
       if (__suppressModalPop) { __suppressModalPop = false; return; }
       if (__modalHistory) { __modalHistory = false; document.getElementById('modal-root').innerHTML = ''; return; }
       if (!e.state) return;
@@ -4124,6 +4304,17 @@
       app.querySelector('#drawer-backdrop')?.addEventListener('click', () => { ui.drawerOpen = false; render(); });
       app.querySelector('#btn-top-back')?.addEventListener('click', () => { __navDir='pop'; history.back(); });
       app.querySelector('#btn-entry-back')?.addEventListener('click', () => { __navDir='pop'; history.back(); });
+      app.querySelectorAll('[data-entry-quiz]').forEach((b) => b.addEventListener('click', () => {
+        const [qi, oi] = b.dataset.entryQuiz.split(':').map(Number);
+        if (ui.currentEntryId && ui.entryQuizAnswers[ui.currentEntryId + ':' + qi] === undefined) {
+          ui.entryQuizAnswers[ui.currentEntryId + ':' + qi] = oi; render();
+        }
+      }));
+      app.querySelector('#btn-entry-quiz-reset')?.addEventListener('click', () => {
+        if (!ui.currentEntryId) return;
+        for (const k of Object.keys(ui.entryQuizAnswers)) if (k.startsWith(ui.currentEntryId + ':')) delete ui.entryQuizAnswers[k];
+        render();
+      });
       app.querySelector('#btn-edit-banner')?.addEventListener('click', openHeaderBannerModal);
       app.querySelector('#btn-top-search')?.addEventListener('click', () => { ui.view = 'search'; ui.drawerOpen = false; __navDir='push'; render(); document.getElementById('search-input')?.focus(); });
       app.querySelector('#btn-top-vault')?.addEventListener('click', () => navigateTab('vault'));
@@ -4374,53 +4565,34 @@
       app.querySelector('#vault-freq')?.addEventListener('change', (e) => { ui.vaultFilter.freq = e.target.value; filterVault(); refreshVaultResults(); });
       app.querySelector('#btn-v-add')?.addEventListener('click', () => openVocabModal(null));
       app.querySelector('#btn-v-star-only')?.addEventListener('click', () => { ui.vaultFilter.starredOnly = !ui.vaultFilter.starredOnly; filterVault(); render(); });
-      app.querySelector('#btn-v-fsrs')?.addEventListener('click', () => { ui.study.tab='memory'; startStudySession('fsrs_vocab'); });
-      app.querySelector('#btn-v-art')?.addEventListener('click', () => { ui.study.tab='quiz'; startStudySession('drill_article'); });
-      app.querySelector('#btn-v-spell')?.addEventListener('click', () => { ui.study.tab='quiz'; startStudySession('vocab_drill'); });
+      app.querySelector('#btn-v-fsrs')?.addEventListener('click', () => { ui.study.tab='vocab'; startStudySession('fsrs_vocab'); });
+      app.querySelector('#btn-v-art')?.addEventListener('click', () => { ui.study.tab='vocab'; startStudySession('drill_article'); });
+      app.querySelector('#btn-v-spell')?.addEventListener('click', () => { ui.study.tab='vocab'; startStudySession('vocab_drill'); });
       app.querySelector('#btn-v-imp')?.addEventListener('click', openImportModal);
       app.querySelector('#btn-vault-fs')?.addEventListener('click', () => { ui.vaultFullscreen = !ui.vaultFullscreen; render(); });
       if (ui.view === 'vault') refreshVaultResults();
 
       // 训练中心事件：CEFR + 三分段 + 卡片点击即开刷（无限流）
       app.querySelectorAll('[data-study-level]').forEach((b)=>b.addEventListener('click',()=>{ui.study.level=b.dataset.studyLevel;__navDir='tab';render();}));
+      app.querySelectorAll('[data-wrong-cat]').forEach((b)=>b.addEventListener('click',()=>{ui.study.wrongCat=b.dataset.wrongCat;__navDir='tab';render();}));
       app.querySelectorAll('[data-study-tab]').forEach((b)=>b.addEventListener('click',()=>{ui.study.tab=b.dataset.studyTab;__navDir='tab';render();}));
       app.querySelectorAll('[data-vocab-sub]').forEach((b)=>b.addEventListener('click',(e)=>{e.stopPropagation();ui.study.vocabDrillSub=b.dataset.vocabSub;render();}));
       app.querySelector('#chunk-blind-toggle')?.addEventListener('click',(e)=>e.stopPropagation());
-      app.querySelector('#chunk-blind-toggle')?.addEventListener('change',(e)=>{ui.study.chunkBlind=e.target.checked;if(ui.study.active)render();});
+      app.querySelector('#chunk-blind-toggle')?.addEventListener('change',(e)=>{ui.study.chunkBlind=e.target.checked;if(ui.study.active){render();const cur=ui.study.queue[ui.study.index];if(ui.study.chunkBlind&&!ui.study.revealed)autoSpeakStudy(cur,'enter');else if(!ui.study.chunkBlind&&!ui.study.revealed)stopStudySpeech();}});
       app.querySelectorAll('[data-start-mode]').forEach((b)=>b.addEventListener('click',(e)=>{
         if (e.target.closest('[data-vocab-sub],#chunk-blind-toggle,label')) return;
         startStudySession(b.dataset.startMode);
       }));
       app.querySelectorAll('[data-dict-source]').forEach((b)=>b.addEventListener('click',()=>{ui.study.dictSource=b.dataset.dictSource;render();}));
-      app.querySelectorAll('[data-dict-order]').forEach((b)=>b.addEventListener('click',()=>{ui.study.dictOrder=b.dataset.dictOrder;render();}));
-      app.querySelectorAll('[data-dict-import-pick]').forEach((b)=>b.addEventListener('change',()=>{ui.study.dictImportName=b.dataset.dictImportPick;render();}));
-      const saveDictImp = (name, text) => {
-        const sentences = splitDictSentences(text).filter((x)=>x.length>8);
-        if (!sentences.length) { showToast('没拆出句子，检查一下文本'); return; }
-        let list=[]; try{list=JSON.parse(localStorage.getItem('dictImports')||'[]');}catch{}
-        const finalName = name || '未命名文章';
-        const ex = list.findIndex((a)=>a.name===finalName);
-        if (ex>=0) list[ex]={name:finalName,sentences}; else list.push({name:finalName,sentences});
-        localStorage.setItem('dictImports',JSON.stringify(list));
-        ui.study.dictSource='import'; ui.study.dictImportName=finalName; ui.study.dictOrder='sequential';
-        showToast(`已导入 ${sentences.length} 句`); render();
-      };
-      app.querySelector('#btn-dict-imp-save')?.addEventListener('click',()=>saveDictImp(document.getElementById('dict-imp-name')?.value.trim(),document.getElementById('dict-imp-text')?.value));
-      app.querySelector('#dict-imp-file')?.addEventListener('change',(e)=>{const file=e.target.files?.[0];if(file)file.text().then((t)=>saveDictImp(file.name.replace(/\.txt$/i,''),t));});
-      app.querySelectorAll('[data-dict-del]').forEach((b)=>b.addEventListener('click',()=>{
-        let list=[];try{list=JSON.parse(localStorage.getItem('dictImports')||'[]');}catch{}
-        const removed=list.splice(Number(b.dataset.dictDel),1)[0];
-        localStorage.setItem('dictImports',JSON.stringify(list));
-        if (removed?.name===ui.study.dictImportName) ui.study.dictImportName=list[0]?.name||'';
-        render();
-      }));
       app.querySelector('#btn-chunk-replay')?.addEventListener('click',()=>{const cur=ui.study.queue[ui.study.index];if(cur?.type==='chunk')Speech.speak(chunkSpeakText(cur.item));});
       app.querySelector('#btn-spell-replay')?.addEventListener('click',()=>{const cur=ui.study.queue[ui.study.index];if(cur?.type==='spell')Speech.speak(cur.item.article?`${cur.item.article} ${cur.item.word}`:cur.item.word);});
       app.querySelector('#btn-dict-play')?.addEventListener('click', () => { const cur = ui.study.queue[ui.study.index]; if (cur?.type === 'dict') Speech.speak(cur.de, ui.study.dictRate); });
-      app.querySelectorAll('[data-dict-rate]').forEach((b) => b.addEventListener('click', () => { ui.study.dictRate = Number(b.dataset.dictRate); render(); const cur = ui.study.queue[ui.study.index]; if (cur?.type === 'dict') Speech.speak(cur.de, ui.study.dictRate); }));
-      app.querySelector('#btn-dict-chk')?.addEventListener('click', () => {
+      app.querySelectorAll('[data-dict-rate]').forEach((b) => b.addEventListener('click', () => { ui.study.dictRate = Number(b.dataset.dictRate); app.querySelectorAll('[data-dict-rate]').forEach((x)=>x.classList.toggle('btn-primary', Number(x.dataset.dictRate)===ui.study.dictRate)); const cur = ui.study.queue[ui.study.index]; if (cur?.type === 'dict') Speech.speak(cur.de, ui.study.dictRate); }));
+      app.querySelector('#btn-dict-chk')?.addEventListener('click', async () => {
         const cur = ui.study.queue[ui.study.index];
         if (!cur || cur.type !== 'dict') return;
+        if (ui.study.dictChecked) { autoSpeakStudy(cur, 'submit'); return; }
+        ui.study.dictChecked = true;
         const val = document.getElementById('dict-inp')?.value || '';
         const target = normDict(cur.de).split(' ').filter(Boolean);
         const got = normDict(val).split(' ').filter(Boolean);
@@ -4432,28 +4604,44 @@
           return `<span style="color:var(--danger);font-weight:700;text-decoration:underline;">${esc(w)}</span>`;
         }).join(' ');
         const pct = target.length ? Math.round(right / target.length * 100) : 0;
+        const meta = { key:'dict:' + normDict(cur.de), category:'dict', refId:'', subMode:'', payload:{ de:cur.de, zh:cur.zh || '', src:cur.src || '' } };
+        const r = await recordWrongBook(meta, pct < 100 ? 1 : -1);
+        cur.debtDelta = pct < 100 ? 1 : -1; cur.debtCleared = r.cleared; cur.wrongDebt = r.debt; cur.debtFeedback = r.feedback;
+        if (!cur.wrongKey && pct < 100) cur.wrongKey = meta.key;
         const el = document.getElementById('dict-res');
-        if (el) el.innerHTML = `<div style="font-weight:800;margin-bottom:6px;">${pct === 100 ? '✓ 完全正确！' : `听对 ${right}/${target.length} 词（${pct}%）`}</div><div style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.7;">${esc(cur.de)}</div><div style="line-height:1.9;margin-top:4px;">${marked}</div>${cur.zh ? `<div class="muted" style="margin-top:6px;">${esc(cur.zh)}</div>` : ''}`;
+        if (el) el.innerHTML = `<div style="font-weight:800;margin-bottom:6px;">${pct === 100 ? '✓ 完全正确！' : `听对 ${right}/${target.length} 词（${pct}%）`}</div><div style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.7;">${esc(cur.de)}</div><div style="line-height:1.9;margin-top:4px;">${marked}</div>${cur.zh ? `<div class="muted" style="margin-top:6px;">${esc(cur.zh)}</div>` : ''}${r.feedback ? `<div style="margin-top:6px;font-weight:800;color:var(--accent);">${esc(r.feedback)}</div>` : ''}`;
+        autoSpeakStudy(cur, 'submit');
       });
       app.querySelector('#btn-st-stop')?.addEventListener('click', () => endStudySession(false));
-      app.querySelector('#btn-st-reveal')?.addEventListener('click', () => { ui.study.revealed = true; render(); });
+      app.querySelector('#btn-st-reveal')?.addEventListener('click', revealStudyCard);
+      app.querySelector('#btn-autoplay-toggle')?.addEventListener('click', async (e) => {
+        state.settings.autoPlayStudyAudio = state.settings.autoPlayStudyAudio === false ? true : false;
+        e.currentTarget.textContent = state.settings.autoPlayStudyAudio ? '🔊 自动播' : '🔇 自动播已关';
+        await saveSettings();
+        if (!state.settings.autoPlayStudyAudio) stopStudySpeech();
+      });
       app.querySelectorAll('[data-q-opt]').forEach((b) => b.addEventListener('click', () => handleQuizAnswer(Number(b.dataset.qOpt))));
       app.querySelector('#btn-st-next')?.addEventListener('click', advanceStudyNext);
       app.querySelectorAll('[data-rate]').forEach((b) => b.addEventListener('click', () => handleFsrsRate(Number(b.dataset.rate))));
 
-      const checkSpellNow = () => {
+      const checkSpellNow = async () => {
         const item = ui.study.queue[ui.study.index];
         const cur = item?.item;
-        if (!cur) return;
+        if (!cur || item.type !== 'spell') return;
+        if (ui.study.spellChecked) { autoSpeakStudy(item, 'submit'); return; }
+        ui.study.spellChecked = true;
         const val = document.getElementById('spell-inp')?.value.trim() || '';
         const ok = normDe(val) === normDe(cur.word) || normDe(val) === normDe(`${cur.article} ${cur.word}`);
-        const full = cur.article ? `${cur.article} ${cur.word}` : cur.word;
-        const pl = cur.pos === 'Nomen' ? derivePlural(cur.word, cur.meaning) : null;
-        const nounHtml = cur.pos === 'Nomen' ? `<div style="margin-top:6px;">${colorizeGenderHtml(esc(full))}${pl?.form ? ` · <span class="g-pl">die ${esc(pl.form)}</span>` : pl?.pattern ? ` · 复数 ${esc(pl.pattern)}` : ''}</div>` : '';
+        const sub = item.sub || ui.study.vocabDrillSub;
+        const r = await recordWrongBook({ key:`vocab:${cur.id}:${sub}`, category:'vocab', refId:cur.id, subMode:sub }, ok ? -1 : 1);
+        item.debtDelta = ok ? -1 : 1; item.debtCleared = r.cleared; item.wrongDebt = r.debt; item.debtFeedback = r.feedback;
+        if (!item.wrongKey && !ok) item.wrongKey = `vocab:${cur.id}:${sub}`;
         const el = document.getElementById('spell-res');
-        if (el) el.innerHTML = `${ok ? `<span style="color:var(--success);">✓ 拼写正确：${esc(full)}</span>` : `<span style="color:var(--danger);">✗ 正确答案：${esc(full)}</span>`}${nounHtml}<div class="muted" style="margin-top:4px;">${esc(cur.meaning)}（再按回车切下一词）</div>`;
-        ui.study.spellChecked = true;
-        Speech.speak(full);
+        if (el) {
+          el.innerHTML = vocabAnalysisHtml(cur, ok, r.feedback) + '<div class="muted" style="margin-top:6px;font-weight:400;">再按回车切下一词</div>';
+          bindSpeakButtons(el);
+        }
+        autoSpeakStudy(item, 'submit');
       };
       app.querySelector('#btn-spell-chk')?.addEventListener('click', checkSpellNow);
       app.querySelector('#spell-inp')?.addEventListener('keydown', (e) => {
@@ -4494,9 +4682,9 @@
           title: '确认重置为空壳？', bodyHtml: '<p class="muted">将清空本机百科、万词仓、批注与错题本，此操作不可撤销。</p>',
           footerHtml: `<button class="btn" data-close-modal>取消</button><button class="btn btn-danger" id="btn-do-wipe">确认清空</button>`,
           onOpen: (r) => r.querySelector('#btn-do-wipe').addEventListener('click', async () => {
-            state.allEntriesMap.clear(); state.entries = []; state.vocab = []; state.userNotes.clear(); state.wrongQuizIds.clear();
+            state.allEntriesMap.clear(); state.entries = []; state.vocab = []; state.userNotes.clear(); state.wrongQuizIds.clear(); state.wrongBook = {};
             await Promise.all([idbClear('encyclopedia'), idbClear('vocabVault'), idbClear('userNotes')]);
-            await saveWrongQuiz();
+            await saveWrongQuiz(); await saveWrongBook();
             closeModal(); ui.view = 'home'; render(); showToast('已重置为纯净空壳');
           })
         });
@@ -4532,12 +4720,12 @@
         if (cur) {
           if (e.code === 'Space') {
             e.preventDefault();
-            if (['ency','vocab','chunk'].includes(cur.type) && !ui.study.revealed) { ui.study.revealed = true; render(); return; }
+            if (['vocab','chunk'].includes(cur.type) && !ui.study.revealed) { revealStudyCard(); return; }
             if (cur.type === 'quiz' && ui.study.answered) { advanceStudyNext(); return; }
           }
           if (['1','2','3','4'].includes(e.key)) {
             const num = Number(e.key);
-            if (['ency','vocab','chunk'].includes(cur.type) && ui.study.revealed) { e.preventDefault(); handleFsrsRate(num); return; }
+            if (['vocab','chunk'].includes(cur.type) && ui.study.revealed) { e.preventDefault(); handleFsrsRate(num); return; }
             if (cur.type === 'quiz' && !ui.study.answered && num <= cur.q.options.length) { e.preventDefault(); handleQuizAnswer(num - 1); return; }
           }
         }
@@ -4631,13 +4819,17 @@
         if (state.navConfig.study?.short === '刷题') state.navConfig.study = { ...state.navConfig.study, label: '训练中心', short: '训练' };
         if (m.key === 'stuckNav' && Array.isArray(m.value)) state.stuckNav = m.value;
         if (m.key === 'wrongQuizIds' && Array.isArray(m.value)) state.wrongQuizIds = new Set(m.value);
+        if (m.key === 'wrongBook' && m.value && typeof m.value === 'object') state.wrongBook = Array.isArray(m.value) ? Object.fromEntries(m.value.filter((x)=>x?.key).map((x)=>[x.key,x])) : m.value;
         if (m.key === 'collapsedFields' && m.value && typeof m.value === 'object') state.collapsedFields = m.value;
       }
       for (const e of ency) state.allEntriesMap.set(e.id, e);
       for (const n of notes) state.userNotes.set(n.entryId, n.text);
       state.vocab = vocab.sort((a, b) => (a.freq || 99999) - (b.freq || 99999));
+      if (state.settings.autoPlayStudyAudio === undefined) state.settings.autoPlayStudyAudio = true;
+      ui.study.tab = normalizeStudyTab(ui.study.tab); ui.study.dictSource = normalizeDictSource(ui.study.dictSource);
       rebuildActiveEntries();
       await pruneWrongQuizIds();
+      await migrateLegacyWrongQuizIds();
       filterVault();
       render();
       initPullToRefresh();
