@@ -773,7 +773,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.2.4';
+    const APP_VERSION = '4.2.5';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -1250,6 +1250,10 @@
       speak(rawText, rateOverride) {
         const clean = cleanDeSpeech(rawText);
         if (!clean || !hasDe(clean)) { showToast('未检测到可朗读的德语文本'); return; }
+        if (window.AndroidBridge?.speak) {
+          window.AndroidBridge.speak(clean, Number(rateOverride) || Number(state.settings.speechRate) || 0.92, Number(state.settings.speechPitch) || 1.0);
+          return;
+        }
         if (!window.speechSynthesis) { showToast('当前浏览器不支持朗读'); return; }
         try {
           window.speechSynthesis.cancel();
@@ -1294,6 +1298,10 @@
     }
 
     function downloadFile(filename, content, mime = 'application/json;charset=utf-8') {
+      if (window.AndroidBridge?.saveFile) {
+        window.AndroidBridge.saveFile(filename, content, mime);
+        return;
+      }
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1775,7 +1783,7 @@
           explain: `${v.article ? v.article + ' ' : ''}${v.word}：${v.meaning}`, speak: v.article ? `${v.article} ${v.word}` : v.word } };
     }
 
-    function stopStudySpeech() { try { window.speechSynthesis?.cancel(); } catch {} }
+    function stopStudySpeech() { try { window.AndroidBridge?.stopSpeak?.(); } catch {} try { window.speechSynthesis?.cancel(); } catch {} }
     function vocabFull(v) { return v?.article ? `${v.article} ${v.word}` : (v?.word || ''); }
     function vocabExampleFor(v) {
       const own = splitExample(v?.example || '');
@@ -2884,22 +2892,6 @@
       }
     }
 
-    // v4.2.4：切后台回前台时重建 theme-color，强制安卓重刷状态栏同色。
-    function forceRefreshThemeColor() {
-      const t = document.documentElement.getAttribute('data-theme') || 'light';
-      const tc = { light: '#FFFDFA', paper: '#EDF3E6', dark: '#211E1A' }[t] || '#FFFDFA';
-      const oldMeta = document.querySelector('meta[name="theme-color"]');
-      if (oldMeta) oldMeta.remove();
-      const newMeta = document.createElement('meta');
-      newMeta.name = 'theme-color';
-      newMeta.content = tc;
-      document.head.appendChild(newMeta);
-      syncViewport();
-    }
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') setTimeout(forceRefreshThemeColor, 60);
-    });
-    window.addEventListener('pageshow', () => setTimeout(forceRefreshThemeColor, 60));
 
     function renderTopbar() {
       const hb = state.settings.headerBanner || {};
