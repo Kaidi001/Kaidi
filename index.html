@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ================================================================================
-德语宝典 v4.0 · 纸质编辑风离线 PWA × 平板真全面屏 × 20,000词独立刷词仓 × FSRS
+德语宝典 v4.1.0 · 纸质编辑风离线 PWA × 平板真全面屏 × 20,000词独立刷词仓 × FSRS
 ================================================================================
 核心特性：
 1. 纸质编辑风 UI（暖米白/仿古纸/深色/跟随系统、der/die/das 三性配色、全景掌握度仪表盘、
@@ -800,6 +800,37 @@
     @media (max-width: 899px) { .toast-stack { bottom: calc(74px + var(--safe-bottom)); } }
     .toast { pointer-events: auto; background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.86rem; }
     .empty-state { text-align: center; padding: 30px 16px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--radius-md); background: var(--bg-elevated); }
+
+    /* v4.1.0 训练中心、星标与方向感轻动效 */
+    .study-cefr-bar,.study-tabs,.dict-source-row,.pill-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .study-cefr-bar{margin:0 0 10px}.study-tabs{margin:0 0 14px}
+    .cefr-pill,.study-tab,.pill-btn{border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-secondary);border-radius:var(--radius-pill);padding:7px 13px;font-weight:700;cursor:pointer}
+    .cefr-pill.active,.study-tab.active,.pill-btn.active{background:var(--accent);border-color:var(--accent);color:var(--text-inverse)}
+    .study-tab{flex:1;min-width:92px;padding:10px 12px}
+    .train-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+    .train-card{width:100%;text-align:left;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow-sm);cursor:pointer;color:var(--text)}
+    .train-card:hover{border-color:var(--accent);box-shadow:var(--shadow-md)}
+    .train-card h3{margin:0 0 7px;font-family:var(--font-serif);font-size:1.08rem}
+    .train-card p{margin:0;color:var(--text-secondary);line-height:1.55;font-size:.9rem}
+    .train-count{display:inline-block;margin-top:11px;background:var(--accent-soft);color:var(--accent);border-radius:var(--radius-pill);padding:3px 10px;font-weight:800;font-size:.83rem}
+    .train-card .pill-row{margin-top:11px}.train-card .pill-btn{padding:5px 10px;font-size:.82rem}
+    .star-btn{border:none;background:transparent;cursor:pointer;font-size:1.05rem;line-height:1;padding:3px 4px;vertical-align:middle}
+    .source-badge{background:var(--warn-soft);color:var(--warn);border:1px solid var(--border);border-radius:var(--radius-pill);padding:2px 9px;font-size:.78rem;font-weight:700}
+    .chunk-pattern-big{font-family:var(--font-serif);font-size:1.35rem;font-weight:800;line-height:1.55}
+    .dict-import-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg)}
+    .anim-tab{animation:anim-tab 140ms cubic-bezier(.22,1,.36,1)}
+    .anim-push{animation:anim-push 180ms cubic-bezier(.22,1,.36,1)}
+    .anim-pop{animation:anim-pop 180ms cubic-bezier(.22,1,.36,1)}
+    @keyframes anim-tab{from{opacity:0}to{opacity:1}}
+    @keyframes anim-push{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes anim-pop{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+    .modal-backdrop{animation:modal-fade 150ms cubic-bezier(.22,1,.36,1)}
+    .modal{animation:modal-in 180ms cubic-bezier(.22,1,.36,1)}
+    @keyframes modal-fade{from{opacity:0}to{opacity:1}}
+    @keyframes modal-in{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .study-stage-body,.study-answer{animation:anim-tab 140ms cubic-bezier(.22,1,.36,1)}
+    .nav-tab:active:not(:disabled),.train-card:active:not(:disabled),.quiz-opt:active:not(:disabled),.fsrs-rate-btn:active:not(:disabled){transform:scale(.97)}
+    @media (prefers-reduced-motion: reduce){.anim-tab,.anim-push,.anim-pop,.modal-backdrop,.modal,.study-stage-body,.study-answer{animation:none!important}.nav-tab,.train-card,.quiz-opt,.fsrs-rate-btn{transition:none!important}}
   </style>
 </head>
 <body>
@@ -816,7 +847,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.0.1';
+    const APP_VERSION = '4.1.0';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -849,7 +880,7 @@
       home: { icon: '🏠', label: '首页 · 攻坚区', short: '首页' },
       vault: { icon: '⚡', label: '万词刷词仓 (2万词)', short: '万词仓' },
       chunks: { icon: '🧱', label: '语块库', short: '语块' },
-      study: { icon: '🎯', label: '刷题 / FSRS', short: '刷题' },
+      study: { icon: '🎯', label: '训练中心', short: '训练' },
       search: { icon: '🔎', label: '全局搜索', short: '百科' },
       settings: { icon: '⚙️', label: '设置 · 同步 · 基因', short: '设置' }
     };
@@ -1047,11 +1078,12 @@
       chunkOpen: null,
       chunkCatOpen: null,
       chunkQuery: '',
-      vaultFilter: { query: '', level: 'ALL', pos: 'ALL', freq: 'ALL', page: 1, pageSize: 100 },
+      vaultFilter: { query: '', level: 'ALL', pos: 'ALL', freq: 'ALL', starredOnly: false, page: 1, pageSize: 100 },
       vaultFilteredCache: [],
       study: {
-        active: false, mode: 'quiz_dual', level: 'ALL', count: 20,
-        queue: [], index: 0, score: 0, answered: false, revealed: false, selectedOpt: null, spellChecked: false, dictChecked: false, dictSource: 'random', dictRate: 1
+        active: false, mode: 'quiz_dual', level: 'ALL', tab: 'memory', vocabDrillSub: 'zh2de', chunkBlind: false,
+        queue: [], index: 0, score: 0, answered: false, revealed: false, selectedOpt: null, spellChecked: false, dictChecked: false,
+        dictSource: 'all', dictImportName: '', dictOrder: 'sequential', dictRate: 1
       }
     };
 
@@ -1118,6 +1150,7 @@
           const R = this.retrievability(elapsed, S);
           D = Math.min(10, Math.max(1, w[7] * w[4] + (1 - w[7]) * (D - w[6] * (rating - 3))));
           if (elapsed < 1) {
+            if (rating === 1) { lapses++; nextState = 3; }
             S = S * Math.exp(w[17] * (rating - 3 + w[18]));
           } else if (rating === 1) {
             lapses++; nextState = 3;
@@ -1379,6 +1412,7 @@
         pos: item.pos || (item.article ? 'Nomen' : 'Sonstige'),
         freq: Number(item.freq) || (state.vocab.length + 1),
         example: String(item.example || '').trim(),
+        starred: item.starred === true || state.vocab.find((x) => x.id === (item.id || ''))?.starred === true,
         wordNorm: normDe(`${item.article || ''} ${item.word || ''} ${item.meaning || ''}`),
         srs: FSRS.normalize(item.srs)
       };
@@ -1416,11 +1450,12 @@
     }
 
     function filterVault() {
-      const { query, level, pos, freq } = ui.vaultFilter;
+      const { query, level, pos, freq, starredOnly } = ui.vaultFilter;
       const q = normDe(query);
       const out = [];
       for (let i = 0; i < state.vocab.length; i++) {
         const v = state.vocab[i];
+        if (starredOnly && v.starred !== true) continue;
         if (level !== 'ALL' && v.level !== level) continue;
         if (pos !== 'ALL' && v.pos !== pos) continue;
         if (freq !== 'ALL') {
@@ -1501,6 +1536,7 @@
           pos: r.pos || (article ? 'Nomen' : 'Sonstige'),
           freq: Number(r.freq) || (idx + 1),
           example: r.example || '',
+          starred: r.starred === true,
           wordNorm: normDe(`${article} ${word} ${meaning}`),
           srs: FSRS.normalize(r.srs)
         };
@@ -1527,6 +1563,7 @@
         const merged = { ...ex,
           meaning: (x.meaning && x.meaning.length > (ex.meaning || '').length) ? x.meaning : ex.meaning,
           example: x.example || ex.example,
+          starred: ex.starred === true || x.starred === true,
           srs: incomingWins ? b : a };
         if (incomingWins) progressUpdated++;
         normalized.push(merged);
@@ -1653,47 +1690,65 @@
       const parts = t.match(/[^.!?…]+(?:[.!?…]+["”»'’)]*)?/g) || [];
       return parts.map((p) => p.split(PH).join('.').trim()).filter(Boolean);
     }
-    function buildDictationPool(source) {
-      const pool = [];
-      const seen = new Set();
+    const isChunkEntry = (e) => !!e && !e.deletedAt && ((e.tags || []).includes('type:chunk') || String(e.cellId || '').startsWith('cell_chunks'));
+    const chunkEntries = (level = ui.study.level) => state.entries.filter((e) => isChunkEntry(e) && levelMatches(e.level, level));
+    const dueEntryCount = (list) => { const now = Date.now(); return list.filter((e) => { const c = FSRS.normalize(e.srs); return c.state === 0 || c.due <= now; }).length; };
+    function vocabPriorityPool(filterFn = () => true) {
+      const level = ui.study.level;
+      const all = state.vocab.filter((v) => (level === 'ALL' || v.level === level) && filterFn(v));
+      const starred = all.filter((v) => v.starred === true);
+      return starred.length ? { list: starred, source: '星标词' } : { list: all, source: 'CEFR 词库' };
+    }
+    function vocabFsrsQueue() {
+      const { list, source } = vocabPriorityPool();
+      const cap = Number(state.settings.dailyNewCap) || 50, now = Date.now();
+      let usedNew = 0; const due = [], fresh = [];
+      for (const v of list.slice().sort((a,b)=>(FSRS.normalize(a.srs).due-FSRS.normalize(b.srs).due)||((a.freq||99999)-(b.freq||99999)))) {
+        const c = FSRS.normalize(v.srs);
+        if (c.state === 0) { if (usedNew < cap) { fresh.push(v); usedNew++; } }
+        else if (c.due <= now) due.push(v);
+      }
+      return { queue: [...due, ...fresh].map((v) => ({ type: 'vocab', item: v, source })), due: due.length, fresh: fresh.length, source };
+    }
+    function buildDictationPool(source = ui.study.dictSource, level = ui.study.level) {
+      const pool = [], seen = new Set();
       const clean = (t) => String(t || '').replace(/\*\*/g, '').trim();
       const add = (de, zh, src) => {
         const sents = splitDictSentences(de);
-        for (const s of sents) {
-          if (s.length < 15 || s.length > 140) continue;
-          const words = s.split(/\s+/).length;
-          if (words < 3 || words > 22) continue;
-          if (/\d{6,}|@|\{/.test(s)) continue;
-          const key = s.toLowerCase();
+        for (const sent of sents) {
+          if (sent.length < 15 || sent.length > 140) continue;
+          const words = sent.split(/\s+/).length;
+          if (words < 3 || words > 22 || /\d{6,}|@|\{/.test(sent)) continue;
+          const key = sent.toLowerCase();
           if (seen.has(key)) continue;
           seen.add(key);
-          // 拆成多句时整块译文对不上单句，不带译文，避免对答案时误导
-          pool.push({ type: 'dict', de: s, zh: sents.length === 1 ? clean(zh) : '', src });
+          pool.push({ type: 'dict', de: sent, zh: sents.length === 1 ? clean(zh) : '', src });
         }
       };
       if (source === 'import') {
         try {
           const arts = JSON.parse(localStorage.getItem('dictImports') || '[]');
-          for (const a of arts) for (const sent of a.sentences) add(sent, '', a.name);
+          const chosen = ui.study.dictImportName ? arts.filter((a) => a.name === ui.study.dictImportName) : arts;
+          for (const a of chosen) for (const sent of (a.sentences || [])) add(sent, '', a.name);
         } catch {}
         return pool;
       }
-      for (const e of state.entries) {
+      const entries = source === 'chunks' ? chunkEntries(level) : state.entries.filter((e) => levelMatches(e.level, level));
+      for (const e of entries) {
         const f = e.fields || {};
         if (f.pattern && f.patternOptions) {
           let de = f.pattern, zh = f.patternZh || '';
           for (const slot of Object.keys(f.patternOptions)) {
-            const opts = f.patternOptions[slot];
+            const opts = f.patternOptions[slot] || [];
+            if (!opts.length) continue;
             const pick = opts[Math.floor(Math.random() * opts.length)];
             de = de.split('{' + slot + '}').join(pick.de);
             zh = zh.split('{' + slot + '}').join(pick.zh || pick.de);
           }
           add(de, zh, e.title);
         }
-        for (const ex of (f.examples || [])) {
-          if (ex.de && ex.de.length > 12) add(ex.de, ex.zh || '', e.title);
-        }
-        if (e.cellId === 'cell_usage_scenes' && Array.isArray(f.table)) {
+        for (const ex of (f.examples || [])) if (ex.de && ex.de.length > 12) add(ex.de, ex.zh || '', e.title);
+        if (source !== 'chunks' && e.cellId === 'cell_usage_scenes' && Array.isArray(f.table)) {
           for (const row of f.table.slice(1)) for (const cell of row.slice(1)) {
             const seg = String(cell || '').split('\n');
             if (seg[0] && seg[0].length > 12) add(seg[0], seg[1] || '', e.title);
@@ -1705,94 +1760,107 @@
     function normDict(t) {
       return String(t || '').toLowerCase().replace(/[.,;:!?„“”"«»()\[\]–—-]/g, ' ').replace(/\s+/g, ' ').trim();
     }
-    function startStudySession(forcedMode = null, forcedCount = null) {
-      if (forcedMode) ui.study.mode = forcedMode;
-      if (forcedCount) ui.study.count = forcedCount;
-      const { mode, level, count } = ui.study;
-      const focusIds = new Set(state.focusArea.items.map((i) => i.entryId));
-      const now = Date.now();
-      let queue = [];
-
-      if (mode === 'quiz_dual' || mode === 'quiz_wrong') {
-        const pool = state.entries.filter((e) => levelMatches(e.level, level) && (mode !== 'quiz_wrong' || state.wrongQuizIds.has(e.id)));
-        pool.sort((a, b) => (focusIds.has(a.id) ? 0 : 1) - (focusIds.has(b.id) ? 0 : 1));
-        for (const e of pool) {
-          const q = buildQuestion(e);
-          if (q) queue.push({ type: 'quiz', item: e, q, trackWrong: true });
-        }
-      } else if (mode === 'fsrs_ency') {
-        const pool = state.entries.filter((e) => levelMatches(e.level, level))
-          .sort((a, b) => (focusIds.has(a.id) ? 0 : 1) - (focusIds.has(b.id) ? 0 : 1) || (FSRS.normalize(a.srs).due - FSRS.normalize(b.srs).due));
-        queue = pool.slice(0, count).map((e) => ({ type: 'ency', item: e }));
-      } else if (mode === 'fsrs_vocab') {
-        const cap = Number(state.settings.dailyNewCap) || 50;
-        let usedNew = 0;
-        const due = [], fresh = [];
-        for (const v of state.vocab) {
-          if (level !== 'ALL' && v.level !== level) continue;
-          const c = FSRS.normalize(v.srs);
-          if (c.state === 0) { if (usedNew < cap) { fresh.push(v); usedNew++; } }
-          else if (c.due <= now) due.push(v);
-        }
-        queue = [...due, ...fresh].slice(0, count).map((v) => ({ type: 'vocab', item: v }));
-      } else if (mode === 'drill_article') {
-        const nouns = shuffleArr(state.vocab.filter((v) => ['der','die','das'].includes((v.article || '').toLowerCase()) && (level === 'ALL' || v.level === level))).slice(0, count);
-        queue = nouns.map((n) => ({
-          type: 'quiz', item: n, trackWrong: false,
-          q: { track: '冠词专项 der/die/das', q: `请为名词「${n.word}」（${n.meaning}）选择定冠词：`, options: ['der', 'die', 'das'], answer: ['der','die','das'].indexOf(n.article.toLowerCase()), explain: `${n.article} ${n.word}（${n.meaning}）`, speak: `${n.article} ${n.word}` }
-        }));
-      } else if (mode === 'dictation') {
-        queue = shuffleArr(buildDictationPool(ui.study.dictSource)).slice(0, count);
-      } else if (mode === 'drill_spell') {
-        queue = shuffleArr(state.vocab.filter((v) => level === 'ALL' || v.level === level)).slice(0, count).map((v) => ({ type: 'spell', item: v }));
+    function makeVocabMeaningQuestion(v, source) {
+      const coreOf = (x) => splitMeaningCore(x.meaning).core;
+      const correct = coreOf(v);
+      const same = state.vocab.filter((x) => x.id !== v.id && x.level === v.level && coreOf(x) && coreOf(x) !== correct);
+      const rest = state.vocab.filter((x) => x.id !== v.id && x.level !== v.level && coreOf(x) && coreOf(x) !== correct);
+      const distract = [];
+      for (const x of [...shuffleArr(same), ...shuffleArr(rest)]) {
+        const c = coreOf(x);
+        if (!distract.includes(c)) distract.push(c);
+        if (distract.length >= 3) break;
       }
-
-      if (!queue.length) { showToast('当前筛选下暂无可刷内容，请先导入百科或词表'); ui.study.active = false; render(); return; }
-      ui.study.queue = queue.slice(0, count);
-      ui.study.index = 0; ui.study.score = 0; ui.study.answered = false; ui.study.revealed = false; ui.study.selectedOpt = null; ui.study.spellChecked = false;
-      ui.study.active = true;
-      ui.view = 'study';
-      render();
+      if (distract.length < 3) return null;
+      const opts = shuffleArr([{ t: correct, ok: true }, ...distract.map((t) => ({ t, ok: false }))]);
+      return { type: 'quiz', item: v, source, trackWrong: false,
+        q: { track: '词汇实战 · 看词选义', q: v.article ? `${v.article} ${v.word}` : v.word, options: opts.map((x) => x.t), answer: opts.findIndex((x) => x.ok),
+          explain: `${v.article ? v.article + ' ' : ''}${v.word}：${v.meaning}`, speak: v.article ? `${v.article} ${v.word}` : v.word } };
     }
-
+    function startStudySession(forcedMode = null, forcedSub = null) {
+      if (forcedMode) ui.study.mode = forcedMode;
+      if (forcedSub && ['zh2de','audio2de','de2zh'].includes(forcedSub)) ui.study.vocabDrillSub = forcedSub;
+      const { mode, level } = ui.study;
+      const focusIds = new Set(state.focusArea.items.map((i) => i.entryId));
+      let queue = [];
+      if (mode === 'fsrs_chunks') {
+        queue = chunkEntries(level).slice().sort((a,b)=>FSRS.normalize(a.srs).due-FSRS.normalize(b.srs).due).map((e)=>({type:'chunk',item:e}));
+      } else if (mode === 'quiz_dual' || mode === 'quiz_wrong') {
+        const pool = state.entries.filter((e) => levelMatches(e.level, level) && (mode !== 'quiz_wrong' || state.wrongQuizIds.has(e.id)));
+        for (const e of shuffleArr(pool)) { const q = buildQuestion(e); if (q) queue.push({ type:'quiz', item:e, q, trackWrong:true }); }
+      } else if (mode === 'fsrs_ency') {
+        const focus = state.entries.filter((e)=>focusIds.has(e.id)).sort((a,b)=>FSRS.normalize(a.srs).due-FSRS.normalize(b.srs).due);
+        const pool = focus.length ? focus : state.entries.filter((e)=>levelMatches(e.level,level)).sort((a,b)=>FSRS.normalize(a.srs).due-FSRS.normalize(b.srs).due);
+        queue = pool.map((e)=>({type:'ency',item:e,source:focus.length?'攻坚区':'CEFR 百科'}));
+      } else if (mode === 'fsrs_vocab') {
+        queue = vocabFsrsQueue().queue;
+      } else if (mode === 'drill_article') {
+        const { list, source } = vocabPriorityPool((v)=>['der','die','das'].includes((v.article||'').toLowerCase()));
+        queue = shuffleArr(list).map((n)=>({type:'quiz',item:n,source,trackWrong:false,
+          q:{track:'冠词专项 der/die/das',q:`请为名词「${n.word}」（${n.meaning}）选择定冠词：`,options:['der','die','das'],answer:['der','die','das'].indexOf(n.article.toLowerCase()),explain:`${n.article} ${n.word}（${n.meaning}）`,speak:`${n.article} ${n.word}`}}));
+      } else if (mode === 'dictation') {
+        const pool = buildDictationPool(ui.study.dictSource, level);
+        queue = (ui.study.dictSource === 'import' && ui.study.dictOrder === 'sequential') ? pool : shuffleArr(pool);
+      } else if (mode === 'drill_spell' || mode === 'vocab_drill') {
+        const { list, source } = vocabPriorityPool();
+        const sub = ui.study.vocabDrillSub;
+        if (sub === 'de2zh') queue = shuffleArr(list).map((v)=>makeVocabMeaningQuestion(v,source)).filter(Boolean);
+        else queue = shuffleArr(list).map((v)=>({type:'spell',item:v,source,sub}));
+      }
+      if (!queue.length) { showToast('当前筛选下暂无可刷内容，请先导入百科或词表'); ui.study.active = false; render(); return; }
+      ui.study.queue = queue;
+      ui.study.index = 0; ui.study.score = 0; ui.study.answered = false; ui.study.revealed = false; ui.study.selectedOpt = null; ui.study.spellChecked = false; ui.study.dictChecked = false;
+      ui.study.active = true; ui.view = 'study';
+      __navDir = 'push';
+      render();
+      const cur = ui.study.queue[0];
+      if (cur?.type === 'spell' && cur.sub === 'audio2de') setTimeout(()=>Speech.speak(cur.item.article?`${cur.item.article} ${cur.item.word}`:cur.item.word),60);
+      if (cur?.type === 'chunk' && ui.study.chunkBlind) setTimeout(()=>Speech.speak(chunkSpeakText(cur.item)),60);
+      if (cur?.type === 'spell') setTimeout(()=>document.getElementById('spell-inp')?.focus(),60);
+    }
+    function chunkSpeakText(e) {
+      const f=e.fields||{};
+      return f.examples?.[0]?.de || String(f.pattern||'').replace(/\{[^}]+\}/g,' … ');
+    }
     async function handleQuizAnswer(idx) {
       if (ui.study.answered) return;
       const cur = ui.study.queue[ui.study.index];
       if (!cur || cur.type !== 'quiz' || idx < 0 || idx >= cur.q.options.length) return;
-      ui.study.answered = true;
-      ui.study.selectedOpt = idx;
+      ui.study.answered = true; ui.study.selectedOpt = idx;
       if (idx === cur.q.answer) {
         ui.study.score++;
         if (cur.trackWrong && state.wrongQuizIds.has(cur.item.id)) { state.wrongQuizIds.delete(cur.item.id); await saveWrongQuiz(); }
-      } else if (cur.trackWrong) {
-        state.wrongQuizIds.add(cur.item.id);
-        await saveWrongQuiz();
-      }
+      } else if (cur.trackWrong) { state.wrongQuizIds.add(cur.item.id); await saveWrongQuiz(); }
       render();
     }
-
     async function handleFsrsRate(rating) {
       const cur = ui.study.queue[ui.study.index];
-      if (!cur || (cur.type !== 'ency' && cur.type !== 'vocab') || !ui.study.revealed) return;
+      if (!cur || !['ency','vocab','chunk'].includes(cur.type) || !ui.study.revealed) return;
       cur.item.srs = FSRS.schedule(cur.item.srs, rating, state.settings.requestRetention);
       if (cur.type === 'vocab') await idbPut('vocabVault', cur.item);
       else { cur.item.updatedAt = Date.now(); await idbPut('encyclopedia', cur.item); }
-      ui.study.index++;
-      ui.study.revealed = false;
-      if (ui.study.index >= ui.study.queue.length) { ui.study.active = false; showToast('🎉 本轮 FSRS 复习完成！'); }
+      ui.study.index++; ui.study.revealed = false;
+      if (ui.study.index >= ui.study.queue.length) { endStudySession(true); return; }
+      render();
+      const next = ui.study.queue[ui.study.index];
+      if (next?.type === 'chunk' && ui.study.chunkBlind) setTimeout(()=>Speech.speak(chunkSpeakText(next.item)),60);
+    }
+    function endStudySession(completed = false) {
+      if (completed) showToast('🎉 本轮完成，当前池子已刷完');
+      ui.study.active = false;
+      __navDir = 'pop';
+      if (__navStack[__navIndex]?.studyActive && __navIndex > 0) { __pendingStudyEnd = true; try { history.back(); return; } catch {} }
       render();
     }
-
     function advanceStudyNext() {
       ui.study.index++;
-      ui.study.answered = false;
-      ui.study.revealed = false;
-      ui.study.selectedOpt = null;
-      ui.study.spellChecked = false;
-      if (ui.study.index >= ui.study.queue.length) { ui.study.active = false; showToast(`本轮完成！共 ${ui.study.queue.length} 项`); }
+      ui.study.answered = false; ui.study.revealed = false; ui.study.selectedOpt = null; ui.study.spellChecked = false; ui.study.dictChecked = false;
+      if (ui.study.index >= ui.study.queue.length) { endStudySession(true); return; }
       render();
-      if (ui.study.active && ui.study.queue[ui.study.index]?.type === 'spell') {
-        setTimeout(() => document.getElementById('spell-inp')?.focus(), 40);
+      const cur = ui.study.queue[ui.study.index];
+      if (cur?.type === 'spell') {
+        setTimeout(()=>document.getElementById('spell-inp')?.focus(),40);
+        if (cur.sub === 'audio2de') setTimeout(()=>Speech.speak(cur.item.article?`${cur.item.article} ${cur.item.word}`:cur.item.word),60);
       }
     }
 
@@ -2796,8 +2864,8 @@
         <aside class="sidebar ${ui.drawerOpen ? 'drawer-open' : ''}" id="app-sidebar">
           <div class="sidebar-scroll">
             <button class="side-nav-item ${ui.view==='home'?'active':''}" data-nav="home"><span>${esc(state.navConfig.home.icon)} ${esc(state.navConfig.home.label)}</span><span class="badge">${state.entries.length}</span></button>
-            <button class="side-nav-item ${ui.view==='vault'?'active':''}" data-nav="vault"><span>${esc(state.navConfig.vault.icon)} ${esc(state.navConfig.vault.label)}</span><span class="badge">${vBadge}</span></button>
             <button class="side-nav-item ${ui.view==='chunks'?'active':''}" data-nav="chunks"><span>${esc((state.navConfig.chunks || DEFAULT_NAV_CONFIG.chunks).icon)} ${esc((state.navConfig.chunks || DEFAULT_NAV_CONFIG.chunks).label)}</span><span class="badge">${state.entries.filter((e) => (e.tags || []).includes('type:chunk')).length}</span></button>
+            <button class="side-nav-item ${ui.view==='vault'?'active':''}" data-nav="vault"><span>${esc(state.navConfig.vault.icon)} ${esc(state.navConfig.vault.label)}</span><span class="badge">${vBadge}</span></button>
             <button class="side-nav-item ${ui.view==='study'?'active':''}" data-nav="study"><span>${esc(state.navConfig.study.icon)} ${esc(state.navConfig.study.label)}</span></button>
             <button class="side-nav-item ${ui.view==='search'?'active':''}" data-nav="search"><span>${esc(state.navConfig.search.icon)} ${esc(state.navConfig.search.label)}</span></button>
             <button class="side-nav-item ${ui.view==='settings'?'active':''}" data-nav="settings"><span>${esc(state.navConfig.settings.icon)} ${esc(state.navConfig.settings.label)}</span></button>
@@ -3135,9 +3203,11 @@
         }
       }
 
+      const crumbs = getBreadcrumbs(ent.cellId);
       return `
         <div class="reading-measure">
           <div class="detail-sheet">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;"><button class="btn btn-sm" id="btn-entry-back">← 返回</button><nav class="breadcrumbs" style="margin:0;">${crumbs.map((c)=>`<button class="crumb-btn" data-open-cell="${c.id}">${esc(c.name)}</button>`).join('<span class="crumb-sep">›</span>')}</nav></div>
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
               <div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -3362,7 +3432,7 @@
         <div class="vault-fs-bar"><button class="btn btn-sm" id="btn-vault-fs-close">✕ 退出全屏</button></div>
         <div class="vault-table-scroll">
           <table class="data-table">
-            <thead><tr><th style="width:56px;">#</th><th style="width:76px;">词性</th><th>德语词条</th><th>中文释义</th><th>例句+翻译</th></tr></thead>
+            <thead><tr><th style="width:42px;">⭐</th><th style="width:56px;">#</th><th style="width:76px;">词性</th><th>德语词条</th><th>中文释义</th><th>例句+翻译</th></tr></thead>
             <tbody>
               ${slice.length ? slice.map((v) => {
                 const full = v.article ? `${v.article} ${v.word}` : v.word;
@@ -3371,8 +3441,8 @@
                 const qy = ui.vaultFilter.query;
                 const showParse = qy && parsePart && kwHit(parsePart, qy) && !kwHit(gloss, qy) && !kwHit(v.word, qy);
                 const { de: exDe, zh: exZh } = splitExample(v.example || '');
-                return `<tr><td>#${v.freq || '-'}</td><td>${vocabGenderLabel(v)}</td><td><span class="v-word ${vocabWordColorClass(v)}" data-v-word="${esc(v.id)}" style="cursor:pointer;font-weight:700;">${hlKw(v.word, ui.vaultFilter.query)}</span> <button class="mini-btn" data-speak="${esc(full)}" title="朗读">🔊</button></td><td>${hlKw(gloss, ui.vaultFilter.query)}${showParse ? `<div class="muted" style="font-size:0.78rem;margin-top:2px;">${hlKw(parsePart, qy)}</div>` : ''}</td><td>${exDe ? `<div style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1;"><div>${hlKw(exDe, ui.vaultFilter.query)}</div>${exZh ? `<div class="muted">${hlKw(exZh, ui.vaultFilter.query)}</div>` : ''}</div><div class="ex-actions">${copyBtnHtml(exDe)}<button class="mini-btn" data-v-ex="${esc(v.id)}" title="朗读例句">🔊</button></div></div>` : '<span class="muted">—</span>'}</td></tr>`;
-              }).join('') : `<tr><td colspan="5" style="text-align:center;padding:34px;color:var(--text-muted);">${state.vocab.length === 0 ? '万词仓目前为空。点击右上角「+ 新增词汇」或「导入词表」开始。' : '当前筛选无命中词条。'}</td></tr>`}
+                return `<tr><td><button class="star-btn" data-v-star="${esc(v.id)}" title="${v.starred ? '取消星标' : '标为星标生词'}" aria-label="切换星标">${v.starred ? '⭐' : '☆'}</button></td><td>#${v.freq || '-'}</td><td>${vocabGenderLabel(v)}</td><td><span class="v-word ${vocabWordColorClass(v)}" data-v-word="${esc(v.id)}" style="cursor:pointer;font-weight:700;">${hlKw(v.word, ui.vaultFilter.query)}</span> <button class="mini-btn" data-speak="${esc(full)}" title="朗读">🔊</button></td><td>${hlKw(gloss, ui.vaultFilter.query)}${showParse ? `<div class="muted" style="font-size:0.78rem;margin-top:2px;">${hlKw(parsePart, qy)}</div>` : ''}</td><td>${exDe ? `<div style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1;"><div>${hlKw(exDe, ui.vaultFilter.query)}</div>${exZh ? `<div class="muted">${hlKw(exZh, ui.vaultFilter.query)}</div>` : ''}</div><div class="ex-actions">${copyBtnHtml(exDe)}<button class="mini-btn" data-v-ex="${esc(v.id)}" title="朗读例句">🔊</button></div></div>` : '<span class="muted">—</span>'}</td></tr>`;
+              }).join('') : `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--text-muted);">${state.vocab.length === 0 ? '万词仓目前为空。点击右上角「+ 新增词汇」或「导入词表」开始。' : '当前筛选无命中词条。'}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -3392,6 +3462,15 @@
       box.querySelectorAll('[data-speak]').forEach((b) => b.addEventListener('click', () => Speech.speak(b.dataset.speak)));
       box.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); copyText(b.dataset.copy, '已复制'); }));
       box.querySelectorAll('[data-v-word]').forEach((b) => b.addEventListener('click', () => { const it = state.vocab.find((x) => x.id === b.dataset.vWord); if (it) openVocabDetail(it); }));
+      box.querySelectorAll('[data-v-star]').forEach((b) => b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const it = state.vocab.find((x) => x.id === b.dataset.vStar); if (!it) return;
+        it.starred = it.starred !== true;
+        b.textContent = it.starred ? '⭐' : '☆'; b.title = it.starred ? '取消星标' : '标为星标生词';
+        await idbPut('vocabVault', it);
+        const cnt = document.getElementById('vault-star-count'); if (cnt) cnt.textContent = state.vocab.filter((x)=>x.starred===true).length;
+        if (ui.vaultFilter.starredOnly && !it.starred) { filterVault(); refreshVaultResults(); }
+      }));
       box.querySelectorAll('[data-v-ex]').forEach((b) => b.addEventListener('click', () => { const it = state.vocab.find((x) => x.id === b.dataset.vEx); if (it) { const { de } = splitExample(it.example || ''); if (de) Speech.speak(de); } }));
       box.querySelector('#btn-vp-prev')?.addEventListener('click', () => { if (ui.vaultFilter.page > 1) { ui.vaultFilter.page--; refreshVaultResults(); } });
       box.querySelector('#btn-vp-next')?.addEventListener('click', () => { ui.vaultFilter.page++; refreshVaultResults(); });
@@ -3411,6 +3490,7 @@
             <select class="select" id="vault-lv" style="width:auto;"><option value="ALL">全部等级</option>${['A1','A2','B1','B2','C1','C2'].map((l)=>`<option ${ui.vaultFilter.level===l?'selected':''}>${l}</option>`).join('')}</select>
             <select class="select" id="vault-pos" style="width:auto;"><option value="ALL">全部词性</option>${[['Nomen','名词'],['Verb','动词'],['Adjektiv','形容词'],['Adverb','副词'],['Sonstige','其他']].map(([p,zh])=>`<option value="${p}" ${ui.vaultFilter.pos===p?'selected':''}>${zh}</option>`).join('')}</select>
             <select class="select" id="vault-freq" style="width:auto;"><option value="ALL">全部词频</option><option value="1000" ${ui.vaultFilter.freq==='1000'?'selected':''}>Top 1k</option><option value="5000" ${ui.vaultFilter.freq==='5000'?'selected':''}>1k–5k</option><option value="10000" ${ui.vaultFilter.freq==='10000'?'selected':''}>5k–10k</option><option value="20000" ${ui.vaultFilter.freq==='20000'?'selected':''}>10k–20k+</option></select>
+            <button class="btn btn-sm ${ui.vaultFilter.starredOnly ? 'btn-primary' : ''}" id="btn-v-star-only">仅看 ⭐ 星标（<span id="vault-star-count">${state.vocab.filter((x)=>x.starred===true).length}</span>）</button>
             <button class="btn btn-primary btn-sm" id="btn-v-add">+ 新增词汇</button>
             <button class="btn btn-sm" id="btn-v-imp">📥 导入</button>
             <button class="btn btn-sm" id="btn-vault-fs">${ui.vaultFullscreen ? '退出全屏' : '⛶ 全屏'}</button>
@@ -3420,116 +3500,114 @@
     }
 
     function renderStudyView() {
+      const levelBar = `<div class="study-cefr-bar"><span class="muted" style="font-weight:700;">CEFR</span>${['ALL','A1','A2','B1','B2','C1','C2'].map((l)=>`<button class="cefr-pill ${ui.study.level===l?'active':''}" data-study-level="${l}">${l==='ALL'?'全部':l}</button>`).join('')}<span class="muted" style="font-size:.82rem;">无限流 · 每题实时落盘 · 随时结束本轮</span></div>`;
+      const tabs = `<div class="study-tabs">${[['memory','🔥 记忆'],['quiz','🎯 刷题'],['dictation','🎧 听写']].map(([id,lb])=>`<button class="study-tab ${ui.study.tab===id?'active':''}" data-study-tab="${id}">${lb}</button>`).join('')}</div>`;
       if (!ui.study.active) {
-        return `
-          <div class="reading-measure">
-            <div class="section-head"><h2 class="section-title">🎯 刷题与 FSRS 记忆引擎 <span class="section-count">保留率 ${Math.round(state.settings.requestRetention*100)}%</span></h2></div>
-            <div class="detail-sheet" style="display:flex;flex-direction:column;gap:14px;">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-primary" id="btn-st-casual10">🎲 随心刷 10 题</button>
-                <button class="btn" id="btn-st-casual20">⚡ 标准刷 20 题</button>
-                <button class="btn" id="btn-st-fsrs-v">⚡ 万词仓 FSRS 速刷</button>
-                <button class="btn" id="btn-st-art">🎨 der/die/das 专项</button>
-                <button class="btn" id="btn-st-dict">🎧 听写训练</button>
-                <button class="btn" id="btn-st-spell">✍️ 拼写检验</button>
-              </div>
-              <div class="grid-2">
-                <div class="form-group" style="margin:0;"><label class="form-label">训练模式</label>
-                  <select class="select" id="st-mode">
-                    <option value="quiz_dual" ${ui.study.mode==='quiz_dual'?'selected':''}>双轨纯选择题 (Track A + B)</option>
-                    <option value="quiz_wrong" ${ui.study.mode==='quiz_wrong'?'selected':''}>错题本复刷 (${state.wrongQuizIds.size})</option>
-                    <option value="fsrs_ency" ${ui.study.mode==='fsrs_ency'?'selected':''}>百科 FSRS 闪卡</option>
-                    <option value="fsrs_vocab" ${ui.study.mode==='fsrs_vocab'?'selected':''}>2万词仓 FSRS 速刷</option>
-                    <option value="drill_article" ${ui.study.mode==='drill_article'?'selected':''}>名词冠词 der/die/das</option>
-                    <option value="drill_spell" ${ui.study.mode==='drill_spell'?'selected':''}>万词拼写默写</option>
-                    <option value="dictation" ${ui.study.mode==='dictation'?'selected':''}>🎧 听写（随机素材/导入文章）</option>
-                  </select>
-                </div>
-                <div class="form-group" style="margin:0;"><label class="form-label">CEFR 级别</label><select class="select" id="st-lv"><option value="ALL">全部级别</option>${['A1','A2','B1','B2','C1','C2'].map((l)=>`<option ${ui.study.level===l?'selected':''}>${l}</option>`).join('')}</select></div>
-              </div>
-              <div class="muted" style="font-size:0.8rem;">⌨️ 快捷键：Space 翻面/下一题 · 数字键 1–4 选选项或评 FSRS · 拼写框回车校验/再按回车切下一词</div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <span class="muted" style="font-size:0.85rem;">听写来源：</span>
-                <button class="btn btn-sm ${ui.study.dictSource==='random'?'btn-primary':''}" id="btn-dict-src-random">🎲 随机素材</button>
-                <button class="btn btn-sm ${ui.study.dictSource==='import'?'btn-primary':''}" id="btn-dict-src-import">📥 我的导入</button>
-                <button class="btn btn-sm" id="btn-dict-import">＋ 导入文章</button>
-              </div>
-              <div id="dict-import-box"></div>
-              <button class="btn btn-primary" id="btn-st-go">开始本轮训练</button>
-            </div>
+        let panel = '';
+        if (ui.study.tab === 'memory') {
+          const chunks = chunkEntries(), chunkDue = dueEntryCount(chunks);
+          const focusIds = new Set(state.focusArea.items.map((i)=>i.entryId));
+          const focus = state.entries.filter((e)=>focusIds.has(e.id));
+          const encyPool = focus.length ? focus : state.entries.filter((e)=>levelMatches(e.level,ui.study.level));
+          const vq = vocabFsrsQueue();
+          panel = `<div class="train-grid">
+            <div class="train-card" data-start-mode="fsrs_chunks" role="button" tabindex="0"><h3>🧱 语块骨架主动回忆</h3><p>看中文意图与场景，主动召回德语骨架和锁点，再翻面评分。</p><span class="train-count">今日待刷 ${chunkDue} / 共 ${chunks.length}</span><div style="margin-top:11px;"><label style="display:flex;gap:7px;align-items:center;cursor:pointer;"><input type="checkbox" id="chunk-blind-toggle" ${ui.study.chunkBlind?'checked':''} /> 🎧 盲听模式（只播音不看字）</label></div></div>
+            <button class="train-card" data-start-mode="fsrs_ency"><h3>📌 攻坚区百科闪卡</h3><p>${focus.length?'优先刷攻坚区卡片，按到期时间连续回忆。':'攻坚区为空，自动回退当前 CEFR 百科卡片。'}</p><span class="train-count">今日待刷 ${dueEntryCount(encyPool)} / 共 ${encyPool.length}</span></button>
+            <button class="train-card" data-start-mode="fsrs_vocab"><h3>⭐ 星标生词 FSRS 速刷</h3><p>来源：${vq.source}。到期词优先，新词遵循每日配额 ${Number(state.settings.dailyNewCap)||50}。</p><span class="train-count">到期 ${vq.due} + 新词 ${vq.fresh}</span></button>
           </div>`;
+        } else if (ui.study.tab === 'quiz') {
+          const articlePool = vocabPriorityPool((v)=>['der','die','das'].includes((v.article||'').toLowerCase()));
+          const drillPool = vocabPriorityPool();
+          const quizCount = state.entries.filter((e)=>levelMatches(e.level,ui.study.level)).length;
+          panel = `<div class="train-grid">
+            <button class="train-card" data-start-mode="quiz_dual"><h3>百科双轨选择题</h3><p>精编题 + 错句诊断/智能完形，全池打乱连续刷。</p><span class="train-count">题池 ${quizCount} 张卡</span></button>
+            <button class="train-card" data-start-mode="quiz_wrong"><h3>错题本复刷</h3><p>只刷真实百科错题，答对自动移出并落盘。</p><span class="train-count">错题 ${state.entries.filter((e)=>levelMatches(e.level,ui.study.level)&&state.wrongQuizIds.has(e.id)).length}</span></button>
+            <button class="train-card" data-start-mode="drill_article"><h3>名词 der/die/das 专项</h3><p>来源：${articlePool.source}，连续判断名词冠词。</p><span class="train-count">名词 ${articlePool.list.length}</span></button>
+            <div class="train-card" data-start-mode="vocab_drill" role="button" tabindex="0"><h3>✍️ 词汇实战练</h3><p>来源：${drillPool.source}。先选练法，再点卡片开刷。</p><div class="pill-row">${[['zh2de','中→德拼写'],['audio2de','听音拼写'],['de2zh','看词选义']].map(([id,lb])=>`<button class="pill-btn ${ui.study.vocabDrillSub===id?'active':''}" data-vocab-sub="${id}">${lb}</button>`).join('')}</div><span class="train-count">词池 ${drillPool.list.length}</span></div>
+          </div>`;
+        } else {
+          let arts = []; try { arts = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
+          if (ui.study.dictImportName && !arts.some((a)=>a.name===ui.study.dictImportName)) ui.study.dictImportName = arts[0]?.name || '';
+          const poolCount = buildDictationPool(ui.study.dictSource, ui.study.level).length;
+          panel = `<div class="detail-sheet" style="display:flex;flex-direction:column;gap:14px;">
+            <div><h3 style="margin:0 0 8px;font-family:var(--font-serif);">🎧 听写工作台</h3><p class="muted" style="margin:0;">单句听写，3–22 词 / 15–140 字符；先听再打，校验后看逐词结果与译文。</p></div>
+            <div class="dict-source-row">${[['all','全库单句'],['chunks','仅语块句'],['import','我的导入']].map(([id,lb])=>`<button class="pill-btn ${ui.study.dictSource===id?'active':''}" data-dict-source="${id}">${lb}</button>`).join('')}<span class="train-count" style="margin:0;">当前素材 ${poolCount} 句</span></div>
+            ${ui.study.dictSource==='import' ? `<div style="display:flex;flex-direction:column;gap:8px;">
+              ${arts.length ? arts.map((a,i)=>`<label class="dict-import-row"><span style="display:flex;gap:8px;align-items:center;"><input type="radio" name="dict-import-pick" data-dict-import-pick="${esc(a.name)}" ${ui.study.dictImportName===a.name?'checked':''} /><strong>${esc(a.name)}</strong><span class="muted">${(a.sentences||[]).length} 句</span></span><button class="mini-btn danger" data-dict-del="${i}">删除</button></label>`).join('') : '<div class="empty-state">还没有导入文章，先在下方导入。</div>'}
+              <div class="pill-row"><span class="muted">顺序：</span><button class="pill-btn ${ui.study.dictOrder==='sequential'?'active':''}" data-dict-order="sequential">按原文顺序逐句（默认）</button><button class="pill-btn ${ui.study.dictOrder==='random'?'active':''}" data-dict-order="random">随机抽句</button></div>
+            </div>` : ''}
+            <div style="border-top:1px dashed var(--border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+              <strong>＋ 导入文章（粘贴文本 / .txt）</strong>
+              <input class="input" id="dict-imp-name" placeholder="文章名称（如：模块5 文章1）" />
+              <textarea class="textarea" id="dict-imp-text" rows="5" placeholder="把德语文章粘贴到这里，自动按句拆分…"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm" id="btn-dict-imp-save">保存导入</button><label class="btn btn-sm" style="cursor:pointer;">📄 选择 .txt 文件<input type="file" id="dict-imp-file" accept=".txt,text/plain" style="display:none;" /></label></div>
+            </div>
+            <button class="btn btn-primary" data-start-mode="dictation">开始听写（无限流）</button>
+          </div>`;
+        }
+        return `<div class="reading-measure"><div class="section-head"><h2 class="section-title">🎯 训练中心 <span class="section-count">保留率 ${Math.round(state.settings.requestRetention*100)}%</span></h2></div>${levelBar}${tabs}${panel}<div class="muted" style="font-size:.8rem;margin-top:12px;">⌨️ 快捷键：Space 翻面/下一题 · 数字键 1–4 选选项或评 FSRS · 拼写框回车校验/再按回车切下一词</div></div>`;
       }
 
       const cur = ui.study.queue[ui.study.index];
       if (!cur) { ui.study.active = false; return renderStudyView(); }
       const total = ui.study.queue.length;
       let bodyHtml = '', footerHtml = '';
-
+      const sourceBadge = cur.source ? `<span class="source-badge">${esc(cur.source)}</span>` : '';
       if (cur.type === 'quiz') {
         const q = cur.q, letters = ['A','B','C','D'];
-        bodyHtml = `
-          <div class="badge-row" style="margin-bottom:10px;"><span class="badge badge-level">${esc(q.track)}</span><span class="badge">${ui.study.index + 1} / ${total}</span></div>
+        bodyHtml = `<div class="badge-row" style="margin-bottom:10px;"><span class="badge badge-level">${esc(q.track)}</span>${sourceBadge}<span class="badge">${ui.study.index+1} / ${total}</span>${q.speak?`<button class="mini-btn" data-speak="${esc(q.speak)}">🔊 朗读</button>`:''}</div>
           <div style="font-size:1.06rem;font-weight:700;line-height:1.58;margin-bottom:14px;white-space:pre-line;">${esc(q.q)}</div>
-          ${q.options.map((opt, idx) => {
-            let cls = 'quiz-opt';
-            if (ui.study.answered) { if (idx === q.answer) cls += ' is-correct'; else if (idx === ui.study.selectedOpt) cls += ' is-wrong'; else cls += ' is-dimmed'; }
-            return `<button class="${cls}" data-q-opt="${idx}" ${ui.study.answered?'disabled':''}><span class="quiz-opt-key">${letters[idx]}</span><span>${esc(opt)}</span></button>`;
-          }).join('')}
-          ${ui.study.answered ? `<div class="core-rule-card" style="margin-top:12px;"><div class="core-rule-label">${ui.study.selectedOpt===q.answer?'✓ 回答正确':'✗ 正确答案：'+letters[q.answer]}</div><div class="core-rule-body">${renderInlineMd(q.explain || '')}</div></div>` : ''}`;
+          ${q.options.map((opt,idx)=>{let cls='quiz-opt';if(ui.study.answered){if(idx===q.answer)cls+=' is-correct';else if(idx===ui.study.selectedOpt)cls+=' is-wrong';else cls+=' is-dimmed';}return `<button class="${cls}" data-q-opt="${idx}" ${ui.study.answered?'disabled':''}><span class="quiz-opt-key">${letters[idx]}</span><span>${esc(opt)}</span></button>`;}).join('')}
+          ${ui.study.answered?`<div class="core-rule-card study-answer" style="margin-top:12px;"><div class="core-rule-label">${ui.study.selectedOpt===q.answer?'✓ 回答正确':'✗ 正确答案：'+letters[q.answer]}</div><div class="core-rule-body">${renderInlineMd(q.explain||'')}</div></div>`:''}`;
         footerHtml = `<div style="display:flex;justify-content:space-between;align-items:center;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" id="btn-st-next" ${ui.study.answered?'':'disabled'}>${ui.study.index+1>=total?'完成 ✓':'下一题 (Space) →'}</button></div>`;
       } else if (cur.type === 'dict') {
-        bodyHtml = `
-          <div style="text-align:center;padding:14px 0;">
-            <span class="badge badge-level">🎧 听写 ${ui.study.index+1}/${total}</span>
-            <div class="muted" style="font-size:0.8rem;margin:8px 0;">来源：${esc(cur.src || '')} · 先听，再打字输入你听到的德语</div>
-            <button class="btn btn-primary" id="btn-dict-play" style="font-size:1.05rem;padding:12px 28px;">🔊 播放 / 重听</button>
-            <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;align-items:center;"><span class="muted" style="font-size:0.8rem;">倍速</span>${[0.2,0.5,0.7,0.8,1].map((r) => `<button class="btn btn-sm ${ui.study.dictRate===r?'btn-primary':''}" data-dict-rate="${r}">${r}x</button>`).join('')}</div>
-            <div style="max-width:560px;margin:16px auto 0;">
-              <textarea class="textarea" id="dict-inp" rows="3" placeholder="在这里输入你听到的句子…" autocomplete="off" style="font-size:1.02rem;"></textarea>
-              <div class="de-char-bar" style="justify-content:center;margin-top:8px;"><span class="muted" style="font-size:0.75rem;">德语字符</span>${['ä','ö','ü','ß','Ä','Ö','Ü'].map((ch) => `<button type="button" class="de-char-btn" data-insert-char="${ch}">${ch}</button>`).join('')}</div>
-              <button class="btn btn-primary" id="btn-dict-chk" style="margin-top:12px;">校验答案</button>
-              <div id="dict-res" style="margin-top:14px;text-align:left;"></div>
-            </div>
-          </div>`;
+        bodyHtml = `<div style="text-align:center;padding:14px 0;"><span class="badge badge-level">🎧 听写 ${ui.study.index+1}/${total}</span>
+          <div class="muted" style="font-size:.8rem;margin:8px 0;">来源：${esc(cur.src||'')} · 先听，再打字输入你听到的德语</div>
+          <button class="btn btn-primary" id="btn-dict-play" style="font-size:1.05rem;padding:12px 28px;">🔊 播放 / 重听</button>
+          <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;align-items:center;"><span class="muted" style="font-size:.8rem;">倍速</span>${[0.2,0.5,0.7,0.8,1].map((r)=>`<button class="btn btn-sm ${ui.study.dictRate===r?'btn-primary':''}" data-dict-rate="${r}">${r}x</button>`).join('')}</div>
+          <div style="max-width:560px;margin:16px auto 0;"><textarea class="textarea" id="dict-inp" rows="3" placeholder="在这里输入你听到的句子…" autocomplete="off" style="font-size:1.02rem;"></textarea>
+          <div class="de-char-bar" style="justify-content:center;margin-top:8px;"><span class="muted" style="font-size:.75rem;">德语字符</span>${['ä','ö','ü','ß','Ä','Ö','Ü'].map((ch)=>`<button type="button" class="de-char-btn" data-insert-char="${ch}">${ch}</button>`).join('')}</div>
+          <button class="btn btn-primary" id="btn-dict-chk" style="margin-top:12px;">校验答案</button><div id="dict-res" style="margin-top:14px;text-align:left;"></div></div></div>`;
         footerHtml = `<div style="display:flex;justify-content:space-between;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" id="btn-st-next">下一句 →</button></div>`;
       } else if (cur.type === 'spell') {
-        const v = cur.item;
-        const mc = splitMeaningCore(v.meaning);
-        bodyHtml = `
-          <div style="text-align:center;padding:18px 0;">
-            <span class="badge badge-level">${esc(v.level)} · #${v.freq} · ${ui.study.index+1}/${total}</span>
-            <h2 style="font-family:var(--font-serif);font-size:1.5rem;margin:12px 0 4px;">${esc(mc.core)}</h2>
-            ${mc.rest ? `<div class="muted" style="font-size:1rem;margin-bottom:8px;">${esc(mc.rest)}</div>` : ''}
-            <div style="max-width:360px;margin:0 auto;display:flex;gap:8px;">
-              <input class="input" id="spell-inp" placeholder="输入德语拼写，回车校验…" autocomplete="off" />
-              <button class="btn btn-primary" id="btn-spell-chk">校验</button>
-            </div>
-            <div class="de-char-bar" style="max-width:360px;margin:10px auto 0;justify-content:center;"><span class="muted" style="font-size:0.75rem;">德语字符</span>${['ä','ö','ü','ß','Ä','Ö','Ü','ẞ'].map((ch) => `<button type="button" class="de-char-btn" data-insert-char="${ch}">${ch}</button>`).join('')}</div>
-            <div id="spell-res" style="margin-top:12px;font-weight:700;"></div>
-          </div>`;
-        footerHtml = `<div style="display:flex;justify-content:space-between;gap:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button><button class="btn btn-sm" data-speak="${esc(v.word)}">🔊 听发音</button><button class="btn btn-primary" id="btn-st-next">下一词 →</button></div>`;
-      } else {
-        const isV = cur.type === 'vocab', it = cur.item;
+        const v=cur.item, mc=splitMeaningCore(v.meaning), audio=cur.sub==='audio2de';
+        bodyHtml = `<div style="text-align:center;padding:18px 0;"><div class="badge-row" style="justify-content:center;"><span class="badge badge-level">${esc(v.level)} · #${v.freq} · ${ui.study.index+1}/${total}</span>${sourceBadge}</div>
+          ${audio?`<h2 style="font-family:var(--font-serif);font-size:1.5rem;margin:14px 0 4px;">🎧 听音拼写</h2><p class="muted">只听发音，扣字母手打德语</p><button class="btn" id="btn-spell-replay">🔊 重播发音</button>`:`<h2 style="font-family:var(--font-serif);font-size:1.5rem;margin:12px 0 4px;">${esc(mc.core)}</h2>${mc.rest?`<div class="muted" style="font-size:1rem;margin-bottom:8px;">${esc(mc.rest)}</div>`:''}`}
+          <div style="max-width:380px;margin:14px auto 0;display:flex;gap:8px;"><input class="input" id="spell-inp" placeholder="输入德语拼写，回车校验…" autocomplete="off" /><button class="btn btn-primary" id="btn-spell-chk">校验</button></div>
+          <div class="de-char-bar" style="max-width:380px;margin:10px auto 0;justify-content:center;"><span class="muted" style="font-size:.75rem;">德语字符</span>${['ä','ö','ü','ß','Ä','Ö','Ü','ẞ'].map((ch)=>`<button type="button" class="de-char-btn" data-insert-char="${ch}">${ch}</button>`).join('')}</div>
+          <div id="spell-res" class="study-answer" style="margin-top:12px;font-weight:700;"></div></div>`;
+        footerHtml = `<div style="display:flex;justify-content:space-between;gap:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" id="btn-st-next">下一词 →</button></div>`;
+      } else if (cur.type === 'chunk') {
+        const it=cur.item,f=it.fields||{},ex=f.examples?.[0];
+        const cat=(it.tags||[]).find((t)=>String(t).startsWith('cat:'))?.slice(4)||'语块';
+        const intent=f.patternZh||it.title;
         if (!ui.study.revealed) {
-          bodyHtml = `<div style="text-align:center;padding:28px 10px;"><span class="badge badge-level">${esc(it.level || 'A1')} · ${ui.study.index + 1}/${total}</span><h2 style="font-family:var(--font-serif);font-size:1.6rem;margin:14px 0 8px;">${esc(isV ? (it.article ? `${it.article} ${it.word}` : it.word) : it.title)}</h2><p class="muted">先回想底层规律或释义，再按 Space 或点击翻面</p></div>`;
-          footerHtml = `<div style="display:flex;gap:8px;"><button class="btn" id="btn-st-stop">结束</button><button class="btn btn-primary" style="flex:1;" id="btn-st-reveal">显示答案 (Space)</button></div>`;
+          bodyHtml = `<div style="text-align:center;padding:24px 10px;"><div class="badge-row" style="justify-content:center;"><span class="badge badge-level">🧱 语块骨架 · ${esc(it.level||'B1')} · ${ui.study.index+1}/${total}</span><span class="badge">${esc(cat)}</span></div>
+            <label style="display:inline-flex;gap:7px;align-items:center;margin:14px 0;cursor:pointer;"><input type="checkbox" id="chunk-blind-toggle" ${ui.study.chunkBlind?'checked':''} /> 🎧 盲听模式（只播音不看字）</label>
+            ${ui.study.chunkBlind?`<div style="font-size:2.4rem;margin:8px 0;">🎧</div><p class="muted">先听整句，再在脑中复述骨架与锁点</p><button class="btn" id="btn-chunk-replay">🔊 重播</button>`:`<h2 style="font-family:var(--font-serif);font-size:1.45rem;line-height:1.5;margin:10px 0 8px;">${esc(intent)}</h2><p class="muted">主动召回德语骨架：槽位可换，锁死点不能动</p>`}</div>`;
+          footerHtml = `<div style="display:flex;gap:8px;"><button class="btn" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" style="flex:1;" id="btn-st-reveal">显示骨架 (Space)</button></div>`;
         } else {
-          const prev = [1, 2, 3, 4].map((r) => FSRS.fmt(FSRS.schedule(it.srs, r, state.settings.requestRetention).intervalDays));
-          const vocabEx = isV ? splitExample(it.example || '') : { de: '', zh: '' };
-          bodyHtml = isV
-            ? `<div style="text-align:center;padding:12px 0;"><h2 style="font-family:var(--font-serif);margin:0 0 8px;">${colorizeGenderHtml(esc(it.article ? `${it.article} ${it.word}` : it.word))}</h2><div style="font-size:1.18rem;font-weight:700;color:var(--accent);margin-bottom:8px;">${esc(it.meaning)}</div><button class="btn btn-sm" data-speak="${esc(it.word)}" title="朗读单词">🔊 朗读单词</button>${it.example ? `<div class="example-item" style="text-align:left;margin-top:12px;"><div style="flex:1;"><div class="example-de">${esc(vocabEx.de || it.example)}</div>${vocabEx.zh ? `<div class="example-zh">${esc(vocabEx.zh)}</div>` : ''}</div>${vocabEx.de ? `<div class="ex-actions"><button class="speak-btn" data-speak="${esc(vocabEx.de)}" title="朗读例句" aria-label="朗读例句">🔊</button></div>` : ''}</div>` : ''}</div>`
-            : `<div><h3 style="font-family:var(--font-serif);margin:0 0 10px;">${esc(it.title)}</h3><div class="core-rule-card"><div class="core-rule-body">${renderSimpleMd(it.fields?.rule || '')}</div></div>${it.fields?.examples?.[0] ? `<div class="example-item"><div><div class="example-de">${esc(it.fields.examples[0].de)}</div><div class="example-zh">${esc(it.fields.examples[0].zh)}</div></div><div class="ex-actions">${copyBtnHtml(it.fields.examples[0].de)}<button class="speak-btn" data-speak="${esc(it.fields.examples[0].de)}">🔊</button></div></div>` : ''}</div>`;
-          footerHtml = `
-            <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button></div>
-            <div class="flashcard-actions">
-              <button class="fsrs-rate-btn r1" data-rate="1"><span>1 忘了</span><small>${prev[0]}</small></button>
-              <button class="fsrs-rate-btn r2" data-rate="2"><span>2 模糊</span><small>${prev[1]}</small></button>
-              <button class="fsrs-rate-btn r3" data-rate="3"><span>3 记得</span><small>${prev[2]}</small></button>
-              <button class="fsrs-rate-btn r4" data-rate="4"><span>4 秒懂</span><small>${prev[3]}</small></button>
-            </div>`;
+          const prev=[1,2,3,4].map((r)=>FSRS.fmt(FSRS.schedule(it.srs,r,state.settings.requestRetention).intervalDays));
+          const patHtml=esc(f.pattern||'').replace(/\{([^}]+)\}/g,'<span class="chunk-slot">{$1}</span>');
+          bodyHtml = `<div><div class="badge-row"><span class="badge badge-level">🧱 ${esc(cat)}</span><span class="badge">${ui.study.index+1}/${total}</span></div>
+            <div class="chunk-skel-block" style="margin-top:12px;"><div class="chunk-pattern-big">${patHtml}</div>${f.patternZh?`<div class="chunk-skel-zh">${esc(f.patternZh)}</div>`:''}${f.rule?`<div class="chunk-lock">🔒 锁点/核心规则：${renderInlineMd(f.rule,false)}</div>`:''}</div>
+            ${ex?`<div class="example-item"><div style="flex:1;"><div class="example-de">${esc(ex.de)}</div>${ex.zh?`<div class="example-zh">${esc(ex.zh)}</div>`:''}</div><div class="ex-actions">${copyBtnHtml(ex.de)}<button class="speak-btn" data-speak="${esc(ex.de)}" title="朗读例句">🔊</button></div></div>`:''}</div>`;
+          footerHtml = `<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button></div><div class="flashcard-actions">${[['1','忘了'],['2','模糊'],['3','记得'],['4','秒懂']].map(([r,lb],i)=>`<button class="fsrs-rate-btn r${r}" data-rate="${r}"><span>${r} ${lb}</span><small>${prev[i]}</small></button>`).join('')}</div>`;
+        }
+      } else {
+        const isV=cur.type==='vocab',it=cur.item;
+        if (!ui.study.revealed) {
+          bodyHtml=`<div style="text-align:center;padding:28px 10px;"><div class="badge-row" style="justify-content:center;"><span class="badge badge-level">${esc(it.level||'A1')} · ${ui.study.index+1}/${total}</span>${sourceBadge}</div><h2 style="font-family:var(--font-serif);font-size:1.6rem;margin:14px 0 8px;">${esc(isV?(it.article?`${it.article} ${it.word}`:it.word):it.title)}</h2><p class="muted">先回想底层规律或释义，再按 Space 或点击翻面</p></div>`;
+          footerHtml=`<div style="display:flex;gap:8px;"><button class="btn" id="btn-st-stop">结束本轮</button><button class="btn btn-primary" style="flex:1;" id="btn-st-reveal">显示答案 (Space)</button></div>`;
+        } else {
+          const prev=[1,2,3,4].map((r)=>FSRS.fmt(FSRS.schedule(it.srs,r,state.settings.requestRetention).intervalDays));
+          const vocabEx=isV?splitExample(it.example||''):{de:'',zh:''};
+          bodyHtml=isV?`<div style="text-align:center;padding:12px 0;"><h2 style="font-family:var(--font-serif);margin:0 0 8px;">${colorizeGenderHtml(esc(it.article?`${it.article} ${it.word}`:it.word))}</h2><div style="font-size:1.18rem;font-weight:700;color:var(--accent);margin-bottom:8px;">${esc(it.meaning)}</div><button class="btn btn-sm" data-speak="${esc(it.word)}" title="朗读单词">🔊 朗读单词</button>${it.example?`<div class="example-item" style="text-align:left;margin-top:12px;"><div style="flex:1;"><div class="example-de">${esc(vocabEx.de||it.example)}</div>${vocabEx.zh?`<div class="example-zh">${esc(vocabEx.zh)}</div>`:''}</div>${vocabEx.de?`<div class="ex-actions"><button class="speak-btn" data-speak="${esc(vocabEx.de)}" title="朗读例句" aria-label="朗读例句">🔊</button></div>`:''}</div>`:''}</div>`
+          :`<div><h3 style="font-family:var(--font-serif);margin:0 0 10px;">${esc(it.title)}</h3><div class="core-rule-card"><div class="core-rule-body">${renderSimpleMd(it.fields?.rule||'')}</div></div>${it.fields?.examples?.[0]?`<div class="example-item"><div><div class="example-de">${esc(it.fields.examples[0].de)}</div><div class="example-zh">${esc(it.fields.examples[0].zh)}</div></div><div class="ex-actions">${copyBtnHtml(it.fields.examples[0].de)}<button class="speak-btn" data-speak="${esc(it.fields.examples[0].de)}">🔊</button></div></div>`:''}</div>`;
+          footerHtml=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button class="btn btn-sm" id="btn-st-stop">结束本轮</button></div><div class="flashcard-actions">${[['1','忘了'],['2','模糊'],['3','记得'],['4','秒懂']].map(([r,lb],i)=>`<button class="fsrs-rate-btn r${r}" data-rate="${r}"><span>${r} ${lb}</span><small>${prev[i]}</small></button>`).join('')}</div>`;
         }
       }
-      return `<div class="study-stage${cur?.type === 'spell' ? ' study-stage-spell' : ''}"><div class="study-stage-body">${bodyHtml}</div><div class="study-stage-footer">${footerHtml}</div></div>`;
+      return `<div class="study-stage${cur?.type==='spell'?' study-stage-spell':''}"><div class="study-stage-body">${bodyHtml}</div><div class="study-stage-footer">${footerHtml}</div></div>`;
     }
 
     function renderSettingsView() {
@@ -3665,7 +3743,7 @@
     }
 
     function renderBottomBar() {
-      const tabs = ['home', 'vault', 'chunks', 'study', 'settings'].map((id) => ({
+      const tabs = ['home', 'chunks', 'vault', 'study', 'settings'].map((id) => ({
         id, ico: (state.navConfig[id] || DEFAULT_NAV_CONFIG[id]).icon, lb: (state.navConfig[id] || DEFAULT_NAV_CONFIG[id]).short
       }));
       return `<nav class="bottom-bar"><div class="bottom-bar-inner">${tabs.map((t) => `<button class="nav-tab ${ui.view===t.id?'active':''}" data-nav="${t.id}"><span class="nav-ico">${t.ico}</span><span>${t.lb}</span></button>`).join('')}</div></nav>`;
@@ -3691,61 +3769,125 @@
     let __restoringNav = false;
     let __suppressNavPush = false;
     let __navDepth = 0;
+    let __navDir = 'tab';
+    let __navStack = [];
+    let __navIndex = 0;
+    let __pendingNavTarget = null;
+    let __pendingStudyEnd = false;
     let __modalHistory = false;
     let __suppressModalPop = false;
+    const MAIN_TABS = ['home','chunks','vault','study','settings'];
     function navState() {
-      return { view: ui.view, cellId: ui.currentCellId, entryId: ui.currentEntryId, q: ui.searchQuery, lv: ui.searchLevel, depth: __navDepth };
+      return { view: ui.view, cellId: ui.currentCellId, entryId: ui.currentEntryId, q: ui.searchQuery, lv: ui.searchLevel,
+        studyTab: ui.study.tab, studyActive: !!ui.study.active, studyMode: ui.study.mode, depth: __navIndex, __idx: __navIndex };
     }
-    function navKeyOf(s) {
-      return [s.view, s.cellId || '', s.entryId || '', s.q || '', s.lv || ''].join('|');
+    function navKeyOf(st) {
+      return [st.view, st.cellId || '', st.entryId || '', st.q || '', st.lv || '', st.studyActive ? 'study-active:' + (st.studyMode || '') : ''].join('|');
     }
     function replaceNavState() {
       if (__navKey === null) return;
-      try { history.replaceState(navState(), ''); } catch {}
+      const st = navState(); __navStack[__navIndex] = st; __navKey = navKeyOf(st);
+      try { history.replaceState(st, ''); } catch {}
     }
     function syncNavHistory() {
-      const key = navKeyOf(navState());
-      if (__restoringNav) { __restoringNav = false; __navKey = key; return; }
-      if (__suppressNavPush) { __suppressNavPush = false; __navKey = key; return; }
+      const st = navState(), key = navKeyOf(st);
+      if (__restoringNav) { __restoringNav = false; __navStack[__navIndex] = st; __navKey = key; return; }
+      if (__suppressNavPush) { __suppressNavPush = false; __navStack[__navIndex] = st; __navKey = key; return; }
       if (__suppressModalPop) { __navKey = key; return; }
-      if (key === __navKey) return;
-      const first = (__navKey === null);
+      if (__navKey === null) {
+        __navIndex = 0; __navDepth = 0; __navStack = [{ ...st, depth:0, __idx:0 }]; __navKey = key;
+        try { history.replaceState(__navStack[0], ''); } catch {}
+        return;
+      }
+      if (key === __navKey) { __navStack[__navIndex] = st; return; }
+      // A→B→A 关联循环折叠：回到栈中已有同页，不再叠一层
+      if (__navDir === 'push') {
+        const pos = __navStack.slice(0, __navIndex).findIndex((x) => navKeyOf(x) === key);
+        if (pos >= 0) {
+          __pendingNavTarget = null; __navDir = 'pop';
+          try { history.go(-(__navIndex - pos)); return; } catch {}
+        }
+      }
+      if (__navDir === 'tab') {
+        // 平级切换不叠栈：首页为哨兵根，非首页 Tab 固定占根上一层，互切只 replace，
+        // 这样非首页顶层系统返回一次直达首页，首页顶层返回交系统退出。
+        if (st.view === 'home') {
+          if (__navIndex > 0) { __pendingNavTarget = 'home'; try { history.go(-__navIndex); return; } catch {} }
+          __navStack = [{ ...st, depth:0, __idx:0 }]; __navIndex = 0;
+        } else if (__navIndex === 0) {
+          __navStack = [__navStack[0], { ...st, depth:1, __idx:1 }]; __navIndex = 1;
+          __navKey = key; __navDepth = 1;
+          try { history.pushState(__navStack[1], ''); } catch {}
+          return;
+        } else {
+          __navIndex = 1; __navStack = [__navStack[0], { ...st, depth:1, __idx:1 }];
+        }
+        __navDepth = __navIndex; __navKey = key;
+        try { history.replaceState(__navStack[__navIndex], ''); } catch {}
+        return;
+      }
+      if (__navDir === 'pop') { replaceNavState(); return; }
+      // push：仅下钻入栈，最大 15 层，超限替换栈顶防套娃
+      if (__navIndex >= 15) {
+        __navStack[__navIndex] = { ...st, depth:__navIndex, __idx:__navIndex }; __navKey = key;
+        try { history.replaceState(__navStack[__navIndex], ''); } catch {}
+        return;
+      }
+      __navIndex++; __navDepth = __navIndex;
+      __navStack = __navStack.slice(0, __navIndex);
+      __navStack[__navIndex] = { ...st, depth:__navIndex, __idx:__navIndex };
       __navKey = key;
-      try {
-        if (first) { history.replaceState(navState(), ''); }
-        else { __navDepth++; history.pushState(navState(), ''); }
-      } catch {}
+      try { history.pushState(__navStack[__navIndex], ''); } catch {}
+    }
+    function navigateTab(target) {
+      ui.drawerOpen = false; ui.readerFullscreen = false;
+      const rootIndex = target === 'home' ? 0 : 1;
+      const atRoot = __navIndex <= rootIndex && MAIN_TABS.includes(ui.view) && !ui.study.active;
+      if (ui.view === target && !atRoot) {
+        // 一键回顶：清子深度回到该板块顶层
+        __pendingNavTarget = target; __navDir = 'pop';
+        try { history.go(-(__navIndex - rootIndex)); return; } catch {}
+      }
+      if (__navIndex > rootIndex) {
+        __pendingNavTarget = target; __navDir = 'tab';
+        try { history.go(-(__navIndex - rootIndex)); return; } catch {}
+      }
+      ui.view = target;
+      if (target !== 'study') ui.study.active = false;
+      if (target === 'vault') filterVault();
+      __navDir = 'tab';
+      render();
     }
     function applyNavState(st) {
-      const s = st || {};
-      let view = s.view || 'home';
-      let cellId = s.cellId || null;
-      let entryId = s.entryId || null;
+      const src = st || {};
+      let view = src.view || 'home', cellId = src.cellId || null, entryId = src.entryId || null;
       if (cellId && !getCell(cellId)) { cellId = null; entryId = null; view = 'home'; }
-      if (entryId && !getEntry(entryId)) {
-        entryId = null;
-        if (view === 'entry') view = cellId ? 'cell' : 'home';
-      }
+      if (entryId && !getEntry(entryId)) { entryId = null; if (view === 'entry') view = cellId ? 'cell' : 'home'; }
       if (view === 'entry' && !entryId) view = cellId ? 'cell' : 'home';
       if (view === 'cell' && !cellId) view = 'home';
-      ui.view = view;
-      ui.currentCellId = cellId;
-      ui.currentEntryId = entryId;
-      ui.searchQuery = s.q || '';
-      ui.searchLevel = s.lv || '';
-      ui.listPage = 1;
-      ui.drawerOpen = false;
-      ui.readerFullscreen = false;
+      ui.view = view; ui.currentCellId = cellId; ui.currentEntryId = entryId;
+      ui.searchQuery = src.q || ''; ui.searchLevel = src.lv || '';
+      if (src.studyTab) ui.study.tab = src.studyTab;
+      ui.study.active = !!src.studyActive && ui.study.queue.length > 0 && ui.study.index < ui.study.queue.length;
+      ui.listPage = 1; ui.drawerOpen = false; ui.readerFullscreen = false;
     }
     window.addEventListener('popstate', (e) => {
       if (__suppressModalPop) { __suppressModalPop = false; return; }
-      if (__modalHistory) {
-        __modalHistory = false;
-        document.getElementById('modal-root').innerHTML = '';
+      if (__modalHistory) { __modalHistory = false; document.getElementById('modal-root').innerHTML = ''; return; }
+      if (!e.state) return;
+      __navDir = 'pop';
+      __navIndex = (typeof e.state.__idx === 'number') ? e.state.__idx : ((typeof e.state.depth === 'number') ? e.state.depth : 0);
+      __navDepth = __navIndex;
+      __navStack = __navStack.slice(0, __navIndex + 1);
+      if (__pendingNavTarget) {
+        const target = __pendingNavTarget; __pendingNavTarget = null;
+        ui.view = target; ui.currentCellId = null; ui.currentEntryId = null; ui.study.active = false;
+        if (target === 'vault') filterVault();
+        __navDir = 'tab'; __restoringNav = false;
+        render();
         return;
       }
-      if (!e.state) return;
-      __navDepth = (typeof e.state.depth === 'number') ? e.state.depth : 0;
+      if (__pendingStudyEnd) { __pendingStudyEnd = false; ui.study.active = false; }
       __restoringNav = true;
       applyNavState(e.state);
       render();
@@ -3754,6 +3896,7 @@
 
     const __scrollPos = {};
     let __lastScrollKey = null;
+    let __lastViewKey = null;
     function __scrollKey() { return [ui.view, ui.currentCellId || '', ui.view === 'entry' ? (ui.currentEntryId || '') : '', ui.view === 'search' ? (ui.searchQuery || '') : ''].join('|'); }
     function render() {
       const __pm = document.getElementById('pane-main');
@@ -3769,6 +3912,9 @@
       else if (ui.view === 'study') mainHtml = renderStudyView();
       else if (ui.view === 'settings') mainHtml = renderSettingsView();
 
+      const __viewKey = ui.view + ':' + (ui.currentCellId || '') + ':' + (ui.currentEntryId || '') + ':' + (ui.study.tab || '') + ':' + (ui.study.active ? '1' : '0');
+      const __animClass = (__lastViewKey !== null && __viewKey !== __lastViewKey) ? ('anim-' + (__navDir || 'tab')) : '';
+      __lastViewKey = __viewKey;
       const wsClasses = ['workspace', splitMode ? 'split-mode' : '', ui.sidebarCollapsed ? 'sidebar-collapsed' : '', (ui.readerFullscreen && splitMode) ? 'reader-fullscreen' : ''].filter(Boolean).join(' ');
 
       document.getElementById('app').innerHTML = `
@@ -3776,7 +3922,7 @@
         <div class="drawer-backdrop ${ui.drawerOpen ? 'open' : ''}" id="drawer-backdrop"></div>
         <div class="${wsClasses}">
           ${renderSidebarHtml()}
-          <main class="pane-main" id="pane-main" ${ui.view === 'vault' ? 'style="padding-bottom:14px;overflow:hidden;"' : ''}>${mainHtml}</main>
+          <main class="pane-main ${__animClass}" id="pane-main" ${ui.view === 'vault' ? 'style="padding-bottom:14px;overflow:hidden;"' : ''}>${mainHtml}</main>
           ${splitMode ? `<section class="pane-detail"><div class="pane-detail-toolbar"><span class="muted">${esc(getEntry(ui.currentEntryId)?.title || '详情阅读区')}</span><button class="mini-btn ${ui.readerFullscreen?'active':''}" id="btn-pane-full">${ui.readerFullscreen ? '退出沉浸全屏' : '⤢ 沉浸全屏'}</button></div><div class="pane-detail-scroll">${renderEntryDetail(getEntry(ui.currentEntryId))}</div></section>` : ''}
         </div>
         ${renderBottomBar()}`;
@@ -3967,7 +4113,7 @@
       ui.currentCellId = ent.cellId;
       ui.drawerOpen = false;
       ui.view = isSplitCapable() ? (ui.view === 'search' ? 'search' : 'cell') : 'entry';
-      render();
+      __navDir = 'push'; render();
     }
 
     function bindEvents() {
@@ -3976,15 +4122,16 @@
       // 顶栏与侧栏
       app.querySelector('#btn-toggle-sidebar')?.addEventListener('click', () => { if (window.innerWidth < 1280) ui.drawerOpen = !ui.drawerOpen; else ui.sidebarCollapsed = !ui.sidebarCollapsed; render(); });
       app.querySelector('#drawer-backdrop')?.addEventListener('click', () => { ui.drawerOpen = false; render(); });
-      app.querySelector('#btn-top-back')?.addEventListener('click', () => { history.back(); });
+      app.querySelector('#btn-top-back')?.addEventListener('click', () => { __navDir='pop'; history.back(); });
+      app.querySelector('#btn-entry-back')?.addEventListener('click', () => { __navDir='pop'; history.back(); });
       app.querySelector('#btn-edit-banner')?.addEventListener('click', openHeaderBannerModal);
-      app.querySelector('#btn-top-search')?.addEventListener('click', () => { ui.view = 'search'; ui.drawerOpen = false; render(); document.getElementById('search-input')?.focus(); });
-      app.querySelector('#btn-top-vault')?.addEventListener('click', () => { ui.view = 'vault'; ui.drawerOpen = false; filterVault(); render(); });
+      app.querySelector('#btn-top-search')?.addEventListener('click', () => { ui.view = 'search'; ui.drawerOpen = false; __navDir='push'; render(); document.getElementById('search-input')?.focus(); });
+      app.querySelector('#btn-top-vault')?.addEventListener('click', () => navigateTab('vault'));
       app.querySelector('#btn-top-fullscreen')?.addEventListener('click', () => { ui.readerFullscreen = !ui.readerFullscreen; render(); });
       app.querySelector('#btn-pane-full')?.addEventListener('click', () => { ui.readerFullscreen = !ui.readerFullscreen; render(); });
       app.querySelector('#btn-top-sync')?.addEventListener('click', openGitHubSyncModal);
       app.querySelector('#btn-top-hts')?.addEventListener('click', openHowToSayModal);
-      app.querySelector('#btn-top-settings')?.addEventListener('click', () => { ui.view = 'settings'; ui.drawerOpen = false; render(); });
+      app.querySelector('#btn-top-settings')?.addEventListener('click', () => navigateTab('settings'));
       app.querySelector('#btn-cycle-theme')?.addEventListener('click', async () => { const ord = ['light','paper','dark','system']; state.settings.theme = ord[(ord.indexOf(state.settings.theme) + 1) % 4]; await saveSettings(); render(); });
       app.querySelector('#btn-toggle-diy')?.addEventListener('click', () => { ui.editMode = !ui.editMode; render(); });
       app.querySelector('#btn-diy-exit')?.addEventListener('click', () => { ui.editMode = false; render(); });
@@ -3999,15 +4146,8 @@
       // 导航项 & 格子树
       app.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
         const target = b.dataset.nav;
-        ui.drawerOpen = false; ui.readerFullscreen = false;
-        if (target === 'home' && __navDepth > 0) {
-          const back = __navDepth;
-          try { history.go(-back); } catch { ui.view = 'home'; render(); }
-          return;
-        }
-        ui.view = target;
-        if (ui.view === 'vault') filterVault();
-        render();
+        if (MAIN_TABS.includes(target)) navigateTab(target);
+        else { ui.view = target; ui.drawerOpen = false; __navDir = 'push'; render(); }
       }));
       app.querySelectorAll('[data-chunk-cat]').forEach((b) => b.addEventListener('click', () => { ui.chunkCatOpen = ui.chunkCatOpen === b.dataset.chunkCat ? '' : b.dataset.chunkCat; render(); }));
       const chunkSearch = app.querySelector('#chunk-search');
@@ -4018,7 +4158,7 @@
         ui.currentCellId = b.dataset.openCell; ui.view = 'cell'; ui.listPage = 1; ui.drawerOpen = false;
         const first = state.entries.find((e) => getDescendantCellIds(ui.currentCellId).includes(e.cellId));
         if (isSplitCapable() && first) ui.currentEntryId = first.id;
-        render();
+        __navDir = 'push'; render();
       }));
       app.querySelectorAll('[data-open-entry]').forEach((b) => b.addEventListener('click', () => openEntry(b.dataset.openEntry)));
       app.querySelectorAll('[data-speak]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); Speech.speak(b.dataset.speak); }));
@@ -4032,7 +4172,7 @@
       app.querySelector('#btn-cell-new')?.addEventListener('click', () => openEntryEditorModal(null, ui.currentCellId));
       app.querySelector('#btn-toggle-dash')?.addEventListener('click', () => { ui.dashboardOpen = !ui.dashboardOpen; render(); });
       app.querySelector('#btn-toggle-focus')?.addEventListener('click', () => { ui.focusOpen = !ui.focusOpen; render(); });
-      app.querySelectorAll('[data-dash-lv]').forEach((b) => b.addEventListener('click', () => { ui.searchLevel = b.dataset.dashLv; ui.searchQuery = ''; ui.view = 'search'; render(); }));
+      app.querySelectorAll('[data-dash-lv]').forEach((b) => b.addEventListener('click', () => { ui.searchLevel = b.dataset.dashLv; ui.searchQuery = ''; ui.view = 'search'; __navDir='push'; render(); }));
       app.querySelectorAll('[data-foc-tab]').forEach((b) => b.addEventListener('click', () => { ui.focusActiveGroup = b.dataset.focTab; render(); }));
       app.querySelectorAll('[data-foc-edit]').forEach((b) => b.addEventListener('click', () => openFocusItemEditModal(b.dataset.focEdit)));
       app.querySelectorAll('[data-foc-rm]').forEach((b) => b.addEventListener('click', () => { state.focusArea.items = state.focusArea.items.filter((x) => x.id !== b.dataset.focRm); saveFocus(); showToast('已移出攻坚区'); render(); }));
@@ -4077,15 +4217,15 @@
       app.querySelectorAll('[data-stuck-id]').forEach((el) => el.addEventListener('click', () => {
         const sn = state.stuckNav.find((x) => x.id === el.dataset.stuckId);
         if (!sn) return;
-        if (sn.targetType === 'search') { ui.searchQuery = sn.targetValue; ui.view = 'search'; render(); }
-        else { ui.currentCellId = sn.targetValue; ui.view = 'cell'; render(); }
+        if (sn.targetType === 'search') { ui.searchQuery = sn.targetValue; ui.view = 'search'; __navDir='push'; render(); }
+        else { ui.currentCellId = sn.targetValue; ui.view = 'cell'; __navDir='push'; render(); }
       }));
       app.querySelectorAll('[data-stuck-edit]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const it = state.stuckNav.find((x) => x.id === b.dataset.stuckEdit); if (it) openStuckNavModal(it); }));
       app.querySelectorAll('[data-cshort-tp]').forEach((b) => b.addEventListener('click', () => {
         const tp = b.dataset.cshortTp, val = b.dataset.cshortVal;
-        if (tp === 'search') { ui.searchQuery = val; ui.view = 'search'; render(); }
-        else if (tp === 'cell') { ui.currentCellId = val; ui.view = 'cell'; render(); }
-        else if (tp === 'view') { ui.view = val; if (val === 'vault') filterVault(); render(); }
+        if (tp === 'search') { ui.searchQuery = val; ui.view = 'search'; __navDir='push'; render(); }
+        else if (tp === 'cell') { ui.currentCellId = val; ui.view = 'cell'; __navDir='push'; render(); }
+        else if (tp === 'view') { if (MAIN_TABS.includes(val)) navigateTab(val); else { ui.view = val; __navDir='push'; render(); } }
       }));
 
       // 百科搜索（IME 组合保护 + 局部刷新，彻底杜绝跳光标与断词）
@@ -4233,65 +4373,49 @@
       app.querySelector('#vault-pos')?.addEventListener('change', (e) => { ui.vaultFilter.pos = e.target.value; filterVault(); refreshVaultResults(); });
       app.querySelector('#vault-freq')?.addEventListener('change', (e) => { ui.vaultFilter.freq = e.target.value; filterVault(); refreshVaultResults(); });
       app.querySelector('#btn-v-add')?.addEventListener('click', () => openVocabModal(null));
-      app.querySelector('#btn-v-fsrs')?.addEventListener('click', () => startStudySession('fsrs_vocab', 20));
-      app.querySelector('#btn-v-art')?.addEventListener('click', () => startStudySession('drill_article', 20));
-      app.querySelector('#btn-v-spell')?.addEventListener('click', () => startStudySession('drill_spell', 20));
+      app.querySelector('#btn-v-star-only')?.addEventListener('click', () => { ui.vaultFilter.starredOnly = !ui.vaultFilter.starredOnly; filterVault(); render(); });
+      app.querySelector('#btn-v-fsrs')?.addEventListener('click', () => { ui.study.tab='memory'; startStudySession('fsrs_vocab'); });
+      app.querySelector('#btn-v-art')?.addEventListener('click', () => { ui.study.tab='quiz'; startStudySession('drill_article'); });
+      app.querySelector('#btn-v-spell')?.addEventListener('click', () => { ui.study.tab='quiz'; startStudySession('vocab_drill'); });
       app.querySelector('#btn-v-imp')?.addEventListener('click', openImportModal);
       app.querySelector('#btn-vault-fs')?.addEventListener('click', () => { ui.vaultFullscreen = !ui.vaultFullscreen; render(); });
       if (ui.view === 'vault') refreshVaultResults();
 
-      // 刷题 & FSRS 事件
-      app.querySelector('#btn-st-casual10')?.addEventListener('click', () => startStudySession('quiz_dual', 10));
-      app.querySelector('#btn-st-casual20')?.addEventListener('click', () => startStudySession('quiz_dual', 20));
-      app.querySelector('#btn-st-fsrs-v')?.addEventListener('click', () => startStudySession('fsrs_vocab', 20));
-      app.querySelector('#btn-st-art')?.addEventListener('click', () => startStudySession('drill_article', 20));
-      app.querySelector('#st-mode')?.addEventListener('change', (e) => { ui.study.mode = e.target.value; });
-      app.querySelector('#st-lv')?.addEventListener('change', (e) => { ui.study.level = e.target.value; });
-      app.querySelector('#btn-st-go')?.addEventListener('click', () => startStudySession());
-      app.querySelector('#btn-st-dict')?.addEventListener('click', () => startStudySession('dictation', 10));
-      app.querySelector('#btn-st-spell')?.addEventListener('click', () => startStudySession('drill_spell', 20));
-      app.querySelector('#btn-dict-src-random')?.addEventListener('click', () => { ui.study.dictSource = 'random'; render(); });
-      app.querySelector('#btn-dict-src-import')?.addEventListener('click', () => { ui.study.dictSource = 'import'; render(); });
-      app.querySelector('#btn-dict-import')?.addEventListener('click', () => {
-        const box = document.getElementById('dict-import-box');
-        if (!box) return;
-        let arts = [];
-        try { arts = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
-        box.innerHTML = `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;">
-          <strong>📥 导入听写文章</strong>
-          <input class="input" id="dict-imp-name" placeholder="文章名称（如：SharpLingo 模块5 文章1）" />
-          <textarea class="textarea" id="dict-imp-text" rows="6" placeholder="把德语文章粘贴到这里，自动按句拆分…"></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" id="btn-dict-imp-save">保存导入</button>
-            <label class="btn btn-sm" style="cursor:pointer;">📄 选择 .txt 文件<input type="file" id="dict-imp-file" accept=".txt,text/plain" style="display:none;" /></label>
-          </div>
-          ${arts.length ? `<div class="muted" style="font-size:0.85rem;">已导入 ${arts.length} 篇：${arts.map((a, i) => `${esc(a.name)}（${a.sentences.length}句）<button class="mini-btn" data-dict-del="${i}">删除</button>`).join(' · ')}</div>` : '<div class="muted" style="font-size:0.85rem;">还没有导入的文章</div>'}
-        </div>`;
-        const saveImp = (name, text) => {
-          const sentences = splitDictSentences(text).filter((x) => x.length > 8);
-          if (!sentences.length) { showToast('没拆出句子，检查一下文本'); return; }
-          let list = [];
-          try { list = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
-          list.push({ name: name || '未命名文章', sentences });
-          localStorage.setItem('dictImports', JSON.stringify(list));
-          ui.study.dictSource = 'import';
-          showToast(`已导入 ${sentences.length} 句`);
-          render();
-        };
-        box.querySelector('#btn-dict-imp-save')?.addEventListener('click', () => saveImp(document.getElementById('dict-imp-name')?.value.trim(), document.getElementById('dict-imp-text')?.value));
-        box.querySelector('#dict-imp-file')?.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          file.text().then((t) => saveImp(file.name.replace(/\.txt$/i, ''), t));
-        });
-        box.querySelectorAll('[data-dict-del]').forEach((b) => b.addEventListener('click', () => {
-          let list = [];
-          try { list = JSON.parse(localStorage.getItem('dictImports') || '[]'); } catch {}
-          list.splice(Number(b.dataset.dictDel), 1);
-          localStorage.setItem('dictImports', JSON.stringify(list));
-          render();
-        }));
-      });
+      // 训练中心事件：CEFR + 三分段 + 卡片点击即开刷（无限流）
+      app.querySelectorAll('[data-study-level]').forEach((b)=>b.addEventListener('click',()=>{ui.study.level=b.dataset.studyLevel;__navDir='tab';render();}));
+      app.querySelectorAll('[data-study-tab]').forEach((b)=>b.addEventListener('click',()=>{ui.study.tab=b.dataset.studyTab;__navDir='tab';render();}));
+      app.querySelectorAll('[data-vocab-sub]').forEach((b)=>b.addEventListener('click',(e)=>{e.stopPropagation();ui.study.vocabDrillSub=b.dataset.vocabSub;render();}));
+      app.querySelector('#chunk-blind-toggle')?.addEventListener('click',(e)=>e.stopPropagation());
+      app.querySelector('#chunk-blind-toggle')?.addEventListener('change',(e)=>{ui.study.chunkBlind=e.target.checked;if(ui.study.active)render();});
+      app.querySelectorAll('[data-start-mode]').forEach((b)=>b.addEventListener('click',(e)=>{
+        if (e.target.closest('[data-vocab-sub],#chunk-blind-toggle,label')) return;
+        startStudySession(b.dataset.startMode);
+      }));
+      app.querySelectorAll('[data-dict-source]').forEach((b)=>b.addEventListener('click',()=>{ui.study.dictSource=b.dataset.dictSource;render();}));
+      app.querySelectorAll('[data-dict-order]').forEach((b)=>b.addEventListener('click',()=>{ui.study.dictOrder=b.dataset.dictOrder;render();}));
+      app.querySelectorAll('[data-dict-import-pick]').forEach((b)=>b.addEventListener('change',()=>{ui.study.dictImportName=b.dataset.dictImportPick;render();}));
+      const saveDictImp = (name, text) => {
+        const sentences = splitDictSentences(text).filter((x)=>x.length>8);
+        if (!sentences.length) { showToast('没拆出句子，检查一下文本'); return; }
+        let list=[]; try{list=JSON.parse(localStorage.getItem('dictImports')||'[]');}catch{}
+        const finalName = name || '未命名文章';
+        const ex = list.findIndex((a)=>a.name===finalName);
+        if (ex>=0) list[ex]={name:finalName,sentences}; else list.push({name:finalName,sentences});
+        localStorage.setItem('dictImports',JSON.stringify(list));
+        ui.study.dictSource='import'; ui.study.dictImportName=finalName; ui.study.dictOrder='sequential';
+        showToast(`已导入 ${sentences.length} 句`); render();
+      };
+      app.querySelector('#btn-dict-imp-save')?.addEventListener('click',()=>saveDictImp(document.getElementById('dict-imp-name')?.value.trim(),document.getElementById('dict-imp-text')?.value));
+      app.querySelector('#dict-imp-file')?.addEventListener('change',(e)=>{const file=e.target.files?.[0];if(file)file.text().then((t)=>saveDictImp(file.name.replace(/\.txt$/i,''),t));});
+      app.querySelectorAll('[data-dict-del]').forEach((b)=>b.addEventListener('click',()=>{
+        let list=[];try{list=JSON.parse(localStorage.getItem('dictImports')||'[]');}catch{}
+        const removed=list.splice(Number(b.dataset.dictDel),1)[0];
+        localStorage.setItem('dictImports',JSON.stringify(list));
+        if (removed?.name===ui.study.dictImportName) ui.study.dictImportName=list[0]?.name||'';
+        render();
+      }));
+      app.querySelector('#btn-chunk-replay')?.addEventListener('click',()=>{const cur=ui.study.queue[ui.study.index];if(cur?.type==='chunk')Speech.speak(chunkSpeakText(cur.item));});
+      app.querySelector('#btn-spell-replay')?.addEventListener('click',()=>{const cur=ui.study.queue[ui.study.index];if(cur?.type==='spell')Speech.speak(cur.item.article?`${cur.item.article} ${cur.item.word}`:cur.item.word);});
       app.querySelector('#btn-dict-play')?.addEventListener('click', () => { const cur = ui.study.queue[ui.study.index]; if (cur?.type === 'dict') Speech.speak(cur.de, ui.study.dictRate); });
       app.querySelectorAll('[data-dict-rate]').forEach((b) => b.addEventListener('click', () => { ui.study.dictRate = Number(b.dataset.dictRate); render(); const cur = ui.study.queue[ui.study.index]; if (cur?.type === 'dict') Speech.speak(cur.de, ui.study.dictRate); }));
       app.querySelector('#btn-dict-chk')?.addEventListener('click', () => {
@@ -4311,21 +4435,25 @@
         const el = document.getElementById('dict-res');
         if (el) el.innerHTML = `<div style="font-weight:800;margin-bottom:6px;">${pct === 100 ? '✓ 完全正确！' : `听对 ${right}/${target.length} 词（${pct}%）`}</div><div style="font-family:var(--font-serif);font-size:1.05rem;line-height:1.7;">${esc(cur.de)}</div><div style="line-height:1.9;margin-top:4px;">${marked}</div>${cur.zh ? `<div class="muted" style="margin-top:6px;">${esc(cur.zh)}</div>` : ''}`;
       });
-      app.querySelector('#btn-st-stop')?.addEventListener('click', () => { ui.study.active = false; render(); });
+      app.querySelector('#btn-st-stop')?.addEventListener('click', () => endStudySession(false));
       app.querySelector('#btn-st-reveal')?.addEventListener('click', () => { ui.study.revealed = true; render(); });
       app.querySelectorAll('[data-q-opt]').forEach((b) => b.addEventListener('click', () => handleQuizAnswer(Number(b.dataset.qOpt))));
       app.querySelector('#btn-st-next')?.addEventListener('click', advanceStudyNext);
       app.querySelectorAll('[data-rate]').forEach((b) => b.addEventListener('click', () => handleFsrsRate(Number(b.dataset.rate))));
 
       const checkSpellNow = () => {
-        const cur = ui.study.queue[ui.study.index]?.item;
+        const item = ui.study.queue[ui.study.index];
+        const cur = item?.item;
         if (!cur) return;
         const val = document.getElementById('spell-inp')?.value.trim() || '';
         const ok = normDe(val) === normDe(cur.word) || normDe(val) === normDe(`${cur.article} ${cur.word}`);
+        const full = cur.article ? `${cur.article} ${cur.word}` : cur.word;
+        const pl = cur.pos === 'Nomen' ? derivePlural(cur.word, cur.meaning) : null;
+        const nounHtml = cur.pos === 'Nomen' ? `<div style="margin-top:6px;">${colorizeGenderHtml(esc(full))}${pl?.form ? ` · <span class="g-pl">die ${esc(pl.form)}</span>` : pl?.pattern ? ` · 复数 ${esc(pl.pattern)}` : ''}</div>` : '';
         const el = document.getElementById('spell-res');
-        if (el) el.innerHTML = ok ? `<span style="color:var(--success);">✓ 拼写正确：${esc(cur.article ? `${cur.article} ${cur.word}` : cur.word)}（再按回车切下一词）</span>` : `<span style="color:var(--danger);">✗ 正确答案：${esc(cur.article ? `${cur.article} ${cur.word}` : cur.word)}（再按回车切下一词）</span>`;
+        if (el) el.innerHTML = `${ok ? `<span style="color:var(--success);">✓ 拼写正确：${esc(full)}</span>` : `<span style="color:var(--danger);">✗ 正确答案：${esc(full)}</span>`}${nounHtml}<div class="muted" style="margin-top:4px;">${esc(cur.meaning)}（再按回车切下一词）</div>`;
         ui.study.spellChecked = true;
-        Speech.speak(cur.article ? `${cur.article} ${cur.word}` : cur.word);
+        Speech.speak(full);
       };
       app.querySelector('#btn-spell-chk')?.addEventListener('click', checkSpellNow);
       app.querySelector('#spell-inp')?.addEventListener('keydown', (e) => {
@@ -4388,7 +4516,7 @@
 
     // 全局与刷题/闪卡快捷键
     window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ui.view = 'search'; render(); document.getElementById('search-input')?.focus(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ui.view = 'search'; __navDir='push'; render(); document.getElementById('search-input')?.focus(); return; }
       if (e.key === 'Escape') {
         if (document.getElementById('modal-root').innerHTML) closeModal();
         else if (ui.quickBarOpen) { ui.quickBarOpen = false; renderQuickFab(); }
@@ -4404,12 +4532,12 @@
         if (cur) {
           if (e.code === 'Space') {
             e.preventDefault();
-            if ((cur.type === 'ency' || cur.type === 'vocab') && !ui.study.revealed) { ui.study.revealed = true; render(); return; }
+            if (['ency','vocab','chunk'].includes(cur.type) && !ui.study.revealed) { ui.study.revealed = true; render(); return; }
             if (cur.type === 'quiz' && ui.study.answered) { advanceStudyNext(); return; }
           }
           if (['1','2','3','4'].includes(e.key)) {
             const num = Number(e.key);
-            if ((cur.type === 'ency' || cur.type === 'vocab') && ui.study.revealed) { e.preventDefault(); handleFsrsRate(num); return; }
+            if (['ency','vocab','chunk'].includes(cur.type) && ui.study.revealed) { e.preventDefault(); handleFsrsRate(num); return; }
             if (cur.type === 'quiz' && !ui.study.answered && num <= cur.q.options.length) { e.preventDefault(); handleQuizAnswer(num - 1); return; }
           }
         }
@@ -4500,6 +4628,7 @@
         if (m.key === 'focusHistory' && Array.isArray(m.value)) state.focusHistory = m.value;
         if (m.key === 'homeModules' && Array.isArray(m.value) && m.value.length) state.homeModules = m.value;
         if (m.key === 'navConfig' && m.value) state.navConfig = { ...DEFAULT_NAV_CONFIG, ...m.value };
+        if (state.navConfig.study?.short === '刷题') state.navConfig.study = { ...state.navConfig.study, label: '训练中心', short: '训练' };
         if (m.key === 'stuckNav' && Array.isArray(m.value)) state.stuckNav = m.value;
         if (m.key === 'wrongQuizIds' && Array.isArray(m.value)) state.wrongQuizIds = new Set(m.value);
         if (m.key === 'collapsedFields' && m.value && typeof m.value === 'object') state.collapsedFields = m.value;
