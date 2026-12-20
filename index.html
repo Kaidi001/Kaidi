@@ -773,7 +773,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.2.3';
+    const APP_VERSION = '4.2.4';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -2883,6 +2883,23 @@
         document.documentElement.style.removeProperty('--accent-hover');
       }
     }
+
+    // v4.2.4：切后台回前台时重建 theme-color，强制安卓重刷状态栏同色。
+    function forceRefreshThemeColor() {
+      const t = document.documentElement.getAttribute('data-theme') || 'light';
+      const tc = { light: '#FFFDFA', paper: '#EDF3E6', dark: '#211E1A' }[t] || '#FFFDFA';
+      const oldMeta = document.querySelector('meta[name="theme-color"]');
+      if (oldMeta) oldMeta.remove();
+      const newMeta = document.createElement('meta');
+      newMeta.name = 'theme-color';
+      newMeta.content = tc;
+      document.head.appendChild(newMeta);
+      syncViewport();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') setTimeout(forceRefreshThemeColor, 60);
+    });
+    window.addEventListener('pageshow', () => setTimeout(forceRefreshThemeColor, 60));
 
     function renderTopbar() {
       const hb = state.settings.headerBanner || {};
