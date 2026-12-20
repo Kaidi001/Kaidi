@@ -1059,6 +1059,17 @@
     const saveSettings = () => saveMetaKey('settings', state.settings);
     const saveCells = () => saveMetaKey('cells', state.cells);
     const saveWrongQuiz = () => saveMetaKey('wrongQuizIds', Array.from(state.wrongQuizIds));
+    // 错题本只收百科条目；剔除冠词专项等词表题误写入的 ID，避免角标虚高却刷不到。
+    async function pruneWrongQuizIds() {
+      if (!state.entries.length) return false;
+      const validIds = new Set(state.entries.map((e) => e.id));
+      let changed = false;
+      for (const id of Array.from(state.wrongQuizIds)) {
+        if (!validIds.has(id)) { state.wrongQuizIds.delete(id); changed = true; }
+      }
+      if (changed) await saveWrongQuiz();
+      return changed;
+    }
     const saveCollapsed = () => saveMetaKey('collapsedFields', state.collapsedFields);
     const saveFocus = () => { saveMetaKey('focusArea', state.focusArea); saveMetaKey('focusHistory', state.focusHistory); };
     const saveDiyLayout = () => { saveMetaKey('homeModules', state.homeModules); saveMetaKey('navConfig', state.navConfig); saveMetaKey('stuckNav', state.stuckNav); };
@@ -1707,7 +1718,7 @@
         pool.sort((a, b) => (focusIds.has(a.id) ? 0 : 1) - (focusIds.has(b.id) ? 0 : 1));
         for (const e of pool) {
           const q = buildQuestion(e);
-          if (q) queue.push({ type: 'quiz', item: e, q });
+          if (q) queue.push({ type: 'quiz', item: e, q, trackWrong: true });
         }
       } else if (mode === 'fsrs_ency') {
         const pool = state.entries.filter((e) => levelMatches(e.level, level))
@@ -1727,7 +1738,7 @@
       } else if (mode === 'drill_article') {
         const nouns = shuffleArr(state.vocab.filter((v) => ['der','die','das'].includes((v.article || '').toLowerCase()) && (level === 'ALL' || v.level === level))).slice(0, count);
         queue = nouns.map((n) => ({
-          type: 'quiz', item: n,
+          type: 'quiz', item: n, trackWrong: false,
           q: { track: '冠词专项 der/die/das', q: `请为名词「${n.word}」（${n.meaning}）选择定冠词：`, options: ['der', 'die', 'das'], answer: ['der','die','das'].indexOf(n.article.toLowerCase()), explain: `${n.article} ${n.word}（${n.meaning}）`, speak: `${n.article} ${n.word}` }
         }));
       } else if (mode === 'dictation') {
@@ -1752,8 +1763,8 @@
       ui.study.selectedOpt = idx;
       if (idx === cur.q.answer) {
         ui.study.score++;
-        if (state.wrongQuizIds.has(cur.item.id)) { state.wrongQuizIds.delete(cur.item.id); await saveWrongQuiz(); }
-      } else {
+        if (cur.trackWrong && state.wrongQuizIds.has(cur.item.id)) { state.wrongQuizIds.delete(cur.item.id); await saveWrongQuiz(); }
+      } else if (cur.trackWrong) {
         state.wrongQuizIds.add(cur.item.id);
         await saveWrongQuiz();
       }
@@ -1868,15 +1879,15 @@
         }
       }
 
-      // 3) 恢复 userNotes（个人批注）
+      // 3) 恢复 userNotes（个人批注）：合并与覆盖都做并集，本机已有批注优先，
+      // 云端只补本机没有的；覆盖拉取绝不清空本机未推送批注。
       if (json && json.userNotes && typeof json.userNotes === 'object') {
-        if (mode === 'overwrite') { state.userNotes.clear(); await idbClear('userNotes'); }
         const noteBatch = [];
         const entriesArr = Array.isArray(json.userNotes)
           ? json.userNotes.map((n) => [n.entryId, n.text])
           : Object.entries(json.userNotes);
         for (const [eid, txt] of entriesArr) {
-          if (eid && typeof txt === 'string') {
+          if (eid && typeof txt === 'string' && txt && !state.userNotes.has(eid)) {
             state.userNotes.set(eid, txt);
             noteBatch.push({ entryId: eid, text: txt, updatedAt: Date.now() });
           }
@@ -1923,6 +1934,7 @@
       await idbPutBatchChunked('encyclopedia', toPersist, 200);
       await saveCells();
       rebuildActiveEntries();
+      await pruneWrongQuizIds();
       if (incomingVocab.length) await importVocabRecords(incomingVocab);
       showToast(`📦 百科导入完成：更新 ${updated} 条（活跃 ${state.entries.length} 条）`);
       render();
@@ -2426,7 +2438,7 @@
           const setLog = (msg, err = false) => { const el = root.querySelector('#gh-log'); if (el) { el.style.color = err ? 'var(--danger)' : 'var(--success)'; el.textContent = msg; } };
           root.querySelector('#btn-gh-save').addEventListener('click', async () => { await syncCfg(); setLog('✓ 配置已保存到本机'); });
           root.querySelector('#btn-gh-pull-e').addEventListener('click', async () => { await syncCfg(); await ghPull('ency', setLog, 'merge'); });
-          root.querySelector('#btn-gh-pull-e-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端百科完全覆盖本机百科吗？本机独有的知识卡和本地修改将会丢失（词表、批注不受影响）。此操作不可撤销。')) await ghPull('ency', setLog, 'overwrite'); });
+          root.querySelector('#btn-gh-pull-e-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端百科完全覆盖本机百科吗？\n\n将被云端覆盖：知识卡与格子、本机独有卡片和本地修改、攻坚区与攻坚历史、错题本、设置、DIY 布局（主页模块/导航配置）；同名听写导入素材也会以云端为准。\n\n不会丢失：词表不受影响；个人批注做并集合并，本机已有批注优先保留，云端只补本机没有的。\n\n此操作不可撤销。')) await ghPull('ency', setLog, 'overwrite'); });
           root.querySelector('#btn-gh-push-e').addEventListener('click', async () => { await syncCfg(); await ghPush('ency', setLog); });
           root.querySelector('#btn-gh-pull-v').addEventListener('click', async () => { await syncCfg(); await ghPull('vocab', setLog, 'merge'); });
           root.querySelector('#btn-gh-pull-v-over').addEventListener('click', async () => { await syncCfg(); if (confirm('确定要用云端词表完全覆盖本机词仓吗？本机独有的单词和本地修改将会丢失（百科不受影响）。此操作不可撤销。')) await ghPull('vocab', setLog, 'overwrite'); });
@@ -4345,6 +4357,7 @@
       app.querySelector('#btn-dl-self')?.addEventListener('click', () => {
         const clone = document.documentElement.cloneNode(true);
         ['app','quick-root','sel-speak-root','modal-root','toast-root'].forEach((id) => { const el = clone.querySelector('#' + id); if (el) el.innerHTML = ''; });
+        clone.querySelectorAll('#ptr-indicator').forEach((el) => el.remove());
         downloadFile(`deutsch-baodian-v${APP_VERSION}.html`, '<!DOCTYPE html>\n' + clone.outerHTML, 'text/html;charset=utf-8');
         showToast('已下载单文件离线软件本体');
       });
@@ -4414,6 +4427,7 @@
     // 下拉刷新：在主内容区顶部下拉，松开后重新加载外壳（等同于关掉重开 App，但不用退出）。
     // 只在 .pane-main / .pane-detail-scroll 顶部生效；弹窗、词仓、侧栏里不触发。
     function initPullToRefresh() {
+      document.querySelectorAll('#ptr-indicator').forEach((old) => old.remove());
       const THRESHOLD = 70;
       const el = document.createElement('div');
       el.id = 'ptr-indicator';
@@ -4494,6 +4508,7 @@
       for (const n of notes) state.userNotes.set(n.entryId, n.text);
       state.vocab = vocab.sort((a, b) => (a.freq || 99999) - (b.freq || 99999));
       rebuildActiveEntries();
+      await pruneWrongQuizIds();
       filterVault();
       render();
       initPullToRefresh();
