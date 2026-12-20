@@ -773,7 +773,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.2.6';
+    const APP_VERSION = '4.2.7';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -967,6 +967,7 @@
         speechRate: 0.92,
         speechPitch: 1.0,
         speechVoiceURI: '',
+        androidSpeechVoiceName: '', // 原生壳内所选德语音色名（壳 SharedPreferences 同步保存）
         requestRetention: 0.90,
         dailyNewCap: 50,
         autoPlayStudyAudio: true,
@@ -1246,6 +1247,15 @@
       voices() {
         try { return (window.speechSynthesis?.getVoices() || []).filter((v) => /^de\b|^de[-_]/i.test(v.lang)); }
         catch { return []; }
+      },
+      nativeVoiceInfo() {
+        try {
+          if (!window.AndroidBridge?.getVoices) return null;
+          const raw = window.AndroidBridge.getVoices();
+          const info = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          if (!info || !Array.isArray(info.voices)) return null;
+          return info;
+        } catch { return null; }
       },
       speak(rawText, rateOverride) {
         const clean = cleanDeSpeech(rawText);
@@ -3672,6 +3682,16 @@
     function renderSettingsView() {
       const s = state.settings;
       const deVoices = Speech.voices();
+      const nativeVoiceInfo = Speech.nativeVoiceInfo();
+      const nativeVoices = nativeVoiceInfo?.voices || [];
+      const nativeSelectedVoice = nativeVoiceInfo?.selected || s.androidSpeechVoiceName || '';
+      const voiceSelectHtml = nativeVoiceInfo
+        ? `<select class="select" id="set-voice" data-native-voice="1"><option value="">自动选择德语音色${nativeVoiceInfo.engine ? `（${esc(nativeVoiceInfo.engine)}）` : ''}</option>${nativeVoices.map((v, i) => `<option value="${esc(v.name)}" ${nativeSelectedVoice === v.name ? 'selected' : ''}>德语音色 ${i + 1} · ${esc(v.locale || 'de-DE')} · ${v.network ? '在线' : '本地'} · ${esc(v.name)}</option>`).join('')}</select>${nativeVoices.length ? `<div class="muted" style="font-size:0.78rem;margin-top:4px;">当前引擎共 ${nativeVoices.length} 种已安装德语音色，选完立即试听并保存。</div>` : `<div class="muted" style="font-size:0.78rem;margin-top:4px;">${nativeVoiceInfo.failed ? '当前引擎没有可用德语音色，请检查 Google 德语语音包。' : '正在读取当前引擎的德语音色…'}</div>`}`
+        : `<select class="select" id="set-voice"><option value="">自动优先选择 de-DE 语音</option>${deVoices.map((v)=>`<option value="${esc(v.voiceURI)}" ${s.speechVoiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>`;
+      if (nativeVoiceInfo && !nativeVoiceInfo.ready && !nativeVoiceInfo.failed && Date.now() - (Speech._nativeVoiceRetryAt || 0) > 5000) {
+        Speech._nativeVoiceRetryAt = Date.now();
+        setTimeout(() => { if (ui.view === 'settings') render(); }, 900);
+      }
       return `
         <div class="reading-measure">
           <div class="section-head"><h2 class="section-title">⚙️ 外观、FSRS、语音与 备份与基因 <span class="section-count">v${APP_VERSION} · ${storageMode === 'idb' ? 'IndexedDB 四表隔离' : '内存预览'}</span></h2></div>
@@ -3684,7 +3704,7 @@
               <div class="form-group" style="margin:0;"><label class="form-label">FSRS 目标保留率 (<span id="lbl-ret">${Math.round(s.requestRetention*100)}%</span>)</label><input type="range" min="0.80" max="0.97" step="0.01" value="${s.requestRetention}" id="set-ret" style="width:100%;" /></div>
               <div class="form-group" style="margin:0;"><label class="form-label">万词仓每日新词上限 (dailyNewCap)</label><select class="select" id="set-cap">${[20,30,50,100,200].map((n)=>`<option value="${n}" ${Number(s.dailyNewCap)===n?'selected':''}>每日 ${n} 新词</option>`).join('')}</select></div>
               <div class="form-group" style="margin:0;"><label class="form-label">🔊 朗读语速 (<span id="lbl-rate">${Number(s.speechRate).toFixed(2)}x</span>)</label><input type="range" min="0.50" max="1.40" step="0.05" value="${s.speechRate}" id="set-rate" style="width:100%;" /></div>
-              <div class="form-group" style="margin:0;"><label class="form-label">🔊 德语语音包选择 (speechVoiceURI)</label><select class="select" id="set-voice"><option value="">自动优先选择 de-DE 语音</option>${deVoices.map((v)=>`<option value="${esc(v.voiceURI)}" ${s.speechVoiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>
+              <div class="form-group" style="margin:0;"><label class="form-label">🔊 德语音色选择</label>${voiceSelectHtml}</div>
             </div>
 
             <div class="form-group" style="margin:0;">
@@ -4529,7 +4549,20 @@
       app.querySelector('#set-cap')?.addEventListener('change', async (e) => { state.settings.dailyNewCap = Number(e.target.value) || 50; await saveSettings(); showToast(`每日新词上限已设为 ${state.settings.dailyNewCap}`); });
       app.querySelector('#set-ret')?.addEventListener('input', async (e) => { state.settings.requestRetention = Number(e.target.value); const lb = document.getElementById('lbl-ret'); if (lb) lb.textContent = `${Math.round(state.settings.requestRetention * 100)}%`; await saveSettings(); });
       app.querySelector('#set-rate')?.addEventListener('input', async (e) => { state.settings.speechRate = Number(e.target.value); const lb = document.getElementById('lbl-rate'); if (lb) lb.textContent = `${state.settings.speechRate.toFixed(2)}x`; await saveSettings(); });
-      app.querySelector('#set-voice')?.addEventListener('change', async (e) => { state.settings.speechVoiceURI = e.target.value; await saveSettings(); showToast('已保存德语语音包'); });
+      app.querySelector('#set-voice')?.addEventListener('change', async (e) => {
+        if (e.target.dataset.nativeVoice) {
+          state.settings.androidSpeechVoiceName = e.target.value;
+          await saveSettings();
+          let result = '';
+          try { result = window.AndroidBridge?.setVoice?.(e.target.value) || ''; } catch {}
+          showToast(result === 'not-found' ? '这个音色当前不可用' : '已保存德语音色，正在试听');
+          setTimeout(() => Speech.speak('Guten Tag! Ich lerne jeden Tag ein bisschen Deutsch.'), 120);
+        } else {
+          state.settings.speechVoiceURI = e.target.value;
+          await saveSettings();
+          showToast('已保存德语语音包');
+        }
+      });
       app.querySelector('#set-ai-tpl')?.addEventListener('change', async (e) => { state.settings.aiPromptTemplate = e.target.value; await saveSettings(); showToast('问 AI 提示词模板已保存'); });
       app.querySelector('#btn-reset-aitpl')?.addEventListener('click', async () => { state.settings.aiPromptTemplate = DEFAULT_AI_PROMPT; await saveSettings(); render(); showToast('已恢复默认提示词模板'); });
       app.querySelector('#btn-set-banner')?.addEventListener('click', openHeaderBannerModal);
