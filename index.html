@@ -773,7 +773,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.2.7';
+    const APP_VERSION = '4.2.8';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -1254,6 +1254,9 @@
           const raw = window.AndroidBridge.getVoices();
           const info = typeof raw === 'string' ? JSON.parse(raw) : raw;
           if (!info || !Array.isArray(info.voices)) return null;
+          // 只保留本地德语音色：排除在线版与 de-DE-language 语言项（旧壳也生效）。
+          info.voices = info.voices.filter((v) => v && !v.network && !/(?:^|[-_])language$/i.test(String(v.name || '')));
+          if (info.selected && !info.voices.some((v) => v.name === info.selected)) info.selected = '';
           return info;
         } catch { return null; }
       },
@@ -3686,7 +3689,7 @@
       const nativeVoices = nativeVoiceInfo?.voices || [];
       const nativeSelectedVoice = nativeVoiceInfo?.selected || s.androidSpeechVoiceName || '';
       const voiceSelectHtml = nativeVoiceInfo
-        ? `<select class="select" id="set-voice" data-native-voice="1"><option value="">自动选择德语音色${nativeVoiceInfo.engine ? `（${esc(nativeVoiceInfo.engine)}）` : ''}</option>${nativeVoices.map((v, i) => `<option value="${esc(v.name)}" ${nativeSelectedVoice === v.name ? 'selected' : ''}>德语音色 ${i + 1} · ${esc(v.locale || 'de-DE')} · ${v.network ? '在线' : '本地'} · ${esc(v.name)}</option>`).join('')}</select>${nativeVoices.length ? `<div class="muted" style="font-size:0.78rem;margin-top:4px;">当前引擎共 ${nativeVoices.length} 种已安装德语音色，选完立即试听并保存。</div>` : `<div class="muted" style="font-size:0.78rem;margin-top:4px;">${nativeVoiceInfo.failed ? '当前引擎没有可用德语音色，请检查 Google 德语语音包。' : '正在读取当前引擎的德语音色…'}</div>`}`
+        ? `<select class="select" id="set-voice" data-native-voice="1"><option value="">自动选择德语音色${nativeVoiceInfo.engine ? `（${esc(nativeVoiceInfo.engine)}）` : ''}</option>${nativeVoices.map((v, i) => `<option value="${esc(v.name)}" ${nativeSelectedVoice === v.name ? 'selected' : ''}>德语音色 ${i + 1} · ${esc(v.locale || 'de-DE')} · 本地 · ${esc(v.name)}</option>`).join('')}</select>${nativeVoices.length ? `<div class="muted" style="font-size:0.78rem;margin-top:4px;">当前引擎共 ${nativeVoices.length} 种本地德语音色（在线版已隐藏），选完立即试听并保存。</div>` : `<div class="muted" style="font-size:0.78rem;margin-top:4px;">${nativeVoiceInfo.failed ? '当前引擎没有可用德语音色，请检查 Google 德语语音包。' : '正在读取当前引擎的德语音色…'}</div>`}`
         : `<select class="select" id="set-voice"><option value="">自动优先选择 de-DE 语音</option>${deVoices.map((v)=>`<option value="${esc(v.voiceURI)}" ${s.speechVoiceURI===v.voiceURI?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>`;
       if (nativeVoiceInfo && !nativeVoiceInfo.ready && !nativeVoiceInfo.failed && Date.now() - (Speech._nativeVoiceRetryAt || 0) > 5000) {
         Speech._nativeVoiceRetryAt = Date.now();
