@@ -773,19 +773,19 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.2.8';
+    const APP_VERSION = '4.3.0';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
     const DEFAULT_CELLS = [
-      { id: 'cell_words', parentId: null, name: '一、词的世界', icon: '📖', color: '#B84A1E', order: 0, coreRule: '名词带性数格，动词随人称变位，冠词和形容词替名词标出格位。', deletedAt: null },
-      { id: 'cell_rules', parentId: null, name: '二、规律的世界', icon: '🧭', color: '#2457C5', order: 1, coreRule: '四个格决定谁对谁做了什么，动词位置与五场拓扑决定句型骨架。', deletedAt: null },
-      { id: 'cell_usage', parentId: null, name: '三、用法的世界', icon: '💬', color: '#1E7A45', order: 2, coreRule: '场景大包 + 语气小品词 + 易混辨析，直接开口说地道德语。', deletedAt: null },
-      { id: 'cell_phonetics', parentId: null, name: '四、语音·韵律·正字法', icon: '🔤', color: '#9A6700', order: 3, coreRule: '长短元音、句重音、强制逗号与正字法红线。', deletedAt: null },
-      { id: 'cell_dach', parentId: null, name: '五、街巷·D-A-CH·国情', icon: '🌍', color: '#0F766E', order: 4, coreRule: '真实口语、德奥瑞三地变体与德国社会制度国情常识。', deletedAt: null },
-      { id: 'cell_pro', parentId: null, name: '六、专业与高阶语域', icon: '🏛️', color: '#7C3AED', order: 5, coreRule: '学术、法律合同、德企职场、工程技术与政论修辞。', deletedAt: null },
-      { id: 'cell_sos', parentId: null, name: '七、卡壳急救站', icon: '🚑', color: '#B82E2E', order: 6, coreRule: '反向决策树、多功能词反查、中文腔纠偏与多模块碰撞裁决。', deletedAt: null },
-      { id: 'cell_inbox', parentId: null, name: '八、收件箱与个人笔记', icon: '📥', color: '#4B5563', order: 7, coreRule: '随手快记的野句子、阅读摘录与待整理草稿。', deletedAt: null }
+      { id: 'cell_words', parentId: null, name: '词的世界', icon: '📖', color: '#B84A1E', order: 0, coreRule: '名词带性数格，动词随人称变位，冠词和形容词替名词标出格位。', deletedAt: null },
+      { id: 'cell_rules', parentId: null, name: '规律的世界', icon: '🧭', color: '#2457C5', order: 1, coreRule: '四个格决定谁对谁做了什么，动词位置与五场拓扑决定句型骨架。', deletedAt: null },
+      { id: 'cell_usage', parentId: null, name: '用法的世界', icon: '💬', color: '#1E7A45', order: 2, coreRule: '场景大包 + 语气小品词 + 易混辨析，直接开口说地道德语。', deletedAt: null },
+      { id: 'cell_phonetics', parentId: null, name: '语音·韵律·正字法', icon: '🔤', color: '#9A6700', order: 3, coreRule: '长短元音、句重音、强制逗号与正字法红线。', deletedAt: null },
+      { id: 'cell_dach', parentId: null, name: '街巷·D-A-CH·国情', icon: '🌍', color: '#0F766E', order: 4, coreRule: '真实口语、德奥瑞三地变体与德国社会制度国情常识。', deletedAt: null },
+      { id: 'cell_pro', parentId: null, name: '专业与高阶语域', icon: '🏛️', color: '#7C3AED', order: 5, coreRule: '学术、法律合同、德企职场、工程技术与政论修辞。', deletedAt: null },
+      { id: 'cell_sos', parentId: null, name: '卡壳急救站', icon: '🚑', color: '#B82E2E', order: 6, coreRule: '反向决策树、多功能词反查、中文腔纠偏与多模块碰撞裁决。', deletedAt: null },
+      { id: 'cell_inbox', parentId: null, name: '我的日记本', icon: '📓', color: '#4B5563', order: 7, coreRule: '专门写作：上面德语原文，下面整篇中文翻译；逐句点小喇叭朗读。', deletedAt: null }
     ];
 
     const DEFAULT_STUCK_NAV = [
@@ -1229,7 +1229,7 @@
       const clean = String(deText || '').replace(/\*\*(.+?)\*\*/g, '$1');
       return clean.split(/([A-Za-zÄÖÜäöüß]+)/g).map((tok) =>
         /^[A-Za-zÄÖÜäöüß]{2,}$/.test(tok)
-          ? `<span class="ex-word" data-ex-word="${esc(tok)}" data-ex-sent="${esc(clean)}" title="点击朗读、存收件箱或收入单词仓">${esc(tok)}</span>`
+          ? `<span class="ex-word" data-ex-word="${esc(tok)}" data-ex-sent="${esc(clean)}" title="点击查万词仓">${esc(tok)}</span>`
           : esc(tok)
       ).join('');
     }
@@ -1335,6 +1335,20 @@
     const activeCells = () => state.cells.filter((c) => !c.deletedAt);
     const getCell = (id) => state.cells.find((c) => c.id === id);
     const getEntry = (id) => state.entries.find((e) => e.id === id);
+    const isJournalEntry = (e) => !!e && e.templateId === 'tpl_journal';
+    const isDiaryZoneEntry = (e) => !!e && (isJournalEntry(e) || e.cellId === 'cell_inbox');
+    const knowledgeEntries = () => state.entries.filter((e) => !isDiaryZoneEntry(e));
+    function normalizeCellNames() {
+      let changed = false; const now = Date.now();
+      for (const c of state.cells) {
+        let name = String(c.name || '');
+        const stripped = name.replace(/^[一二三四五六七八九十]+、/, '');
+        if (stripped !== name) { name = stripped; changed = true; }
+        if (c.id === 'cell_inbox' && ['收件箱与个人笔记','收件箱'].includes(name)) { name = '我的日记本'; c.icon = '📓'; c.coreRule = '专门写作：上面德语原文，下面整篇中文翻译；逐句点小喇叭朗读。'; changed = true; }
+        if (name !== c.name) { c.name = name; c.updatedAt = now; }
+      }
+      return changed;
+    }
     const getChildCells = (pid) => activeCells().filter((c) => (c.parentId || null) === (pid || null)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
     function getDescendantCellIds(cellId) {
@@ -1397,22 +1411,6 @@
       return { manual, incoming };
     }
 
-    async function quickAddToInbox(titleText, bodyText = '') {
-      const title = String(titleText || '').trim();
-      if (!title) return;
-      const now = Date.now();
-      const ent = {
-        id: uid('v4_inbox'), cellId: 'cell_inbox', templateId: 'tpl_core',
-        title: title.slice(0, 60), level: 'A1', tags: ['收件箱'], inflections: title,
-        mastery: 'new', fields: { rule: bodyText || title, detail: bodyText || '', examples: [] },
-        links: [], quiz: [], srs: FSRS.normalize(null), createdAt: now, updatedAt: now, deletedAt: null
-      };
-      state.allEntriesMap.set(ent.id, ent);
-      await idbPut('encyclopedia', ent);
-      rebuildActiveEntries();
-      showToast(`📥 已存入收件箱：${ent.title}`);
-      render();
-    }
 
     async function saveSingleVocabItem(item) {
       const clean = {
@@ -1450,17 +1448,6 @@
     /* =========================================================================
        7. 20,000+ 词独立刷词仓（RFC-4180 CSV 解析 + 分片写入 + 局部刷新）
        ========================================================================= */
-    function computeVaultStats() {
-      const now = Date.now();
-      let due = 0, mastered = 0;
-      for (let i = 0; i < state.vocab.length; i++) {
-        const c = FSRS.normalize(state.vocab[i].srs);
-        if (c.state === 0 || c.due <= now) due++;
-        if (c.stability >= 21) mastered++;
-      }
-      return { total: state.vocab.length, due, mastered };
-    }
-
     function filterVault() {
       const { query, level, pos, freq, starredOnly } = ui.vaultFilter;
       const q = normDe(query);
@@ -1605,79 +1592,6 @@
       return a;
     }
 
-    function pickDynamicDistractors(targetWord, level, entryId) {
-      const isCap = /^[A-ZÄÖÜ]/.test(targetWord);
-      const tgtLower = targetWord.toLowerCase();
-      const pool = new Set();
-
-      // 1) 优先从独立单词仓抽取同级别 & 同大小写/词性特征的词
-      const vocabCands = state.vocab.filter((v) => v.word && v.word.toLowerCase() !== tgtLower && (v.level === level || !level) && (/^[A-ZÄÖÜ]/.test(v.word) === isCap));
-      for (const v of shuffleArr(vocabCands).slice(0, 6)) pool.add(v.word);
-
-      // 2) 从百科其他卡片的例句与变形索引动态抽取真实德语词
-      if (pool.size < 3) {
-        const stop = new Set(['ich','du','er','sie','es','wir','ihr','und','oder','aber','ist','sind','der','die','das','ein','eine','in','an','auf','zu','mit','den','dem','des']);
-        const otherEntries = shuffleArr(state.entries.filter((e) => e.id !== entryId));
-        for (const oe of otherEntries) {
-          if (pool.size >= 6) break;
-          const rawStr = `${oe.inflections || ''} ${(oe.fields?.examples || []).map((x) => x.de).join(' ')}`;
-          const matches = rawStr.match(/[A-Za-zÄÖÜäöüß]{4,}/g) || [];
-          for (const w of matches) {
-            if (w.toLowerCase() !== tgtLower && !stop.has(w.toLowerCase()) && (/^[A-ZÄÖÜ]/.test(w) === isCap)) {
-              pool.add(w);
-              if (pool.size >= 6) break;
-            }
-          }
-        }
-      }
-
-      // 3) 若用户全库仅 1 张卡片且词仓为空，从本卡其他例句抽词兜底
-      if (pool.size < 3) {
-        const selfEnt = getEntry(entryId);
-        const selfWords = ((selfEnt?.fields?.examples || []).map((x) => x.de).join(' ').match(/[A-Za-zÄÖÜäöüß]{4,}/g) || [])
-          .filter((w) => w.toLowerCase() !== tgtLower);
-        for (const w of shuffleArr(selfWords)) { pool.add(w); if (pool.size >= 3) break; }
-      }
-      return shuffleArr(Array.from(pool)).slice(0, 3);
-    }
-
-    function buildQuestion(ent) {
-      if (Array.isArray(ent.quiz) && ent.quiz.length) {
-        const raw = ent.quiz[Math.floor(Math.random() * ent.quiz.length)];
-        const opts = shuffleArr((raw.options || []).map((t, i) => ({ t, ok: i === raw.answer })));
-        if (opts.length >= 2) {
-          return { track: 'Track A · 精编题', q: raw.q, options: opts.map((x) => x.t), answer: opts.findIndex((x) => x.ok), explain: raw.explain || ent.fields?.rule || '', speak: ent.fields?.examples?.[0]?.de || '' };
-        }
-      }
-      const f = ent.fields || {};
-      const wrong = f.wrongVsRight?.wrong || f.wrong;
-      const right = f.wrongVsRight?.right || f.right;
-      if (wrong && right) {
-        const otherRights = shuffleArr(state.entries.filter((e) => e.id !== ent.id && e.fields?.examples?.[0]?.de)).slice(0, 2).map((e) => e.fields.examples[0].de);
-        const optsRaw = [{ t: right.split('/')[0].trim(), ok: true }, { t: wrong.split('/')[0].trim(), ok: false }];
-        for (const r of otherRights) optsRaw.push({ t: r, ok: false });
-        const opts = shuffleArr(optsRaw);
-        return { track: 'Track B · 错句诊断', q: `关于「${ent.title}」，哪一句是地道德语？`, options: opts.map((x) => x.t), answer: opts.findIndex((x) => x.ok), explain: f.rule || '', speak: right.split('/')[0].trim() };
-      }
-      const exList = Array.isArray(f.examples) ? f.examples.filter((x) => x && x.de) : [];
-      if (exList.length) {
-        const ex = exList[Math.floor(Math.random() * exList.length)];
-        const stop = new Set(['ich','du','er','sie','es','wir','und','oder','aber','ist','sind','der','die','das','ein','eine','in','an','auf','zu','mit']);
-        const words = ex.de.split(/\s+/).map((w) => w.replace(/[.,?!:;„“"()]/g, '')).filter((w) => w.length >= 4 && !stop.has(w.toLowerCase()));
-        if (words.length) {
-          const tgt = words[Math.floor(words.length / 2)];
-          const distractors = pickDynamicDistractors(tgt, ent.level, ent.id);
-          if (distractors.length >= 2) {
-            const opts = shuffleArr([{ t: tgt, ok: true }, ...distractors.map((t) => ({ t, ok: false }))]);
-            return { track: 'Track B · 智能完形', q: `补全例句：${ex.de.replace(tgt, '______')}\n（${(ex.zh || '').split('｜')[0]}）`, options: opts.map((x) => x.t), answer: opts.findIndex((x) => x.ok), explain: `${ex.de} — ${f.rule || ''}`, speak: ex.de };
-          }
-        }
-      }
-      return null;
-    }
-
-    // CEFR 级别匹配：单级精确匹配；X-Y 区间（如 A1-B1）命中区间内任一单级
-    const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     function levelMatches(entryLevel, targetLevel) {
       if (!targetLevel || targetLevel === 'ALL') return true;
       if (entryLevel === targetLevel) return true;
@@ -1738,7 +1652,7 @@
         }
       };
       source = normalizeDictSource(source);
-      const entries = source === 'chunks' ? chunkEntries(level) : state.entries.filter((e) => levelMatches(e.level, level));
+      const entries = source === 'chunks' ? chunkEntries(level) : state.entries.filter((e) => !isDiaryZoneEntry(e) && levelMatches(e.level, level));
       for (const e of entries) {
         const f = e.fields || {};
         if (f.pattern && f.patternOptions) {
@@ -1766,7 +1680,7 @@
           const ex = splitExample(v.example || '');
           if (ex.de) add(ex.de, ex.zh, '词表例句');
         }
-        for (const note of state.userNotes.values()) {
+        for (const [noteId, note] of state.userNotes.entries()) { if (isDiaryZoneEntry(getEntry(noteId))) continue;
           const t = String(note || '');
           const deLetters = (t.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
           const zhChars = (t.match(/[\u4e00-\u9fff]/g) || []).length;
@@ -2116,7 +2030,7 @@
         await saveSettings();
       }
       saveDiyLayout();
-
+      normalizeCellNames();
       await idbPutBatchChunked('encyclopedia', toPersist, 200);
       await saveCells();
       rebuildActiveEntries();
@@ -2238,7 +2152,7 @@
     function openEntryEditorModal(entry = null, defaultCellId = null) {
       const isNew = !entry;
       const draft = entry ? JSON.parse(JSON.stringify(entry)) : {
-        id: uid('v4_card'), cellId: defaultCellId || 'cell_inbox', templateId: 'tpl_core',
+        id: uid('v4_card'), cellId: (defaultCellId && defaultCellId !== 'cell_inbox') ? defaultCellId : (activeCells().find((c)=>!c.parentId && c.id!=='cell_inbox')?.id || 'cell_words'), templateId: 'tpl_core',
         title: '', level: 'A1', tags: [], inflections: '', mastery: 'new',
         fields: { rule: '', detail: '', pitfalls: '', pattern: '', table: [], examples: [] },
         links: [], quiz: [], srs: FSRS.normalize(null)
@@ -2516,8 +2430,8 @@
         return;
       }
 
-      const fallbackId = cell.parentId || 'cell_inbox';
-      const fallbackName = getCell(fallbackId)?.name || '收件箱';
+      const fallbackId = cell.parentId || activeCells().find((c)=>!c.parentId && c.id!==cellId && c.id!=='cell_inbox')?.id || 'cell_words';
+      const fallbackName = getCell(fallbackId)?.name || '词的世界';
 
       openModal({
         title: `⚠️ 删除保护 · ${cell.name}`,
@@ -2860,27 +2774,17 @@
     }
 
     function openNavConfigModal() {
-      const keys = ['home', 'vault', 'chunks', 'study', 'search', 'settings'];
+      const keys = ['home', 'chunks', 'vault', 'study', 'settings'];
       openModal({
-        title: '🎨 自定义侧边栏与底栏名称、图标',
-        bodyHtml: keys.map((k) => {
-          const cfg = state.navConfig[k] || DEFAULT_NAV_CONFIG[k];
-          return `<div style="display:grid;grid-template-columns:64px 1fr 100px;gap:8px;margin-bottom:8px;"><input class="input" data-nc-ic="${k}" value="${esc(cfg.icon)}" maxlength="4" /><input class="input" data-nc-lb="${k}" value="${esc(cfg.label)}" /><input class="input" data-nc-sh="${k}" value="${esc(cfg.short)}" /></div>`;
-        }).join(''),
-        footerHtml: `<button class="btn" id="btn-nc-reset" style="margin-right:auto;">恢复默认</button><button class="btn" data-close-modal>取消</button><button class="btn btn-primary" id="btn-nc-save">保存</button>`,
-        onOpen: (root) => {
-          root.querySelector('#btn-nc-reset').addEventListener('click', () => { state.navConfig = JSON.parse(JSON.stringify(DEFAULT_NAV_CONFIG)); saveDiyLayout(); closeModal(); render(); });
-          root.querySelector('#btn-nc-save').addEventListener('click', () => {
-            for (const k of keys) state.navConfig[k] = { icon: root.querySelector(`[data-nc-ic="${k}"]`).value.trim() || DEFAULT_NAV_CONFIG[k].icon, label: root.querySelector(`[data-nc-lb="${k}"]`).value.trim() || DEFAULT_NAV_CONFIG[k].label, short: root.querySelector(`[data-nc-sh="${k}"]`).value.trim() || DEFAULT_NAV_CONFIG[k].short };
-            saveDiyLayout(); closeModal(); render(); showToast('导航配置已保存');
-          });
-        }
+        title: '🎨 自定义底栏名称、图标',
+        bodyHtml: keys.map((k)=>`<div style="display:grid;grid-template-columns:52px 1fr;gap:8px;margin-bottom:8px;"><input class="input" id="nav-icon-${k}" value="${esc(state.navConfig[k]?.icon||'')}" aria-label="${k} 图标"><input class="input" id="nav-short-${k}" value="${esc(state.navConfig[k]?.short||'')}" aria-label="${k} 底栏名称"></div>`).join(''),
+        footerHtml: '<button class="btn" data-close-modal>取消</button><button class="btn btn-primary" id="btn-nav-save">保存</button>',
+        onOpen: (root) => root.querySelector('#btn-nav-save').addEventListener('click', () => {
+          for (const k of keys) state.navConfig[k] = { ...(state.navConfig[k]||{}), icon: root.querySelector('#nav-icon-'+k).value.trim(), short: root.querySelector('#nav-short-'+k).value.trim() };
+          saveDiyLayout(); closeModal(); render(); showToast('底栏已更新');
+        })
       });
     }
-
-    /* =========================================================================
-       11. 视图渲染（含局部刷新搜索区、可折叠详情字段、子格子 DIY、全量设置页）
-       ========================================================================= */
     function applyThemeAttributes() {
       let t = state.settings.theme;
       if (t === 'system') t = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -2970,10 +2874,10 @@
     }
 
     function renderHomeView() {
-      const total = state.entries.length;
-      const mastered = state.entries.filter((e) => e.mastery === 'mastered').length;
+      const total = knowledgeEntries().length;
+      const mastered = knowledgeEntries().filter((e) => e.mastery === 'mastered').length;
       const pct = total ? Math.round((mastered / total) * 100) : 0;
-      const focusItems = state.focusArea.items.filter((it) => getEntry(it.entryId));
+      const focusItems = state.focusArea.items.filter((it) => getEntry(it.entryId) && !isDiaryZoneEntry(getEntry(it.entryId)));
       const shownFocus = ui.focusActiveGroup === 'all' ? focusItems : focusItems.filter((it) => it.groupId === ui.focusActiveGroup);
       const visibleMods = state.homeModules.filter((m) => m.visible !== false);
       const hiddenMods = state.homeModules.filter((m) => m.visible === false);
@@ -3004,7 +2908,7 @@
                 </button>
                 ${diyBar(mod, idx)}
               </div>
-              ${ui.dashboardOpen ? `<div class="dash-body"><div class="dash-levels">${['A1','A2','B1','B2','C1','C2'].map((lv) => { const list = state.entries.filter((e) => levelMatches(e.level, lv)); const m = list.filter((e) => e.mastery === 'mastered').length; const p = list.length ? Math.round((m / list.length) * 100) : 0; return `<button class="dash-pill" data-dash-lv="${lv}"><div style="display:flex;justify-content:space-between;"><span class="badge ${lv==='C2'?'badge-c2':'badge-level'}">${lv}</span><span class="muted">${m}/${list.length}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${p}%;"></div></div></button>`; }).join('')}</div></div>` : ''}
+              ${ui.dashboardOpen ? `<div class="dash-body"><div class="dash-levels">${['A1','A2','B1','B2','C1','C2'].map((lv) => { const list = knowledgeEntries().filter((e) => levelMatches(e.level, lv)); const m = list.filter((e) => e.mastery === 'mastered').length; const p = list.length ? Math.round((m / list.length) * 100) : 0; return `<button class="dash-pill" data-dash-lv="${lv}"><div style="display:flex;justify-content:space-between;"><span class="badge ${lv==='C2'?'badge-c2':'badge-level'}">${lv}</span><span class="muted">${m}/${list.length}</span></div><div class="dash-bar-track"><div class="dash-bar-fill" style="width:${p}%;"></div></div></button>`; }).join('')}</div></div>` : ''}
             </section>`;
         }
         if (mod.type === 'builtin_focus') {
@@ -3124,7 +3028,7 @@
     function computeSearchEntries() {
       const tokens = normDe(ui.searchQuery).split(/\s+/).filter(Boolean);
       return state.entries
-        .filter((e) => levelMatches(e.level, ui.searchLevel) && (!ui.searchTpl || mapTpl(e.templateId) === ui.searchTpl))
+        .filter((e) => !isDiaryZoneEntry(e) && levelMatches(e.level, ui.searchLevel) && (!ui.searchTpl || mapTpl(e.templateId) === ui.searchTpl))
         .map((e) => ({ e, sc: scoreEntry(e, tokens) }))
         .filter((x) => x.sc > 0)
         .sort((a, b) => b.sc - a.sc)
@@ -3153,6 +3057,69 @@
       replaceNavState();
     }
 
+
+    function diarySentences(text) {
+      return String(text||'').split(/\n+/).flatMap((para)=>para.match(/[^.!?。！？]+[.!?。！？]?/g)||[]).map((x)=>x.trim()).filter(Boolean);
+    }
+    function renderDiaryList(cell) {
+      const all = state.entries.filter((e)=>e.cellId==='cell_inbox');
+      const diaries = all.filter(isJournalEntry).sort((a,b)=>String(b.fields?.date||'').localeCompare(String(a.fields?.date||'')) || (b.updatedAt||0)-(a.updatedAt||0));
+      const legacy = all.filter((e)=>!isJournalEntry(e));
+      const crumbs = getBreadcrumbs(cell.id);
+      return `<nav class="breadcrumbs"><button class="crumb-btn" data-nav="home">首页</button>${crumbs.map((c)=>`<span class="crumb-sep">›</span><button class="crumb-btn" data-open-cell="${c.id}">${esc(c.icon)} ${esc(c.name)}</button>`).join('')}</nav>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><h1 style="margin:0;font-family:var(--font-serif);font-size:1.25rem;">📓 ${esc(cell.name)}</h1><button class="btn btn-primary btn-sm" id="btn-diary-new">＋ 写今天的日记</button></div>
+      <div class="core-rule-card"><div class="core-rule-label">✍️ 写作本</div><div class="core-rule-body">上面写德语原文，下面整篇手动填写中文翻译；逐句点小喇叭朗读。</div></div>
+      ${diaries.length?`<div class="entry-list">${diaries.map((e)=>`<article class="entry-card" data-open-entry="${e.id}" style="cursor:pointer;"><div class="muted" style="font-size:.85rem;">${esc(e.fields?.date||'')}</div><h3 style="margin:4px 0;">${esc(e.title)}</h3><p class="muted" style="margin:0;">${esc(diarySentences(e.fields?.detail||'')[0]||'')}</p></article>`).join('')}</div>`:'<div class="empty-state">还没有日记，写下第一篇吧。</div>'}
+      ${legacy.length?`<details style="margin-top:16px;"><summary>历史收件箱卡片（${legacy.length}）</summary><div class="entry-list" style="margin-top:8px;">${legacy.map(renderEntrySummaryCard).join('')}</div></details>`:''}`;
+    }
+    function renderDiaryDetail(ent) {
+      const f=ent.fields||{}; const sents=diarySentences(f.detail||'');
+      return `<div class="reading-measure"><div class="detail-sheet">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;"><button class="btn btn-sm" id="btn-entry-back">← 返回日记本</button><span class="muted">${esc(f.date||'')}</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" id="btn-diary-edit">✎ 编辑</button><button class="btn btn-danger btn-sm" id="btn-det-del">🗑</button></div>
+      <h1 class="detail-title">${esc(ent.title)}</h1>
+      <section style="margin-top:16px;"><h2 style="font-size:1rem;">德语原文</h2>${sents.length?sents.map((sent)=>`<div class="example-item"><div class="example-de">${renderInteractiveSentence(sent)}</div><div class="ex-actions">${copyBtnHtml(sent)}<button class="speak-btn" data-speak="${esc(sent)}">🔊</button></div></div>`).join(''):'<p class="muted">暂无德语原文。</p>'}</section>
+      <section style="margin-top:20px;"><h2 style="font-size:1rem;">中文翻译（整篇）</h2><div style="white-space:pre-wrap;line-height:1.8;">${esc(f.translation||'暂无翻译，编辑时手动填写。')}</div></section>
+      </div></div>`;
+    }
+    function openDiaryEditor(entry=null) {
+      const today=new Date(); const iso=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+      const draftKey='diaryDraft:'+(entry?.id||'new');
+      let saved={}; try{saved=JSON.parse(localStorage.getItem(draftKey)||'{}')}catch{}
+      const init={date:saved.date||entry?.fields?.date||iso,title:saved.title||entry?.title||'',detail:saved.detail||entry?.fields?.detail||'',translation:saved.translation||entry?.fields?.translation||''};
+      openModal({title:entry?'✎ 编辑日记':'📓 写日记',bodyHtml:`
+        <div class="grid-2"><div class="form-group"><label class="form-label">日期</label><input class="input" type="date" id="diary-date" value="${esc(init.date)}"></div>
+        <div class="form-group"><label class="form-label">标题</label><input class="input" id="diary-title" value="${esc(init.title)}" placeholder="今天的标题"></div></div>
+        <div class="form-group"><label class="form-label">德语原文（上面）</label><textarea class="textarea" id="diary-de" style="min-height:180px;" placeholder="Heute habe ich ...">${esc(init.detail)}</textarea></div>
+        <div class="form-group"><label class="form-label">中文翻译（整篇，下面手动填写）</label><textarea class="textarea" id="diary-zh" style="min-height:140px;" placeholder="手动填写整篇中文翻译">${esc(init.translation)}</textarea></div>
+        <p class="muted">草稿会自动保存在本机；保存后需手动推送百科，另一台再合并拉取。</p>`,
+      footerHtml:'<button class="btn" data-close-modal>取消</button><button class="btn btn-primary" id="btn-diary-save">保存日记</button>',
+      onOpen:(root)=>{
+        const read=()=>({date:root.querySelector('#diary-date').value,title:root.querySelector('#diary-title').value.trim(),detail:root.querySelector('#diary-de').value.trim(),translation:root.querySelector('#diary-zh').value.trim()});
+        root.querySelectorAll('input,textarea').forEach((el)=>el.addEventListener('input',()=>{try{localStorage.setItem(draftKey,JSON.stringify(read()))}catch{}}));
+        root.querySelector('#btn-diary-save').addEventListener('click',async()=>{
+          const v=read(); if(!v.detail && !v.translation){showToast('请先写一点内容');return;}
+          const now=Date.now(); const ent=entry?JSON.parse(JSON.stringify(entry)):{id:uid('diary'),cellId:'cell_inbox',templateId:'tpl_journal',level:'A1',tags:['日记','type:diary'],inflections:'',mastery:'new',links:[],quiz:[],srs:FSRS.normalize(null),createdAt:now,deletedAt:null};
+          ent.cellId='cell_inbox'; ent.templateId='tpl_journal'; ent.title=v.title||v.date; ent.updatedAt=now;
+          ent.fields={...(ent.fields||{}),date:v.date,detail:v.detail,translation:v.translation,rule:'',examples:diarySentences(v.detail).map((de)=>({de,zh:'',note:''}))};
+          state.allEntriesMap.set(ent.id,ent); await idbPut('encyclopedia',ent); rebuildActiveEntries();
+          try{localStorage.removeItem(draftKey)}catch{} closeModal(); ui.currentCellId='cell_inbox'; ui.currentEntryId=ent.id; ui.view='entry'; render(); showToast('📓 日记已保存到本机');
+        });
+      }});
+    }
+    function lookupVocabLight(word) {
+      const raw=String(word||'').trim(); const lower=raw.toLowerCase();
+      const byWord=new Map(); for(const v of state.vocab){const k=String(v.word||'').toLowerCase(); if(k&&!byWord.has(k))byWord.set(k,v);}
+      if(byWord.has(lower))return{hit:byWord.get(lower),via:'exact'};
+      const cands=new Set();
+      const add=(x)=>{if(x&&x.length>=2)cands.add(x)};
+      // plural labels in meaning, e.g. 复数 die Bücher / Pl. Bücher
+      for(const v of state.vocab){const m=String(v.meaning||''); if(m.toLowerCase().includes(lower) && /(复数|Pl\.|plural)/i.test(m)) return{hit:v,via:'plural'};}
+      for(const suf of ['ern','en','er','es','e','n','s','t','st']){if(lower.endsWith(suf)&&lower.length>suf.length+2)add(lower.slice(0,-suf.length));}
+      for(const c of [...cands]){add(c+'en');add(c+'n');add(c.replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u'));}
+      const hits=[...cands].map((c)=>byWord.get(c)).filter(Boolean);
+      const uniq=[...new Map(hits.map((v)=>[v.id,v])).values()];
+      return uniq.length?{hit:uniq[0],via:'reduced',candidates:uniq.slice(0,3)}:{hit:null,via:'none',candidates:[]};
+    }
     function renderCellOrSearchList() {
       if (ui.view === 'search') {
         return `
@@ -3167,6 +3134,7 @@
 
       const cell = getCell(ui.currentCellId) || activeCells()[0];
       if (!cell) return renderHomeView();
+      if (cell.id === 'cell_inbox') return renderDiaryList(cell);
       const subCells = getChildCells(cell.id);
       const desc = new Set(getDescendantCellIds(cell.id));
       const list = state.entries.filter((e) => desc.has(e.cellId));
@@ -3241,6 +3209,7 @@
 
     function renderEntryDetail(ent) {
       if (!ent) return `<div class="empty-state" style="margin-top:32px;">未找到该知识卡。</div>`;
+      if (isJournalEntry(ent)) return renderDiaryDetail(ent);
       const f = ent.fields || {};
       const inFocus = state.focusArea.items.some((i) => i.entryId === ent.id);
       const related = getRelatedEntries(ent);
@@ -3492,14 +3461,6 @@
       const totalPages = Math.max(1, Math.ceil(list.length / ps));
       if (ui.vaultFilter.page > totalPages) ui.vaultFilter.page = totalPages;
       const slice = list.slice((ui.vaultFilter.page - 1) * ps, ui.vaultFilter.page * ps);
-      const now = Date.now();
-      const st = computeVaultStats();
-
-      const elTot = document.getElementById('v-st-total'), elDue = document.getElementById('v-st-due'), elMas = document.getElementById('v-st-mas'), elFlt = document.getElementById('v-st-flt');
-      if (elTot) elTot.textContent = st.total.toLocaleString();
-      if (elDue) elDue.textContent = st.due.toLocaleString();
-      if (elMas) elMas.textContent = st.mastered.toLocaleString();
-      if (elFlt) elFlt.textContent = list.length.toLocaleString();
 
       return `
         <div class="vault-fs-bar"><button class="btn btn-sm" id="btn-vault-fs-close">✕ 退出全屏</button></div>
@@ -3551,7 +3512,6 @@
     }
 
     function renderVaultView() {
-      const st = computeVaultStats();
       return `
         <div class="vault-shell">
           <div id="vault-progress-box" style="display:none;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px 12px;flex-shrink:0;">
@@ -3830,34 +3790,7 @@
       return `<nav class="bottom-bar"><div class="bottom-bar-inner">${tabs.map((t) => `<button class="nav-tab ${ui.view===t.id?'active':''}" data-nav="${t.id}"><span class="nav-ico">${t.ico}</span><span>${t.lb}</span></button>`).join('')}</div></nav>`;
     }
 
-    function renderQuickFab() {
-      const root = document.getElementById('quick-root');
-      root.innerHTML = `
-        ${ui.quickBarOpen ? `<div class="quick-bar-popover"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:0.86rem;">📥 一行快记入收件箱 (Q)</strong><button class="mini-btn" id="btn-q-close">✕</button></div><div style="display:flex;gap:6px;"><input class="input" id="q-inp" placeholder="输入生词、句子或灵感，回车存入…" /><button class="btn btn-primary btn-sm" id="btn-q-save">存入</button></div>${renderDeCharBar()}</div>` : ''}
-        <button class="fab-quick" id="btn-fab" title="一行快记 (Q)">${ui.quickBarOpen ? '×' : '＋'}</button>`;
-      root.querySelector('#btn-fab').addEventListener('click', () => { ui.quickBarOpen = !ui.quickBarOpen; renderQuickFab(); if (ui.quickBarOpen) root.querySelector('#q-inp')?.focus(); });
-      root.querySelector('#btn-q-close')?.addEventListener('click', () => { ui.quickBarOpen = false; renderQuickFab(); });
-      const go = () => { const v = root.querySelector('#q-inp')?.value.trim(); if (v) { quickAddToInbox(v); ui.quickBarOpen = false; renderQuickFab(); } };
-      root.querySelector('#btn-q-save')?.addEventListener('click', go);
-      root.querySelector('#q-inp')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    }
-
-    /* =========================================================================
-       层级返回：用浏览器历史栈镜像 App 视图栈 —— 怎么进、怎么出；
-       主界面是根，根上再返回即退出 App（不拦截退出行为）
-       ========================================================================= */
-    let __navKey = null;
-    let __restoringNav = false;
-    let __suppressNavPush = false;
-    let __navDepth = 0;
-    let __navDir = 'tab';
-    let __navStack = [];
-    let __navIndex = 0;
-    let __pendingNavTarget = null;
-    let __pendingStudyEnd = false;
-    let __modalHistory = false;
-    let __suppressModalPop = false;
-    const MAIN_TABS = ['home','chunks','vault','study','settings'];
+    function renderQuickFab() { const root=document.getElementById('quick-root'); if(root) root.innerHTML=''; }
     function navState() {
       return { view: ui.view, cellId: ui.currentCellId, entryId: ui.currentEntryId, q: ui.searchQuery, lv: ui.searchLevel,
         studyTab: ui.study.tab, studyActive: !!ui.study.active, studyMode: ui.study.mode, depth: __navIndex, __idx: __navIndex };
@@ -4255,7 +4188,9 @@
       app.querySelector('#btn-home-sync')?.addEventListener('click', openGitHubSyncModal);
       app.querySelector('#btn-home-newcard')?.addEventListener('click', () => openEntryEditorModal());
       app.querySelector('#btn-home-new')?.addEventListener('click', () => openEntryEditorModal());
-      app.querySelector('#btn-cell-new')?.addEventListener('click', () => openEntryEditorModal(null, ui.currentCellId));
+      app.querySelector('#btn-cell-new')?.addEventListener('click', () => ui.currentCellId==='cell_inbox' ? openDiaryEditor() : openEntryEditorModal(null, ui.currentCellId));
+      app.querySelector('#btn-diary-new')?.addEventListener('click', () => openDiaryEditor());
+      app.querySelector('#btn-diary-edit')?.addEventListener('click', () => openDiaryEditor(getEntry(ui.currentEntryId)));
       app.querySelector('#btn-toggle-dash')?.addEventListener('click', () => { ui.dashboardOpen = !ui.dashboardOpen; render(); });
       app.querySelector('#btn-toggle-focus')?.addEventListener('click', () => { ui.focusOpen = !ui.focusOpen; render(); });
       app.querySelectorAll('[data-dash-lv]').forEach((b) => b.addEventListener('click', () => { ui.searchLevel = b.dataset.dashLv; ui.searchQuery = ''; ui.view = 'search'; __navDir='push'; render(); }));
@@ -4422,21 +4357,22 @@
         app.querySelectorAll('[data-ex-word]').forEach((sp) => sp.addEventListener('click', (ev) => {
           ev.stopPropagation();
           const w = sp.dataset.exWord, sent = sp.dataset.exSent;
+          const found = lookupVocabLight(w); const hit = found.hit;
+          const hitHtml = hit ? `<div class="core-rule-card"><div class="core-rule-label">万词仓已有${found.via==='exact'?'':'（由变形还原）'}</div><div class="core-rule-body"><strong>${esc(hit.article?hit.article+' ':'')}${esc(hit.word)}</strong> ${esc(hit.level||'')} ${esc(POS_ZH[hit.pos]||hit.pos||'')}<br>${esc(hit.meaning||'')}${hit.example?`<br><span class="muted">${esc(splitExample(hit.example).de)}</span>`:''}</div></div>` : '<p class="muted">万词仓里暂未查到这个词，可手动填写后收入。</p>';
           openModal({
             title: `德语词：${w}`,
-            bodyHtml: `
-              <p class="muted" style="margin-top:0;">来自例句：${esc(sent)}</p>
+            bodyHtml: `<p class="muted" style="margin-top:0;">来自例句：${esc(sent)}</p>${hitHtml}
               <div class="grid-2">
-                <div class="form-group"><label class="form-label">冠词（选填，存入词仓用）</label><input class="input" id="ew-art" placeholder="der / die / das" /></div>
-                <div class="form-group"><label class="form-label">中文释义（选填，存入词仓用）</label><input class="input" id="ew-mean" placeholder="写下简短释义…" /></div>
+                <div class="form-group"><label class="form-label">冠词（选填，存入词仓用）</label><input class="input" id="ew-art" value="${esc(hit?.article||'')}" placeholder="der / die / das" /></div>
+                <div class="form-group"><label class="form-label">中文释义（选填，存入词仓用）</label><input class="input" id="ew-mean" value="${esc(hit?splitMeaningCore(hit.meaning||'').core:'')}" placeholder="写下简短释义…" /></div>
               </div>`,
-            footerHtml: `<button class="btn btn-sm" id="btn-w-sp">🔊 朗读</button><button class="btn btn-sm" id="btn-w-in">📥 存入收件箱</button><button class="btn btn-primary btn-sm" id="btn-w-vault">⚡ 收入独立单词仓</button>`,
+            footerHtml: `<button class="btn btn-sm" id="btn-w-sp">🔊 朗读</button>${hit?'<button class="btn btn-sm" id="btn-w-detail">查看万词仓详情</button>':''}<button class="btn btn-primary btn-sm" id="btn-w-vault">⚡ 收入独立单词仓</button>`,
             onOpen: (r) => {
               r.querySelector('#btn-w-sp').addEventListener('click', () => Speech.speak(w));
-              r.querySelector('#btn-w-in').addEventListener('click', () => { quickAddToInbox(w, `来自例句：${sent}`); closeModal(); });
+              r.querySelector('#btn-w-detail')?.addEventListener('click', () => { closeModal(); openVocabDetail(hit); });
               r.querySelector('#btn-w-vault').addEventListener('click', async () => {
-                await saveSingleVocabItem({ word: w, article: r.querySelector('#ew-art').value.trim(), meaning: r.querySelector('#ew-mean').value.trim() || '（来自例句，待补释义）', level: curEnt.level || 'A1', example: sent });
-                closeModal(); showToast(`⚡ 已收入独立单词仓：${w}`);
+                await saveSingleVocabItem({ word: hit?.word || w, article: r.querySelector('#ew-art').value.trim(), meaning: r.querySelector('#ew-mean').value.trim() || '（来自例句，待补释义）', level: hit?.level || curEnt.level || 'A1', example: sent });
+                closeModal(); showToast(`⚡ 已收入独立单词仓：${hit?.word || w}`);
               });
             }
           });
@@ -4639,8 +4575,8 @@
       }
 
       const k = e.key.toLowerCase();
-      if (k === 'q') { e.preventDefault(); ui.quickBarOpen = !ui.quickBarOpen; renderQuickFab(); }
-      else if (k === 'n') { e.preventDefault(); openEntryEditorModal(null, ui.currentCellId); }
+      if (k === 'q') { e.preventDefault(); }
+      else if (k === 'n') { e.preventDefault(); if (ui.currentCellId==='cell_inbox') openDiaryEditor(); else openEntryEditorModal(null, ui.currentCellId); }
       else if (k === 'e') { e.preventDefault(); ui.editMode = !ui.editMode; render(); }
     });
 
@@ -4729,6 +4665,7 @@
         if (m.key === 'wrongBook' && m.value && typeof m.value === 'object') state.wrongBook = Array.isArray(m.value) ? Object.fromEntries(m.value.filter((x)=>x?.key).map((x)=>[x.key,x])) : m.value;
         if (m.key === 'collapsedFields' && m.value && typeof m.value === 'object') state.collapsedFields = m.value;
       }
+      if (normalizeCellNames()) await saveCells();
       for (const e of ency) state.allEntriesMap.set(e.id, e);
       for (const n of notes) state.userNotes.set(n.entryId, n.text);
       state.vocab = vocab.sort((a, b) => (a.freq || 99999) - (b.freq || 99999));
