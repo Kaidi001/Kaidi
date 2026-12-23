@@ -773,7 +773,7 @@
     /* =========================================================================
        1. 常量与默认骨架（壳数分离）
        ========================================================================= */
-    const APP_VERSION = '4.3.0';
+    const APP_VERSION = '4.3.1';
     const DATA_VERSION = 4;
     const PAGE_SIZE = 20;
 
@@ -1592,6 +1592,7 @@
       return a;
     }
 
+    const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
     function levelMatches(entryLevel, targetLevel) {
       if (!targetLevel || targetLevel === 'ALL') return true;
       if (entryLevel === targetLevel) return true;
@@ -3790,6 +3791,18 @@
       return `<nav class="bottom-bar"><div class="bottom-bar-inner">${tabs.map((t) => `<button class="nav-tab ${ui.view===t.id?'active':''}" data-nav="${t.id}"><span class="nav-ico">${t.ico}</span><span>${t.lb}</span></button>`).join('')}</div></nav>`;
     }
 
+    let __navKey = null;
+    let __restoringNav = false;
+    let __suppressNavPush = false;
+    let __navDepth = 0;
+    let __navDir = 'tab';
+    let __navStack = [];
+    let __navIndex = 0;
+    let __pendingNavTarget = null;
+    let __pendingStudyEnd = false;
+    let __modalHistory = false;
+    let __suppressModalPop = false;
+    const MAIN_TABS = ['home','chunks','vault','study','settings'];
     function renderQuickFab() { const root=document.getElementById('quick-root'); if(root) root.innerHTML=''; }
     function navState() {
       return { view: ui.view, cellId: ui.currentCellId, entryId: ui.currentEntryId, q: ui.searchQuery, lv: ui.searchLevel,
